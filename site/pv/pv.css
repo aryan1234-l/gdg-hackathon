@@ -23,7 +23,7 @@ body.pv-on {
   --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --wrap: 1180px;
   --gut: clamp(16px, 4vw, 32px);
-  --bar: 64px;
+  --bar: 54px;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   margin: 0;
@@ -757,16 +757,16 @@ body.pv-on [data-split].in .pv-ch {
   z-index: 60;
   top: 12px;
   left: 50%;
-  width: min(var(--wrap), calc(100% - 24px));
+  width: min(1040px, calc(100% - 32px));
   height: var(--bar);
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 10px 0 16px;
   transform: translate3d(-50%, 0, 0);
-  background: rgba(9, 16, 26, .82);
-  border: 1px solid rgba(52, 211, 153, .36);
-  border-radius: 14px;
+  background: rgba(9, 16, 26, .68);
+  border: 1px solid rgba(52, 211, 153, .28);
+  border-radius: 12px;
   backdrop-filter: blur(18px) saturate(1.35);
   -webkit-backdrop-filter: blur(18px) saturate(1.35);
   box-shadow: inset 0 1px 0 rgba(167, 243, 208, .14), 0 16px 38px -18px rgba(0, 0, 0, .92), 0 0 26px -10px rgba(16, 185, 129, .42);
@@ -782,9 +782,9 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar.is-top {
-  background: rgba(8, 15, 25, .64);
-  border-color: rgba(52, 211, 153, .32);
-  box-shadow: inset 0 1px 0 rgba(167, 243, 208, .12), 0 0 28px -10px rgba(16, 185, 129, .38);
+  background: rgba(8, 15, 25, .54);
+  border-color: rgba(52, 211, 153, .24);
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, .12), 0 0 24px -10px rgba(16, 185, 129, .3);
 }
 
 .pv-bar.is-hidden {
@@ -798,7 +798,7 @@ body.pv-on [data-split].in .pv-ch {
   min-height: 44px;
   color: #f0fdf4;
   text-decoration: none;
-  font: 700 17px/1 var(--f-pixel);
+  font: 700 15px/1 var(--f-pixel);
   letter-spacing: -.01em;
   flex: none;
 }
@@ -824,11 +824,11 @@ body.pv-on [data-split].in .pv-ch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 11px 9px;
+  gap: 5px;
+  padding: 10px 6px;
   color: rgba(219, 234, 232, .8);
   text-decoration: none;
-  font: 500 13.5px/1 var(--f-body);
+  font: 500 12px/1 var(--f-body);
   border-radius: 8px;
   transition: color .25s, background-color .25s;
   white-space: nowrap;
@@ -6861,7 +6861,7 @@ body.pv-in-void .pv-progress i {
   }
 
   .pv-bar {
-    background: rgba(9, 16, 26, .95);
+    background: rgba(9, 16, 26, .82);
   }
 
   .pv-embers {
@@ -6869,7 +6869,7 @@ body.pv-in-void .pv-progress i {
   }
 
   body.pv-on {
-    --bar: 58px;
+    --bar: 54px;
   }
 
   .pv-bar {
@@ -7886,7 +7886,11 @@ html.pv-lite .pv-faq details {
 }
 
 html.pv-lite .pv-bar {
-  background: rgba(31, 35, 29, .96);
+  background: rgba(9, 16, 26, .76);
+}
+
+html.pv-lite .pv-bar.is-top {
+  background: rgba(8, 15, 25, .62);
 }
 
 html.pv-lite body.pv-in-contact .pv-bar {
