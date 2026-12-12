@@ -255,10 +255,18 @@ body.pv-on [data-to] {
 
 /* ---------- Section atmospheres & smooth biome blends ---------- */
 .pv-about {
+  --card: rgba(8, 20, 38, .82);
+  --line: rgba(96, 165, 250, .24);
+  --line2: rgba(103, 232, 249, .42);
+  --soul: #8bc9f5;
+  --lava: #79bdf2;
+  --gold: #a4d8f0;
+  --text: #e2f2ef;
+  --muted: #b6d2cf;
   background:
-    radial-gradient(62% 52% at 18% 46%, rgba(69, 109, 56, .18), transparent 72%),
-    radial-gradient(50% 48% at 78% 58%, rgba(214, 189, 134, .09), transparent 72%),
-    linear-gradient(180deg, transparent 0%, rgba(28, 36, 24, .55) 22%, rgba(26, 33, 22, .52) 78%, transparent 100%);
+    radial-gradient(62% 52% at 18% 46%, rgba(37, 99, 235, .18), transparent 72%),
+    radial-gradient(50% 48% at 78% 58%, rgba(34, 211, 238, .10), transparent 72%),
+    linear-gradient(180deg, transparent 0%, rgba(8, 20, 38, .56) 22%, rgba(8, 20, 38, .56) 78%, transparent 100%);
 }
 
 .pv-timeline {
@@ -1577,6 +1585,21 @@ body.pv-in-void .pv-progress i {
 /* ---------- About ---------- */
 .pv-about {
   position: relative;
+}
+
+.pv-about .pv-h,
+.pv-about .pv-h .pv-ch,
+.pv-about .pv-kicker,
+.pv-about .pv-kicker span,
+.pv-about .pv-lead,
+.pv-about .pv-body,
+.pv-about .pv-facts dt,
+.pv-about .pv-facts dd {
+  background: linear-gradient(90deg, #d5f7ed 0%, #7ddbcf 54%, #a4edf0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .pv-about-grid {
