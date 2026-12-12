@@ -4,6 +4,7 @@
 import { track, onFrame, onRead, state, reduced, goTo, measure } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
+import { initAwardsFx } from './awards-fx.js';
 import { initContactFx } from './contact-fx.js';
 import { initEndDimensionScene } from './end/EndDimensionScene.js';
 
@@ -233,6 +234,10 @@ function timeline(root) {
 function awards(root) {
   const sec = $('.pv-awards', root);
   if (!sec) return;
+  initAwardsFx(sec);
+  if (!reduced) {
+    track(sec, p => sec.style.setProperty('--awards-p', p.toFixed(4)), { viewport: true });
+  }
   const stage = $('.pv-stage', sec);
   const pin = $('.pv-awards-pin', sec);
   const p1 = $('.pv-prize.p1', sec), p2 = $('.pv-prize.p2', sec), p3 = $('.pv-prize.p3', sec);
