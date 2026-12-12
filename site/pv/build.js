@@ -833,7 +833,7 @@ function contactHTML(c) {
   <section class="pv-sec pv-contact" id="contact" data-sect="contact">
     <div class="pv-contact-bg" aria-hidden="true">
       <div class="pv-contact-media">
-        <img class="pv-contact-img" src="assets/contact-nether-bg.jpg" alt="" decoding="async" loading="lazy">
+        <img class="pv-contact-img" src="assets/contact-nether-bg.jpg" alt="" decoding="async">
       </div>
       <div class="pv-contact-portal-glow"></div>
       <div class="pv-contact-lava-glow"></div>

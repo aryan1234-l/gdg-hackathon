@@ -2,6 +2,7 @@
 // start). site/pv/ builds a separate single-page site from the cards in
 // #pages; the 3D view's markup is left as it is. See site/pv/build.js.
 import { config } from '@engine/config.js';
+import { preloadSkin } from '@engine/world/avatar.js';
 import { build } from './pv/build.js';
 import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
@@ -75,11 +76,30 @@ export function initPageView() {
   root.querySelectorAll('[data-slot]').forEach(slot => nearStage.observe(slot));
 }
 
-// Wait for the active hero artwork, all eager page images, and fonts before hiding the loader.
+// Wait for every active background image (Hero, Prizes, Echoes, Contact, Void),
+// the character skin(s), eager page images, and fonts before hitting 100%.
 async function waitForPageAssets(root, onProgress) {
-  const heroSrc = `assets/hero-${matchMedia('(max-aspect-ratio: 4/5)').matches ? 'mobile' : 'bg'}.webp`;
+  const heroMobile = matchMedia('(max-aspect-ratio: 4/5)').matches;
+  const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
+  const bgUrls = [
+    `assets/hero-${heroMobile ? 'mobile' : 'bg'}.webp`,
+    `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
+    `assets/echoes-${sectMobile ? 'mobile' : 'bg'}.webp`,
+    'assets/contact-nether-bg.jpg',
+    'assets/end-nebula-bg.jpg',
+  ];
+  const skinUrls = [...new Set([config.skin, 'assets/me.png'].filter(Boolean))];
+
   const eagerImgs = [...root.querySelectorAll('img')].filter(img => img.loading !== 'lazy' && img.getAttribute('src'));
-  const total = eagerImgs.length + 2; // +1 hero CSS background, +1 web fonts
+  const seen = new Set(eagerImgs.map(img => new URL(img.getAttribute('src'), location.href).href));
+  const extraBgs = bgUrls.filter(src => {
+    const abs = new URL(src, location.href).href;
+    if (seen.has(abs)) return false;
+    seen.add(abs);
+    return true;
+  });
+
+  const total = eagerImgs.length + extraBgs.length + skinUrls.length + 1; // +1 web fonts
   let done = 0;
   const bump = () => {
     done += 1;
@@ -87,22 +107,31 @@ async function waitForPageAssets(root, onProgress) {
   };
 
   const waitImg = img => new Promise(resolve => {
-    const finish = () => { bump(); resolve(); };
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      bump();
+      resolve();
+    };
     const decodeAndFinish = () => (img.decode ? img.decode().catch(() => {}).finally(finish) : finish());
     if (img.complete) return decodeAndFinish();
     img.addEventListener('load', decodeAndFinish, { once: true });
     img.addEventListener('error', finish, { once: true });
   });
 
-  const bg = new Image();
-  const bgPromise = waitImg(bg);
-  bg.src = heroSrc;
-
+  const bgPromises = extraBgs.map(src => {
+    const img = new Image();
+    const p = waitImg(img);
+    img.src = src;
+    return p;
+  });
+  const skinPromises = skinUrls.map(src => preloadSkin(src).finally(bump));
   const fontPromise = (document.fonts?.ready || Promise.resolve()).catch(() => {}).finally(bump);
 
   await Promise.race([
-    Promise.all([bgPromise, fontPromise, ...eagerImgs.map(waitImg)]),
-    new Promise(resolve => setTimeout(resolve, 10000)),
+    Promise.all([...bgPromises, ...skinPromises, fontPromise, ...eagerImgs.map(waitImg)]),
+    new Promise(resolve => setTimeout(resolve, 15000)),
   ]);
   onProgress(100);
 }
