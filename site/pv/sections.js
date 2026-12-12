@@ -31,11 +31,24 @@ function bar(root) {
   const el = $('#pvBar', root), nav = $('.pv-nav', el), ink = $('.pv-nav-ink', el);
   const progress = $('.pv-progress i', root);
   const menu = $('#pvMenu', root), burger = $('.pv-burger', el);
-  let top = true, shownP = -1;
+  const awardsPin = $('.pv-awards-pin', root);
+  let top = true, hidden = false, wantHide = false, shownP = -1;
+
+  // On laptop/desktop viewports, hide the floating navbar while THE HOARD stage
+  // is pinned so the heading and XP bar stay unobstructed, then slide it back down.
+  onRead(() => {
+    if (!awardsPin || !wide() || menu.classList.contains('open')) {
+      wantHide = false;
+      return;
+    }
+    const r = awardsPin.getBoundingClientRect();
+    wantHide = r.top <= 96 && r.bottom >= state.vh * 0.86;
+  });
 
   onFrame(() => {
     const atTop = state.y < 40;
     if (atTop !== top) { top = atTop; el.classList.toggle('is-top', top); }
+    if (wantHide !== hidden) { hidden = wantHide; el.classList.toggle('is-hidden', hidden); }
     const p = clamp(state.y / state.docH);
     if (Math.abs(p - shownP) > 0.0005) { shownP = p; progress.style.transform = `scaleX(${p.toFixed(4)})`; }
   });
