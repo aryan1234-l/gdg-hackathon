@@ -2582,12 +2582,90 @@ body.pv-in-void .pv-progress i {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 }
 
-/* ---------- Prizes ---------- */
+/* ---------- Prizes (Ancient Minecraft Treasure Vault) ---------- */
 .pv-awards {
+  position: relative;
   padding: 0 0 clamp(70px, 10vh, 120px);
 }
 
+.pv-awards::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 209, 102, .6), rgba(52, 211, 153, .65), rgba(255, 209, 102, .6), transparent);
+}
+
+.pv-awards-wrap-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 4%, #000 11%, #000 88%, rgba(0, 0, 0, .55) 95%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 4%, #000 11%, #000 88%, rgba(0, 0, 0, .55) 95%, transparent 100%);
+}
+
+.pv-awards-bg {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.pv-awards-media {
+  position: absolute;
+  inset: -4% 0;
+  z-index: 0;
+  background: #10130f url("../../assets/awards-bg.webp") center 50% / cover no-repeat;
+  transform-origin: 50% 42%;
+  will-change: transform;
+  transform: scale(calc(1.02 + var(--awards-p, 0) * .05)) translate3d(0, calc((var(--awards-p, .5) - .5) * -22px), 0);
+  filter: brightness(.84) contrast(1.08) saturate(1.14);
+}
+
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  .pv-awards-media {
+    background-image: url("../../assets/awards-mobile.webp");
+    background-position: center 44%;
+  }
+}
+
+.pv-awards-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(46% 36% at 50% 18%, rgba(255, 214, 102, .22), rgba(52, 211, 153, .08) 55%, transparent 78%),
+    radial-gradient(28% 36% at 10% 78%, rgba(255, 195, 70, .18), transparent 72%),
+    radial-gradient(28% 36% at 90% 78%, rgba(79, 209, 197, .16), transparent 72%);
+  animation: pv-vault-breathe 5.2s ease-in-out infinite;
+}
+
+@keyframes pv-vault-breathe {
+  0%, 100% { opacity: .76; }
+  50% { opacity: 1; }
+}
+
+.pv-awards-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pv-awards-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    radial-gradient(ellipse 64% 56% at 50% 50%, rgba(12, 15, 12, .56), rgba(12, 15, 12, .32) 66%, rgba(10, 12, 10, .62) 100%),
+    linear-gradient(180deg, rgba(16, 20, 16, .48) 0%, transparent 18%, transparent 78%, rgba(16, 20, 16, .62) 100%);
+}
+
 .pv-awards-pin {
+  position: relative;
+  z-index: 1;
   height: 290vh;
 }
 
@@ -2608,10 +2686,59 @@ body.pv-in-void .pv-progress i {
   padding: 0 var(--gut);
 }
 
+.pv-awards-head .pv-kicker {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 209, 102, .45);
+  background: rgba(12, 15, 12, .76);
+  backdrop-filter: blur(8px);
+  color: #fde68a;
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, .16), 0 8px 20px -8px rgba(0, 0, 0, .85);
+}
+
+.pv-awards-head .pv-kicker span {
+  color: #fbbf24;
+}
+
+.pv-awards-head .pv-kicker i {
+  background: linear-gradient(90deg, #fbbf24, #34d399);
+}
+
+.pv-awards-head .pv-h {
+  font-family: 'Pixelify Sans', 'Silkscreen', 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(32px, 4.6vw, 56px);
+  line-height: 1.04;
+  letter-spacing: .01em;
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 52%, #d99b26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #261a08) drop-shadow(0 0 22px rgba(255, 209, 102, .42));
+}
+
+.pv-awards-head .pv-h .pv-ch {
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 52%, #d99b26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pv-awards-head .pv-sub {
+  color: #e6e3d3;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .88);
+}
+
 /* Minecraft XP & Prize Pool Scroll Bar */
 .pv-xp-hud {
   width: min(560px, calc(100% - var(--gut) * 2));
   margin: 6px auto 4px;
+  padding: 8px 12px;
+  background: rgba(12, 15, 12, .76);
+  border: 1px solid rgba(255, 209, 102, .28);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 184, .08), 0 12px 26px -12px rgba(0, 0, 0, .85);
   position: relative;
   z-index: 3;
 }
@@ -2794,26 +2921,38 @@ body.pv-in-void .pv-progress i {
 
 .pv-prize-card {
   position: relative;
-  padding: 12px 16px;
-  max-width: 260px;
-  background: rgba(24, 27, 23, .84);
-  border: 2px solid rgba(178, 184, 156, .28);
-  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .06), inset -2px -2px 0 rgba(0, 0, 0, .55), 0 12px 28px rgba(0, 0, 0, .5);
+  padding: 13px 16px;
+  max-width: 266px;
+  border-radius: 8px;
+  background: rgba(17, 20, 17, .84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid color-mix(in srgb, var(--ore, #d6bd86) 36%, rgba(178, 184, 156, .24));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -2px 0 rgba(0, 0, 0, .6), 0 16px 32px -10px rgba(0, 0, 0, .72);
+}
+
+.pv-prize-card .pv-mc-corners i {
+  background: color-mix(in srgb, var(--ore, #ffd166) 78%, #fff);
+  opacity: .72;
 }
 
 .pv-prize.p1 .pv-prize-card {
-  max-width: 390px;
-  border-color: rgba(255, 209, 102, .55);
-  background: linear-gradient(180deg, rgba(42, 34, 22, .9), rgba(22, 18, 14, .92));
-  box-shadow: inset 2px 2px 0 rgba(255, 225, 140, .18), inset -2px -2px 0 rgba(0, 0, 0, .6), 0 0 32px -8px rgba(255, 195, 70, .45);
+  max-width: 396px;
+  border-color: rgba(255, 209, 102, .68);
+  background: linear-gradient(180deg, rgba(44, 34, 18, .88), rgba(18, 15, 11, .92));
+  box-shadow: inset 0 1px 0 rgba(255, 232, 160, .24), inset 0 -2px 0 rgba(0, 0, 0, .65), 0 0 38px -8px rgba(255, 195, 70, .52), 0 18px 36px -12px rgba(0, 0, 0, .78);
 }
 
 .pv-prize.p2 .pv-prize-card {
-  border-color: rgba(79, 209, 197, .42);
+  border-color: rgba(79, 209, 197, .55);
+  background: linear-gradient(180deg, rgba(18, 34, 35, .86), rgba(13, 18, 19, .92));
+  box-shadow: inset 0 1px 0 rgba(159, 246, 236, .16), inset 0 -2px 0 rgba(0, 0, 0, .65), 0 0 28px -10px rgba(79, 209, 197, .4), 0 16px 32px -10px rgba(0, 0, 0, .74);
 }
 
 .pv-prize.p3 .pv-prize-card {
-  border-color: rgba(214, 134, 86, .45);
+  border-color: rgba(235, 160, 113, .55);
+  background: linear-gradient(180deg, rgba(38, 25, 19, .86), rgba(18, 14, 12, .92));
+  box-shadow: inset 0 1px 0 rgba(255, 213, 184, .16), inset 0 -2px 0 rgba(0, 0, 0, .65), 0 0 28px -10px rgba(235, 160, 113, .38), 0 16px 32px -10px rgba(0, 0, 0, .74);
 }
 
 .pv-prize-top {
@@ -3029,8 +3168,10 @@ body.pv-in-void .pv-progress i {
   }
 }
 
-/* Below Podium: Loot Chest + Bounty Crafter + Special Bounties */
+/* Below Podium: Loot Chest + Special Bounties */
 .pv-awards-below {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: clamp(28px, 4.5vh, 48px);
   margin-top: clamp(20px, 4vh, 40px);
@@ -3038,14 +3179,46 @@ body.pv-in-void .pv-progress i {
 
 /* Loot Chest Interactive Showcase */
 .pv-loot-zone {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(250px, 340px) 1fr;
   gap: clamp(20px, 3.5vw, 40px);
   align-items: center;
   padding: clamp(22px, 3vw, 34px);
-  background: linear-gradient(145deg, rgba(35, 38, 32, .94), rgba(20, 22, 19, .96));
-  border: 2px solid var(--line2);
-  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .06), 0 24px 60px -28px rgba(0, 0, 0, .9);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(24, 28, 22, .88), rgba(14, 16, 14, .94));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid rgba(255, 209, 102, .32);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 160, .14), 0 24px 60px -24px rgba(0, 0, 0, .92);
+}
+
+.pv-loot-zone .pv-mc-corners i {
+  background: rgba(255, 209, 102, .75);
+}
+
+.pv-chest-hint {
+  font: 500 10px/1.2 var(--f-label);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 209, 102, .32);
+  background: rgba(16, 18, 14, .75);
+}
+
+.pv-chest-hint::before {
+  content: "Click chest to open";
+}
+
+.pv-loot-zone.is-open .pv-chest-hint {
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, .38);
+}
+
+.pv-loot-zone.is-open .pv-chest-hint::before {
+  content: "Unlocked · Press 1–2";
 }
 
 .pv-chest-stage {
@@ -3329,6 +3502,11 @@ body.pv-in-void .pv-progress i {
 
 .pv-specials-kicker {
   margin: 0;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(52, 211, 153, .35);
+  background: rgba(12, 15, 12, .76);
+  width: fit-content;
 }
 
 .pv-specials {
@@ -3345,12 +3523,41 @@ body.pv-in-void .pv-progress i {
   gap: 10px;
   color: inherit;
   font: inherit;
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(24, 28, 24, .88), rgba(14, 16, 14, .94));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid color-mix(in srgb, var(--ore, #adbf96) 34%, rgba(178, 184, 156, .22));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 18px 40px -20px rgba(0, 0, 0, .88);
+}
+
+.pv-special:hover,
+.pv-special:focus-within {
+  border-color: color-mix(in srgb, var(--ore, #adbf96) 68%, #fff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 28px -10px color-mix(in srgb, var(--ore, #adbf96) 45%, transparent), 0 18px 40px -20px rgba(0, 0, 0, .9);
+}
+
+.pv-special .pv-mc-corners i {
+  background: color-mix(in srgb, var(--ore, #adbf96) 80%, #fff);
+  opacity: .7;
+}
+
+.pv-special-cat {
+  font: 600 9px/1 var(--f-label);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 4px 7px;
+  border-radius: 4px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .12);
 }
 
 .pv-special-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
 }
 
 .pv-special-ore {
@@ -7644,6 +7851,11 @@ body.pv-on .counted {
 html.pv-lite .pv-bar,
 html.pv-lite .pv-btn-ghost,
 html.pv-lite .pv-eyebrow,
+html.pv-lite .pv-awards-head .pv-kicker,
+html.pv-lite .pv-xp-hud,
+html.pv-lite .pv-prize-card,
+html.pv-lite .pv-loot-zone,
+html.pv-lite .pv-special,
 html.pv-lite .pv-contact .pv-nether-card,
 html.pv-lite .pv-faq details {
   backdrop-filter: none;
@@ -7675,6 +7887,7 @@ html.pv-lite .pv-tl-card,
 html.pv-lite .pv-void-copy,
 html.pv-lite .pv-quest-orb,
 html.pv-lite .pv-orbit::after,
+html.pv-lite .pv-awards-head .pv-h,
 html.pv-lite .pv-contact-head .pv-h {
   filter: none;
 }
