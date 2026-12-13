@@ -734,15 +734,23 @@ function crewHTML(c) {
       .map(r => ({ name: /^team$/i.test(r.name) ? 'Announcing soon' : r.name, role: r.role, tba: /^team$/i.test(r.name) })),
   ];
   const card = (p, i) => {
-    const rank = crewRank(p.role, i);
+    const rank = p.rank || crewRank(p.role, i);
+    const crest = rank === 'wither'
+      ? '<img class="pv-crew-crest-img" src="assets/ui/crew-wither.webp" alt="" width="236" height="93" decoding="async">'
+      : CREW_CRESTS[rank];
+    const portrait = p.photo
+      ? `<img class="pv-player-photo" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" decoding="async" width="500" height="500">`
+      : p.empty
+        ? '<div class="pv-player-slot" aria-label="Photo slot reserved"></div>'
+        : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`;
     return `
-    <figure class="pv-player ${p.tba ? 'is-tba' : ''}" data-rank="${rank}" style="--i:${i}">
-      <div class="pv-player-crest" aria-hidden="true">${CREW_CRESTS[rank]}</div>
+    <figure class="pv-player ${p.tba ? 'is-tba' : ''} ${p.empty && !p.photo ? 'is-empty-slot' : ''}" data-rank="${rank}" style="--i:${i}">
+      <div class="pv-player-crest" aria-hidden="true">${crest}</div>
       <div class="pv-player-frame">
         <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="pv-player-tag"><i></i>${p.tba ? 'Slot locked' : 'Player ready'}</span>
         <div class="pv-player-portrait">
-          ${p.photo ? `<img class="pv-player-photo" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" decoding="async" width="500" height="500">` : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`}
+          ${portrait}
           ${p.tba && !p.photo ? '<span class="pv-player-mystery" aria-hidden="true">?</span>' : ''}
         </div>
         <figcaption><b>${esc(p.name)}</b><span>${esc(p.role)}</span></figcaption>
