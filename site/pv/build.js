@@ -724,7 +724,29 @@ const CREW_CRESTS = {
     <rect x="21" y="4" width="22" height="20" fill="#0284c7"/><rect x="23" y="6" width="18" height="16" fill="#38bdf8"/>
     <rect x="26" y="11" width="3" height="5" fill="#ffffff"/><rect x="35" y="11" width="3" height="5" fill="#ffffff"/>
   </svg>`,
+  // Open Source Lead: three-headed wither crest on a bone spine.
+  wither: `<svg class="pv-crew-crest-svg" viewBox="0 0 64 24" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="6" y="19" width="52" height="3" fill="#1a1820"/><rect x="6" y="19" width="52" height="1" fill="#3b3744"/>
+    <rect x="4" y="9" width="14" height="11" fill="#1a1820"/><rect x="5" y="10" width="12" height="9" fill="#2a2731"/>
+    <rect x="5" y="10" width="12" height="1" fill="#3b3744"/><rect x="6" y="13" width="3" height="2" fill="#0b0a0e"/><rect x="13" y="13" width="3" height="2" fill="#0b0a0e"/>
+    <rect x="7" y="13" width="2" height="1" fill="#f5f3ff"/><rect x="13" y="13" width="2" height="1" fill="#f5f3ff"/><rect x="8" y="17" width="6" height="1" fill="#0b0a0e"/>
+    <rect x="46" y="9" width="14" height="11" fill="#1a1820"/><rect x="47" y="10" width="12" height="9" fill="#2a2731"/>
+    <rect x="47" y="10" width="12" height="1" fill="#3b3744"/><rect x="48" y="13" width="3" height="2" fill="#0b0a0e"/><rect x="55" y="13" width="3" height="2" fill="#0b0a0e"/>
+    <rect x="49" y="13" width="2" height="1" fill="#f5f3ff"/><rect x="55" y="13" width="2" height="1" fill="#f5f3ff"/><rect x="50" y="17" width="6" height="1" fill="#0b0a0e"/>
+    <rect x="21" y="1" width="22" height="20" fill="#141218"/><rect x="22" y="2" width="20" height="18" fill="#2a2731"/>
+    <rect x="22" y="2" width="20" height="2" fill="#3b3744"/><rect x="22" y="4" width="2" height="14" fill="#34303d"/><rect x="40" y="4" width="2" height="16" fill="#1d1b22"/>
+    <rect x="24" y="7" width="16" height="2" fill="#1a1820"/><rect x="35" y="3" width="2" height="3" fill="#1d1b22"/>
+    <rect x="24" y="9" width="6" height="4" fill="#0b0a0e"/><rect x="34" y="9" width="6" height="4" fill="#0b0a0e"/>
+    <rect x="25" y="10" width="4" height="2" fill="#f5f3ff"/><rect x="35" y="10" width="4" height="2" fill="#f5f3ff"/>
+    <rect x="24" y="9" width="1" height="1" fill="#c084fc"/><rect x="39" y="9" width="1" height="1" fill="#c084fc"/>
+    <rect x="30" y="13" width="4" height="2" fill="#0b0a0e"/><rect x="26" y="16" width="12" height="2" fill="#0b0a0e"/>
+    <rect x="28" y="16" width="2" height="1" fill="#4a4553"/><rect x="34" y="16" width="2" height="1" fill="#4a4553"/>
+  </svg>`,
 };
+
+// Extra layers for the wither (boss) card: an aura round the frame and soul
+// sparks rising along its edges. Decorative only; CSS animates them.
+const BOSS_FX = '<span class="pv-boss-aura" aria-hidden="true"></span><span class="pv-boss-souls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
 
 function crewHTML(c) {
   const people = [
@@ -735,24 +757,25 @@ function crewHTML(c) {
   ];
   const card = (p, i) => {
     const rank = p.rank || crewRank(p.role, i);
-    const crest = rank === 'wither'
-      ? '<img class="pv-crew-crest-img" src="assets/ui/crew-wither.webp" alt="" width="236" height="93" decoding="async">'
-      : CREW_CRESTS[rank];
+    const boss = rank === 'wither';
     const portrait = p.photo
       ? `<img class="pv-player-photo" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" decoding="async" width="500" height="500">`
       : p.empty
-        ? '<div class="pv-player-slot" aria-label="Photo slot reserved"></div>'
+        ? '<div class="pv-player-slot" aria-hidden="true"></div>'
         : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`;
     return `
     <figure class="pv-player ${p.tba ? 'is-tba' : ''} ${p.empty && !p.photo ? 'is-empty-slot' : ''}" data-rank="${rank}" style="--i:${i}">
-      <div class="pv-player-crest" aria-hidden="true">${crest}</div>
+      ${boss ? '<span class="pv-boss-halo" aria-hidden="true"></span>' : ''}
+      <div class="pv-player-crest" aria-hidden="true">${CREW_CRESTS[rank]}</div>
       <div class="pv-player-frame">
+        ${boss ? BOSS_FX : ''}
         <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="pv-player-tag"><i></i>${p.tba ? 'Slot locked' : 'Player ready'}</span>
         <div class="pv-player-portrait">
           ${portrait}
           ${p.tba && !p.photo ? '<span class="pv-player-mystery" aria-hidden="true">?</span>' : ''}
         </div>
+        ${boss ? '<span class="pv-boss-bar" aria-hidden="true"><i></i></span>' : ''}
         <figcaption><b>${esc(p.name)}</b><span>${esc(p.role)}</span></figcaption>
       </div>
     </figure>`;
