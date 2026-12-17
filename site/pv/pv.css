@@ -1346,7 +1346,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   letter-spacing: .02em;
   text-decoration: none;
   white-space: nowrap;
-  transition: color .25s, transform .25s var(--ease);
+  transition: color .45s cubic-bezier(.4, 0, .2, 1), transform .5s cubic-bezier(.4, 0, .2, 1);
 }
 
 /* The fill that rises from below on hover: a circle wide enough to cover the pill. */
@@ -1362,7 +1362,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   border-radius: 50%;
   background: var(--acc);
   transform: translate3d(-50%, 0, 0) scale(0);
-  transition: transform .5s cubic-bezier(.22, 1, .36, 1), background-color .45s;
+  transition: transform .75s cubic-bezier(.4, 0, .2, 1), background-color .45s;
 }
 
 /* The label rolls up to a copy of itself (data-t) that sits below it. */
@@ -1370,7 +1370,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   position: relative;
   display: block;
   line-height: var(--h);
-  transition: transform .4s var(--ease);
+  transition: transform .65s cubic-bezier(.4, 0, .2, 1);
 }
 
 .pv-pill-lbl::after {
@@ -1473,6 +1473,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 .pv-nav a:active,
 .pv-pill:active {
   transform: scale(.96);
+  transition-duration: .15s;
 }
 
 .pv-pill-ghost::before {
