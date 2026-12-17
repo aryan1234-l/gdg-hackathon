@@ -42,7 +42,7 @@
         // The hero scene's depth layers & title artwork first; page-view modules follow the import map below.
         // Tablet and phone shapes show one picture in place of the planes (see .pv-scene in site/pv/pv.css).
         const frame = matchMedia('(max-aspect-ratio: 13/15)').matches ? 'mobile' : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'tab' : '';
-        const art = (frame ? [`assets/new-bg-${frame}.webp`] : ['sky', 'far', 'mid', 'near'].map(n => `assets/hero-winter/${n}.webp`)).concat('assets/hero-title.webp');
+        const art = (frame ? [`assets/new-bg-${frame}.webp`] : ['sky', 'far', 'mid', 'near'].map(n => `assets/hero-winter/${n}.webp`)).concat('assets/hero-title.webp', 'assets/ui/peakhacks-crest.webp');
         document.head.append(...art.map(href => {
           const link = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href });
           link.setAttribute('fetchpriority', 'high');
@@ -831,7 +831,7 @@
 
     <main id="world" aria-label="PeakHacks"></main>
     <div id="loading" role="status" aria-live="polite">
-      <div class="pv-loading-brand" aria-hidden="true"><b>PEAKHACKS</b><small>NIT HAMIRPUR</small></div>
+      <div class="pv-loading-brand" aria-hidden="true"><img class="pv-loading-crest" src="assets/ui/peakhacks-crest.webp" alt="" width="64" height="64" loading="lazy" decoding="async" onload="this.classList.add('is-in')"><b>PEAKHACKS</b><small>NIT HAMIRPUR</small></div>
       <div class="bar"><i></i></div>
       <p class="loading-meta"><span class="loading-label">Loading PeakHacks…</span><b class="loading-pct">5%</b></p>
     </div>
