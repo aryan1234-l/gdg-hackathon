@@ -1348,13 +1348,16 @@ function voidHTML() {
     </div>
     <div class="pv-foot">
       <div class="pv-wrap pv-foot-grid">
-        <p class="pv-foot-brand"><img src="assets/favicon.png" alt="" width="28" height="28"><b>PeakHacks</b><span>Organised by Google Developer Groups on Campus, NIT Hamirpur.</span></p>
+        <p class="pv-foot-brand"><img src="assets/favicon.png" alt="" width="28" height="28"><b>PeakHacks</b><span>Organised by ${GDG_MARK}Google Developer Groups on Campus, NIT Hamirpur.</span></p>
         <nav class="pv-foot-links" aria-label="Footer">${SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${esc(s.label)}</a>`).join('')}<a href="${esc(threeDHref())}" data-3d>3D world</a></nav>
         <button class="pv-top" type="button" data-to="top"><span>Back to top</span><b aria-hidden="true">↑</b></button>
       </div>
     </div>
   </footer>`;
 }
+
+// The GDG mark as snow-capped blocks, the same drawing as the hero plate in index.html.
+const GDG_MARK = '<svg class="pv-gdg pv-gdg-sm" viewBox="0 0 64 44" aria-hidden="true"><rect transform="translate(0 3) translate(6 22) rotate(33)" y="-4.5" width="24" height="9" rx="1.5" fill="#1f4fae"/><g transform="translate(6 22) rotate(33)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#4285f4"/><rect x="1.5" y="-4.5" width="21" height="2" fill="#8ab4ff" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/></g><rect transform="translate(0 3) translate(6 22) rotate(-33)" y="-4.5" width="24" height="9" rx="1.5" fill="#a8261b"/><g transform="translate(6 22) rotate(-33)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#ea4335"/><rect x="1.5" y="-4.5" width="21" height="2" fill="#ff8a7e" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="3" y="-5.7" width="20.5" height="2.6" rx="1.4" fill="#f4fbff"/><rect x="8" y="-3.3" width="1.6" height="2.4" rx=".8" fill="#f4fbff"/><rect x="16" y="-3.3" width="1.6" height="1.8" rx=".8" fill="#f4fbff"/></g><rect transform="translate(0 3) translate(58 22) rotate(147)" y="-4.5" width="24" height="9" rx="1.5" fill="#b37f00"/><g transform="translate(58 22) rotate(147)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#fbbc04"/><rect x="1.5" y="2.5" width="21" height="2" fill="#ffe07a" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/></g><rect transform="translate(0 3) translate(58 22) rotate(-147)" y="-4.5" width="24" height="9" rx="1.5" fill="#1c6b33"/><g transform="translate(58 22) rotate(-147)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#34a853"/><rect x="1.5" y="2.5" width="21" height="2" fill="#7fd49a" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="3" y="3.1" width="20.5" height="2.6" rx="1.4" fill="#f4fbff"/><rect x="8" y="0.9" width="1.6" height="2.4" rx=".8" fill="#f4fbff"/><rect x="16" y="1.5" width="1.6" height="1.8" rx=".8" fill="#f4fbff"/></g></svg>';
 
 // The top bar: a soft pill that takes the active section's biome colours
 // (data-biome, set in sections.js). Hover and active states move only
@@ -1393,7 +1396,6 @@ export function build({ mail = '' } = {}) {
     crewHTML(c) + pastHTML() + legacyHTML() + questsHTML(c) + numbersHTML(c) + contactHTML(c));
   root.insertAdjacentHTML('beforeend', voidHTML());
   $('.pv-hero [data-3d]', root).href = threeDHref();
-  $('.pv-eyebrow span', root).textContent = txt($('#hero .hero-eyebrow'));
   const apply = $('.pv-devfolio-wrap', template.content);
   $('.pv-void .pv-devfolio-wrap', root).replaceWith(apply.cloneNode(true));
   const portalUrl = $('a', apply).href;
