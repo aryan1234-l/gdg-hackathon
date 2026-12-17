@@ -2062,10 +2062,32 @@ html.pv-lite .pv-bar:not(.is-top) {
   pointer-events: none;
 }
 
+/* The island melts into the night instead of ending on a hard, glowing
+   underside: its rock and icicles fade out below the letters and at the far
+   sides. The letters (.pv-front) sit above the fade, so they stay solid. */
+.pv-island {
+  -webkit-mask-image:
+    linear-gradient(180deg, #000 0 69%, rgba(0, 0, 0, .55) 80%, rgba(0, 0, 0, .12) 91%, transparent 99%),
+    linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(180deg, #000 0 69%, rgba(0, 0, 0, .55) 80%, rgba(0, 0, 0, .12) 91%, transparent 99%),
+    linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-composite: intersect;
+}
+
 /* The shadow sits on a wrapper: a mask on the image itself would clip it at the box. */
 .pv-base {
   display: block;
-  filter: drop-shadow(0 0 24px rgba(57, 159, 160, .28)) drop-shadow(0 14px 24px rgba(4, 9, 18, .88));
+  filter: drop-shadow(0 12px 22px rgba(4, 9, 18, .62));
+}
+
+/* A light grade towards the night scene: a little dimmer, a little less
+   saturated, so the daylight greens and the cyan rims sit back. The letter
+   faces get the same grade, so a lifted letter still matches its socket rim. */
+.pv-wordmark-img,
+#pv .pv-glyph-face img {
+  filter: brightness(.93) saturate(.84) contrast(1.03);
 }
 
 .pv-wordmark-img {
@@ -2119,6 +2141,38 @@ html.pv-lite .pv-bar:not(.is-top) {
   position: absolute;
   max-width: none;
   -webkit-user-drag: none;
+}
+
+/* The artwork lights the underside of each letter cyan-green. A grey band in
+   saturation blend turns that rim back into shaded stone; it keeps the
+   brightness, so the letters keep their depth. Static: drawn once. */
+.pv-glyph-face::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 58%, rgba(128, 128, 128, .7) 78%, rgba(128, 128, 128, .9));
+  mix-blend-mode: saturation;
+  pointer-events: none;
+}
+
+/* The same on the base, in the strip where the letters' undersides meet the
+   rock. Masked by the artwork's own alpha, so the gaps stay clear sky. */
+.pv-base::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 60%, rgba(128, 128, 128, .9) 68%, rgba(128, 128, 128, .9) 82%, transparent 92%);
+  mix-blend-mode: saturation;
+  -webkit-mask: url("../../assets/hero-title.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("../../assets/hero-title.webp") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Cracks, crack light and the ending's effects stay above the band. */
+#pv .pv-glyph-face > :not(img),
+.pv-glyph-face::after {
+  z-index: 2;
 }
 
 /* Diamond light leaking through deep cracks. */
@@ -2251,33 +2305,6 @@ html.pv-lite .pv-bar:not(.is-top) {
   background: radial-gradient(closest-side, rgba(167, 139, 250, .5), rgba(56, 189, 248, .18) 60%, transparent);
 }
 
-/* The cyan light under the letters, in front of the rock. */
-.pv-underglow,
-.pv-glowboost {
-  position: absolute;
-  left: 25%;
-  width: 52%;
-  top: 66%;
-  height: 24%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(125, 249, 255, .46), rgba(34, 211, 238, .16) 55%, transparent);
-  opacity: .45;
-}
-
-/* logo.js raises it with the pointer's distance while the island leans. */
-.pv-glowboost {
-  left: 14%;
-  width: 72%;
-  top: 60%;
-  height: 34%;
-  background: radial-gradient(closest-side, rgba(165, 250, 255, .5), rgba(34, 211, 238, .2) 55%, transparent);
-  opacity: 0;
-}
-
-.pv-awake .pv-glowboost {
-  will-change: opacity;
-}
-
 .pv-flake {
   position: absolute;
   width: 3px;
@@ -2312,10 +2339,6 @@ html.pv-lite .pv-bar:not(.is-top) {
     animation-duration: 10s;
     animation-delay: -3s;
     animation-direction: alternate-reverse;
-  }
-
-  .pv-alive .pv-underglow {
-    animation: pv-glow 4.6s ease-in-out infinite alternate;
   }
 
   .pv-alive .pv-flake {
@@ -2386,16 +2409,6 @@ html.pv-lite .pv-bar:not(.is-top) {
   to {
     transform: translateX(18%) skewX(10deg) scaleY(1);
     opacity: 1;
-  }
-}
-
-@keyframes pv-glow {
-  from {
-    opacity: .28;
-  }
-
-  to {
-    opacity: .9;
   }
 }
 
@@ -8029,7 +8042,6 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-wordmark::before,
 .pv-off .pv-float,
 .pv-off .pv-aurora i,
-.pv-off .pv-underglow,
 .pv-off .pv-flake,
 .pv-off .pv-vine,
 .pv-off .pv-glyph-face::after,
