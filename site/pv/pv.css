@@ -1896,6 +1896,218 @@ html.pv-lite .pv-bar:not(.is-top) {
   to { transform: translate3d(calc(var(--d) * -.9%), calc(var(--d) * -.25%), 0); }
 }
 
+/* Tablet and phone shapes. assets/new-bg-tab.webp (1448:1086) and
+   assets/new-bg-mobile.webp (941:1672) are painted for those frames, so the
+   sky plane shows the whole picture there and the cut desktop planes stand
+   down. The breakpoints sit halfway, by ratio, between the three pictures'
+   shapes; hero.js (sceneArt) and the boot script in index.html load only the
+   picture these queries pick. The mist, the aurora's glow, the snow and the
+   shade stay over the picture, and the picture moves as one plane: it drifts,
+   sinks as the page scrolls and follows a pointer or tilt like the rest. */
+.pv-lamp,
+.pv-fall {
+  display: none;
+}
+
+@media (max-aspect-ratio: 3/2) {
+  .pv-scene {
+    aspect-ratio: 1448 / 1086;
+  }
+
+  .pv-scene .pv-p-sky {
+    background-image: url("../../assets/new-bg-tab.webp");
+  }
+
+  /* One picture, so everything over it shares its depth and scroll lag;
+     the mist sits a little in front. */
+  .pv-scene .pv-p-sky,
+  .pv-scene .pv-p-aurora {
+    --d: .6 !important;
+    --s: .22 !important;
+  }
+
+  .pv-scene .pv-fog {
+    --d: .75 !important;
+    --s: .22 !important;
+  }
+
+  .pv-p-far,
+  .pv-p-mid,
+  .pv-p-near,
+  .pv-aur {
+    display: none;
+  }
+
+  .pv-aur-glow {
+    left: 40%;
+    top: -12%;
+    width: 64%;
+    height: 48%;
+  }
+
+  .pv-fog-valley i {
+    top: 50%;
+    height: 20%;
+  }
+
+  .pv-fog-river i {
+    top: 71%;
+    height: 20%;
+  }
+
+  .pv-lamp,
+  .pv-fall {
+    display: block;
+  }
+
+  /* The picture's foreground, the river and the ice, sits low in the frame:
+     the backdrop holds it longer before it fades into the page. */
+  .pv-hero .pv-hero-bg {
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 60%, rgba(0, 0, 0, .8) 74%, rgba(0, 0, 0, .42) 86%, rgba(0, 0, 0, .12) 94%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0, #000 60%, rgba(0, 0, 0, .8) 74%, rgba(0, 0, 0, .42) 86%, rgba(0, 0, 0, .12) 94%, transparent 100%);
+  }
+
+  /* The lantern's warm halo, centred on the lantern. */
+  .pv-lamp {
+    position: absolute;
+    left: 13.3%;
+    top: 55.7%;
+    width: 13%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, rgba(255, 196, 110, .42), rgba(255, 150, 60, .14) 55%, transparent);
+    opacity: .7;
+  }
+
+  /* Light running down the icefall: one band of light per tile, the strip
+     two tiles of eight tall, sliding by half its height. */
+  .pv-fall {
+    position: absolute;
+    left: 67.3%;
+    top: 60%;
+    width: 8.3%;
+    height: 15%;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+    mask-composite: intersect;
+  }
+
+  .pv-fall i {
+    position: absolute;
+    left: 0;
+    top: -100%;
+    width: 100%;
+    height: 200%;
+    background: linear-gradient(180deg, rgba(225, 245, 255, 0), rgba(225, 245, 255, .3) 40%, rgba(225, 245, 255, 0) 70%) 0 0 / 100% 12.5%;
+    opacity: .8;
+  }
+}
+
+@media (max-aspect-ratio: 13/15) {
+  /* Phone heroes are shorter than the screen: taller than cover, so the river
+     and the ice reach the hero's foot (the sides lose a little). */
+  .pv-scene {
+    aspect-ratio: 941 / 1672;
+    min-height: calc(100% - 40px);
+  }
+
+  .pv-scene .pv-p-sky {
+    background-image: url("../../assets/new-bg-mobile.webp");
+  }
+
+  .pv-aur-glow {
+    left: 14%;
+    top: -6%;
+    width: 86%;
+    height: 32%;
+  }
+
+  .pv-fog-valley i {
+    top: 57%;
+    height: 12%;
+  }
+
+  .pv-fog-river i {
+    top: 74%;
+    height: 14%;
+  }
+
+  .pv-lamp {
+    left: 18.3%;
+    top: 66.7%;
+    width: 22%;
+  }
+
+  .pv-fall {
+    left: 63.2%;
+    top: 65.2%;
+    width: 12.8%;
+    height: 9.3%;
+  }
+}
+
+/* Small loops for the tablet and phone pictures. They run on their own and
+   never answer touch; each animates only transform, scale or opacity, so
+   the compositor plays them without painting. The whole scene leans in and
+   out very slowly, the lantern flickers and light runs down the icefall. */
+@media (max-aspect-ratio: 3/2) and (prefers-reduced-motion: no-preference) {
+  .pv-scene {
+    transform-origin: 58% 62%;
+    animation: pv-breathe 26s ease-in-out infinite alternate;
+  }
+
+  .pv-lamp {
+    animation: pv-lamp 3.2s steps(1, end) infinite;
+  }
+
+  .pv-fall i {
+    animation: pv-fall 2.6s linear infinite;
+  }
+}
+
+/* On touch screens the single picture sways with the mist (pv-drift). */
+@supports (animation-timeline: scroll()) {
+  @media (max-aspect-ratio: 3/2) and (hover: none) and (prefers-reduced-motion: no-preference) {
+    .pv-hero:not(.pv-tilt) .pv-p-sky,
+    .pv-hero:not(.pv-tilt) .pv-p-aurora {
+      animation: pv-sink linear both, pv-drift 16s ease-in-out infinite alternate;
+      animation-timeline: scroll(root block), auto;
+      animation-range: 0 100vh, normal;
+    }
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  @media (max-aspect-ratio: 3/2) and (hover: none) and (prefers-reduced-motion: no-preference) {
+    .pv-hero:not(.pv-tilt) .pv-p-sky,
+    .pv-hero:not(.pv-tilt) .pv-p-aurora {
+      animation: pv-drift 16s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@keyframes pv-breathe {
+  from { scale: 1.09; }
+  to { scale: 1.14; }
+}
+
+@keyframes pv-lamp {
+  0% { opacity: .7; }
+  14% { opacity: .9; }
+  22% { opacity: .62; }
+  37% { opacity: .82; }
+  51% { opacity: .74; }
+  63% { opacity: .95; }
+  71% { opacity: .66; }
+  86% { opacity: .84; }
+}
+
+@keyframes pv-fall {
+  to { transform: translate3d(0, 50%, 0); }
+}
+
 /* hero.js fades this in gently as the page scrolls away. */
 .pv-hero-dim {
   position: absolute;
@@ -8088,6 +8300,9 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-aur i,
 .pv-off .pv-aur-glow,
 .pv-off .pv-fog i,
+.pv-off .pv-scene,
+.pv-off .pv-lamp,
+.pv-off .pv-fall i,
 .pv-off .pv-cue i,
 .pv-off .pv-logo-mark,
 .pv-off .pv-streak,

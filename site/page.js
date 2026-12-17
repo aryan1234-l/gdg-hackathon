@@ -4,7 +4,7 @@
 import { config } from '@engine/config.js';
 import { build } from './pv/build.js';
 import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
-import { initHero } from './pv/hero.js';
+import { initHero, sceneArt } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
 import { measure, kick, reduced, resetGovernor } from './pv/scroll.js';
@@ -101,7 +101,7 @@ export async function initPageView() {
 async function preloadPageAssets(root, skins, runner, warmup) {
   const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
   const backgrounds = [
-    ...['sky', 'far', 'mid', 'near', 'aurora', 'fog'].map(n => `assets/hero-winter/${n}.webp`),
+    ...sceneArt(),
     'assets/hero-title.webp',
     'assets/timeline-bg.webp',
     'assets/ui/crew-wither.webp',

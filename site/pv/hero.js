@@ -44,12 +44,22 @@ export function initHero(root) {
   return { ready };
 }
 
-// Decode the winter scene's planes inside the initial loading gate, so the
-// picture never assembles itself plane by plane after the page opens.
-const SCENE = ['sky', 'far', 'mid', 'near', 'aurora', 'fog'].map(n => `assets/hero-winter/${n}.webp`);
+// The pictures the winter scene shows on this screen. Wide screens get the
+// depth planes; tablet and phone shapes get one picture painted for that frame,
+// by the same queries as .pv-scene in pv.css and the boot script in index.html.
+export function sceneArt() {
+  const frame = matchMedia('(max-aspect-ratio: 13/15)').matches ? 'mobile'
+    : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'tab' : '';
+  const art = frame ? [`assets/new-bg-${frame}.webp`]
+    : ['sky', 'far', 'mid', 'near', 'aurora'].map(n => `assets/hero-winter/${n}.webp`);
+  return art.concat('assets/hero-winter/fog.webp');
+}
+
+// Decode the winter scene inside the initial loading gate, so the picture
+// never assembles itself plane by plane after the page opens.
 function initScene(hero) {
   if (!hero.querySelector('.pv-scene')) return Promise.resolve();
-  return Promise.all(SCENE.map(src => {
+  return Promise.all(sceneArt().map(src => {
     const img = new Image();
     img.src = src;
     return img.decode ? img.decode().catch(() => {}) : new Promise(res => { img.onload = img.onerror = res; });
@@ -88,7 +98,8 @@ function initDepth(hero) {
   if (reduced || !scene || !planes.length) return;
   const n = planes.length;
   const depth = new Float32Array(n), lag = new Float32Array(n);
-  planes.forEach((p, i) => {
+  // Read again on resize: pv.css gives the planes other depths on tablet and phone shapes.
+  const depths = () => planes.forEach((p, i) => {
     const css = getComputedStyle(p);
     depth[i] = parseFloat(css.getPropertyValue('--d')) || 0;
     lag[i] = parseFloat(css.getPropertyValue('--s')) || 0;
@@ -96,6 +107,7 @@ function initDepth(hero) {
 
   let sw = 1, sh = 1, heroH = 1, vw = innerWidth, vh = innerHeight;
   const size = () => {
+    depths();
     sw = scene.offsetWidth; sh = scene.offsetHeight; heroH = hero.offsetHeight;
     vw = innerWidth; vh = innerHeight;
     dirty = true; kick();

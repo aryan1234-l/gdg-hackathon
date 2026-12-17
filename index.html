@@ -40,7 +40,9 @@
       if (!params.has('3d') && location.protocol !== 'file:') {
         document.documentElement.classList.add('pv-boot', 'pv-loading');
         // The hero scene's depth layers & title artwork first; page-view modules follow the import map below.
-        const art = ['sky', 'far', 'mid', 'near'].map(n => `assets/hero-winter/${n}.webp`).concat('assets/hero-title.webp');
+        // Tablet and phone shapes show one picture in place of the planes (see .pv-scene in site/pv/pv.css).
+        const frame = matchMedia('(max-aspect-ratio: 13/15)').matches ? 'mobile' : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'tab' : '';
+        const art = (frame ? [`assets/new-bg-${frame}.webp`] : ['sky', 'far', 'mid', 'near'].map(n => `assets/hero-winter/${n}.webp`)).concat('assets/hero-title.webp');
         document.head.append(...art.map(href => {
           const link = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href });
           link.setAttribute('fetchpriority', 'high');
@@ -740,7 +742,7 @@
             <div class="pv-hero-bg" aria-hidden="true">
               <!-- site/pv/hero.js: --d = how far a plane follows the pointer (1 = nearest), --s = how far it lags behind the page on scroll. -->
               <div class="pv-hero-media"><div class="pv-scene">
-                <i class="pv-plane pv-p-sky" style="--d: .1; --s: .5"></i>
+                <i class="pv-plane pv-p-sky" style="--d: .1; --s: .5"><i class="pv-lamp"></i><i class="pv-fall"><i></i></i></i>
                 <i class="pv-plane pv-p-aurora" style="--d: .16; --s: .46"><i class="pv-aur-glow"></i><i class="pv-aur"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i></i>
                 <i class="pv-plane pv-p-far" style="--d: .32; --s: .26"></i>
                 <i class="pv-plane pv-fog pv-fog-valley" style="--d: .44; --s: .26"><i></i></i>
