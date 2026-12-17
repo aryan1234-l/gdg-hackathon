@@ -1653,7 +1653,8 @@ html.pv-lite .pv-bar:not(.is-top) {
   min-height: calc(100% - 120px);
   aspect-ratio: 1672 / 941;
   translate: calc(var(--fx) * -1) calc(var(--fy) * -1);
-  scale: 1.04;
+  /* Room for the pointer parallax: hero.js DEPTH_X / DEPTH_Y stay inside it. */
+  scale: 1.09;
 }
 
 /* The scene covers the hero and a little of the 200px below it, where the

@@ -74,7 +74,11 @@ function initScene(hero) {
 // Every plane is its own compositor layer; a frame only writes styles when
 // the pose or the scroll moved. This runs on slow devices too: lite mode does
 // not turn it off.
-const DEPTH_X = 0.015, DEPTH_Y = 0.01;   // share of the scene the nearest plane travels each way
+// Share of the scene the nearest plane travels each way. Two limits hold it:
+// .pv-scene's overscan (scale 1.09 leaves 4.5% each side) and the mid plane,
+// painted 60 px of 1672 (3.6%) under the near one, which the near plane may
+// uncover by at most (1 - .55) * DEPTH_X.
+const DEPTH_X = 0.038, DEPTH_Y = 0.024;
 const TILT = 14;                          // degrees of tilt for a full swing
 const clamp1 = v => (v < -1 ? -1 : v > 1 ? 1 : v);
 const CSS_SCROLL = !!window.CSS?.supports?.('animation-timeline: scroll()');
@@ -132,7 +136,7 @@ function initDepth(hero) {
   onFrame(dt => {
     // The same range as pv-sink: one screen of scroll, then hold.
     const scroll = CSS_SCROLL ? 0 : Math.min(Math.max(state.y, 0), vh);
-    const k = 1 - Math.exp(-dt * 4);
+    const k = 1 - Math.exp(-dt * 5);
     x += (tx - x) * k;
     y += (ty - y) * k;
     const easing = Math.abs(tx - x) + Math.abs(ty - y) > 0.0005;
