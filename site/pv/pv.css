@@ -2178,307 +2178,268 @@ body.pv-on [data-split].in .pv-ch {
   position: absolute;
   inset: 0;
   z-index: 0;
-  transform-origin: 50% 38%;
-  will-change: transform;
-  background: #08101c url("../../assets/hero-bg.webp") center 42% / cover no-repeat;
+  background: #16204a;
 }
 
-/* The wind catches the character's cape. A box with the artwork's aspect ratio
-   repeats the cover sizing and background-position above (left/top move it by p%
-   of the container, translate by -p% of itself), so a sprite placed in % of this
-   box sits exactly on the painted cape at every screen size and follows the scroll
-   zoom with it. hero-cape.webp holds two tiles: the cut-out cape on top, and below
-   it the backdrop that the cape covers, painted only in a band along its edges, so
-   the cape can move off its painted copy without showing it twice. */
-.pv-hero-art {
+/* The winter scene. assets/hero-winter/ holds new-bg.webp cut into depth planes:
+   sky (aurora painted out), far mountains, the castle, near trees and cliffs. Each
+   plane is painted out a little way under the plane in front of it, so a plane can
+   slide without showing a copy of what covers it, and at rest the planes add up
+   to the original picture. .pv-scene repeats background cover sizing with the
+   artwork's aspect ratio (left/top move it by p% of the container, translate by
+   -p% of itself) and scales up a little, so the planes can move without showing
+   an edge. --d is how far a plane follows the pointer and --s how far it lags
+   behind the page while the hero scrolls away (see initDepth in hero.js). */
+.pv-scene {
+  --fx: 50%;
+  --fy: 0%;
   position: absolute;
-  left: 50%;
-  top: 42%;
+  left: var(--fx);
+  top: var(--fy);
   min-width: 100%;
-  min-height: 100%;
-  aspect-ratio: 1540 / 867;
-  translate: -50% -42%;
+  min-height: calc(100% - 120px);
+  aspect-ratio: 1672 / 941;
+  translate: calc(var(--fx) * -1) calc(var(--fy) * -1);
+  scale: 1.04;
 }
 
-.pv-hero-art::before,
-.pv-hero-cape {
+/* The scene covers the hero and a little of the 200px below it, where the
+   backdrop's mask is almost clear: its foot fades into the backdrop colour.
+   Below the foot the colour is solid, so the far planes, which sink as the
+   page scrolls, never show below it. Both sit above every plane and move with
+   the page, like the near plane. */
+.pv-scene::before,
+.pv-scene::after {
   content: "";
   position: absolute;
-  left: 12.3377%;
-  top: 52.7105%;
-  width: 10.1299%;
-  height: 17.3010%;
+  left: -2%;
+  right: -2%;
+  z-index: 1;
+  pointer-events: none;
 }
 
-.pv-hero-art::before {
-  background: url("../../assets/hero-cape.webp") 0 100% / 100% 200% no-repeat;
+.pv-scene::after {
+  bottom: -1px;
+  height: 16%;
+  background: linear-gradient(180deg, rgba(22, 32, 74, 0), #16204a);
 }
 
-/* Two slow loops of different lengths make the gusts irregular. Both pivot on the
-   shoulder where the cape meets the sword arm, so the collar stays put and the hem
-   travels furthest. Only transforms animate: the cape gets its own compositor layer
-   and the page never repaints for it. */
-.pv-hero-cape {
-  transform-origin: 96.8% 3%;
-  animation: pv-cape-gust 5.3s ease-in-out infinite;
+.pv-scene::before {
+  top: 100%;
+  height: 120vh;
+  background: #16204a;
 }
 
-.pv-hero-cape::before {
-  content: "";
+.pv-plane {
   position: absolute;
   inset: 0;
-  background: url("../../assets/hero-cape.webp") 0 0 / 100% 200% no-repeat;
-  transform-origin: 96.8% 3%;
-  animation: pv-cape-flutter 3.1s ease-in-out infinite;
+  background: no-repeat 0 0 / 100% 100%;
 }
 
-@keyframes pv-cape-gust {
-  0%,
-  100% {
-    transform: none;
-  }
+.pv-p-sky {
+  background-image: url("../../assets/hero-winter/sky.webp");
+}
 
-  18% {
-    transform: skewX(-1.6deg) scale(1.016, .985);
-  }
+.pv-p-far {
+  background-image: url("../../assets/hero-winter/far.webp");
+}
 
-  31% {
-    transform: skewX(-.9deg) scale(1.008, .993);
-  }
+.pv-p-mid {
+  background-image: url("../../assets/hero-winter/mid.webp");
+}
 
-  52% {
-    transform: skewX(-2.4deg) scale(1.025, .975);
-  }
+.pv-p-near {
+  background-image: url("../../assets/hero-winter/near.webp");
+}
 
-  70% {
-    transform: skewX(-.6deg) scale(1.004, .996);
-  }
-
-  84% {
-    transform: skewX(.5deg) scale(1, 1.004);
+/* hero.js moves every plane (transform: pointer or tilt; translate: scroll). */
+@media (prefers-reduced-motion: no-preference) {
+  .pv-plane {
+    will-change: transform, translate;
   }
 }
 
-@keyframes pv-cape-flutter {
-  0%,
-  100% {
-    transform: none;
-  }
-
-  30% {
-    transform: rotate(.8deg);
-  }
-
-  55% {
-    transform: rotate(.15deg);
-  }
-
-  78% {
-    transform: rotate(-.8deg);
-  }
-}
-
-/* The diamond sword's enchantment glow breathes, and every few seconds a glint runs
-   from the hilt to the tip. Both boxes are centred on the painted blade and turned
-   to its angle; soft edges come from the gradients, and only opacity and transforms
-   animate, so the compositor does all the work. */
-.pv-hero-glow,
-.pv-hero-glint {
+/* The aurora. aurora.webp holds the curtains lifted off the sky, cut into eight
+   overlapping windows whose feathered edges add back up to the painted aurora:
+   even windows on the top sheet, odd ones on the bottom. Each window stretches,
+   leans and dims a little after the one to its left, so a slow wave runs along
+   the curtains, and all of them drift sideways together. A soft glow breathes
+   behind them. Only transform, translate and opacity animate. */
+.pv-aur {
   position: absolute;
-  left: 27.3377%;
-  top: 66.0323%;
-  translate: -50% -50%;
-  rotate: 27deg;
+  left: 26.974%;
+  top: 0;
+  width: 82.356%;
+  height: 41.233%;
 }
 
-.pv-hero-glow {
-  width: 7.1429%;
-  height: 5.3057%;
-  background: radial-gradient(closest-side, rgba(170, 253, 247, .7), rgba(80, 222, 226, .34) 42%, rgba(60, 210, 220, .1) 72%, transparent);
-  opacity: .55;
-  animation: pv-sword-glow 3.2s ease-in-out infinite alternate;
-}
-
-.pv-hero-glint {
-  width: 3.8961%;
-  height: 1.4994%;
-  overflow: hidden;
-}
-
-.pv-hero-glint::before {
-  content: "";
+.pv-aur i {
   position: absolute;
   top: 0;
-  bottom: 0;
+  width: 22.222%;
+  height: 100%;
+  background: url("../../assets/hero-winter/aurora.webp") no-repeat 0 0 / 450% 200%;
+}
+
+/* Where each window sits, which part of its sheet it shows, and the curtain's
+   own centre of light that it stretches about; measured when the art was cut. */
+.pv-aur i:nth-child(1) { left: 0; background-position: 0 0; transform-origin: 50% 78.4%; }
+.pv-aur i:nth-child(2) { left: 11.111%; background-position: 14.286% 100%; transform-origin: 50% 13.8%; }
+.pv-aur i:nth-child(3) { left: 22.222%; background-position: 28.571% 0; transform-origin: 50% 22.2%; }
+.pv-aur i:nth-child(4) { left: 33.333%; background-position: 42.857% 100%; transform-origin: 50% 39.7%; }
+.pv-aur i:nth-child(5) { left: 44.444%; background-position: 57.143% 0; transform-origin: 50% 47.7%; }
+.pv-aur i:nth-child(6) { left: 55.556%; background-position: 71.429% 100%; transform-origin: 50% 42.4%; }
+.pv-aur i:nth-child(7) { left: 66.667%; background-position: 85.714% 0; transform-origin: 50% 30.6%; }
+.pv-aur i:nth-child(8) { left: 77.778%; background-position: 100% 100%; transform-origin: 50% 12.8%; }
+
+.pv-aur-glow {
+  position: absolute;
+  left: 44%;
+  top: -14%;
+  width: 62%;
+  height: 56%;
+  background: radial-gradient(closest-side, rgba(70, 236, 196, .2), rgba(48, 196, 206, .08) 55%, transparent);
+  opacity: .45;
+}
+
+/* Valley mist drifts between the far mountains and the castle; a thinner band
+   crosses the frozen river the other way, in front of the castle. fog.webp is
+   seamless sideways: each strip is two tiles wide and slides by one. */
+.pv-fog i {
+  position: absolute;
   left: 0;
-  width: 30%;
-  background: radial-gradient(closest-side, #fff, rgba(235, 255, 252, .85) 30%, rgba(180, 250, 245, .35) 65%, transparent);
-  opacity: 0;
-  animation: pv-sword-glint 5.6s ease-in-out infinite;
+  width: 200%;
+  background: url("../../assets/hero-winter/fog.webp") repeat-x 0 0 / 50% 100%;
 }
 
-@keyframes pv-sword-glow {
-  from {
-    opacity: .4;
-    transform: scale(.94);
+/* The castle plane is cut through trees and terraces on its left, not along an
+   edge you can see: the valley mist thins out before it gets there. */
+.pv-fog-valley {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .35), #000 14%, #000 40%, transparent 52%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, .35), #000 14%, #000 40%, transparent 52%);
+}
+
+.pv-fog-valley i {
+  top: 46%;
+  height: 30%;
+  opacity: .4;
+}
+
+.pv-fog-river i {
+  top: 73%;
+  height: 24%;
+  opacity: .26;
+  background-position: 37% 0;
+}
+
+/* Positive delays: every window starts from rest, so nothing jumps on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .pv-aur {
+    animation: pv-aur-sway 23s ease-in-out infinite alternate;
   }
 
-  to {
-    opacity: 1;
-    transform: scale(1.05);
-  }
-}
-
-/* The sweep takes the first fifth of the loop; the rest is the pause between glints. */
-@keyframes pv-sword-glint {
-  0% {
-    opacity: 0;
-    transform: translateX(-100%);
+  .pv-aur i {
+    animation: pv-aur-wave 8.6s ease-in-out infinite, pv-aur-shimmer 5.4s ease-in-out infinite;
   }
 
-  5% {
-    opacity: 1;
+  .pv-aur i:nth-child(2) { animation-delay: .55s, .35s; }
+  .pv-aur i:nth-child(3) { animation-delay: 1.1s, .7s; }
+  .pv-aur i:nth-child(4) { animation-delay: 1.65s, 1.05s; }
+  .pv-aur i:nth-child(5) { animation-delay: 2.2s, 1.4s; }
+  .pv-aur i:nth-child(6) { animation-delay: 2.75s, 1.75s; }
+  .pv-aur i:nth-child(7) { animation-delay: 3.3s, 2.1s; }
+  .pv-aur i:nth-child(8) { animation-delay: 3.85s, 2.45s; }
+
+  .pv-aur-glow {
+    animation: pv-aur-glow 6.5s ease-in-out infinite alternate;
   }
 
-  16% {
-    opacity: 1;
+  .pv-fog i {
+    animation: pv-fog-drift 95s linear infinite;
   }
 
-  21%,
-  100% {
-    opacity: 0;
-    transform: translateX(333%);
-  }
-}
-
-/* The dragon flaps its wings. hero-dragon.webp stacks four tiles of the same box:
-   a patch of sky that paints out the dragon in the artwork, the body, the near wing
-   and the far wing. The patch stays still; the cut-out dragon is drawn above it, so
-   a raised or lowered wing shows sky where the painted wing was, never the painted
-   wing itself. Each wing turns on its shoulder joint and folds a little on the way
-   up; the downstroke takes a quarter of the beat, the far wing trails slightly and
-   beats less, and the body lifts on each downstroke while drifting on a slow glide. */
-.pv-hero-art::after,
-.pv-hero-dragon {
-  content: "";
-  position: absolute;
-  left: 83.7662%;
-  top: 16.9550%;
-  width: 13.5714%;
-  height: 11.6494%;
-}
-
-.pv-hero-art::after {
-  background: url("../../assets/hero-dragon.webp") 0 0 / 100% 400% no-repeat;
-}
-
-.pv-hero-dragon {
-  z-index: 1;
-  animation: pv-dragon-bob 1.5s infinite, pv-dragon-glide 13s ease-in-out infinite alternate;
-}
-
-.pv-hero-dragon::after,
-.pv-hero-dragon i {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("../../assets/hero-dragon.webp") 0 33.333% / 100% 400% no-repeat;
-}
-
-.pv-hero-dragon i {
-  background-position: 0 66.667%;
-  transform-origin: 47.847% 50.495%;
-  animation: pv-dragon-near 1.5s infinite;
-}
-
-.pv-hero-dragon i:first-child {
-  background-position: 0 100%;
-  transform-origin: 32.536% 52.475%;
-  animation: pv-dragon-far 1.5s -1.42s infinite;
-}
-
-/* Rest is the painted pose; 40% is the top of the beat, 65% the bottom. */
-@keyframes pv-dragon-near {
-  0%,
-  100% {
-    transform: none;
-    animation-timing-function: ease-in-out;
-  }
-
-  40% {
-    transform: rotate(-14deg) scale(.9, .96);
-    animation-timing-function: cubic-bezier(.45, 0, .7, 1);
-  }
-
-  65% {
-    transform: rotate(30deg) scale(1, .9);
-    animation-timing-function: ease-in-out;
+  .pv-fog-river i {
+    animation-duration: 140s;
+    animation-direction: reverse;
   }
 }
 
-@keyframes pv-dragon-far {
-  0%,
-  100% {
-    transform: none;
-    animation-timing-function: ease-in-out;
+/* Scrolling away: each plane lags behind the page by its --s, as a share of
+   one screen of scroll, so the near cliffs and trees rise over the castle and
+   the valley, and those rise over the sky. The castle, the valley and its mist
+   share one lag: they touch in the picture, so they never slide against each
+   other. Where the browser can, the lag is a scroll-driven animation that runs
+   on the compositor, in step with the scroll itself; elsewhere hero.js writes
+   the same translate every frame.
+
+   Touch screens have no pointer to follow: unless the phone reports its tilt
+   (hero.js adds .pv-tilt and moves the planes itself), the nearer planes sway
+   slowly. The sway animates transform; the scroll lag lives on translate. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pv-plane {
+      animation: pv-sink linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
   }
 
-  40% {
-    transform: rotate(11deg) scale(.92, .97);
-    animation-timing-function: cubic-bezier(.45, 0, .7, 1);
-  }
-
-  65% {
-    transform: rotate(-24deg) scale(1, .92);
-    animation-timing-function: ease-in-out;
-  }
-}
-
-@keyframes pv-dragon-bob {
-  0%,
-  100% {
-    transform: none;
-    animation-timing-function: ease-in-out;
-  }
-
-  40% {
-    transform: translateY(1%);
-    animation-timing-function: cubic-bezier(.45, 0, .7, 1);
-  }
-
-  65% {
-    transform: translateY(-3%);
-    animation-timing-function: ease-in-out;
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .pv-hero:not(.pv-tilt) .pv-p-far,
+    .pv-hero:not(.pv-tilt) .pv-fog,
+    .pv-hero:not(.pv-tilt) .pv-p-mid,
+    .pv-hero:not(.pv-tilt) .pv-p-near {
+      animation: pv-sink linear both, pv-drift 16s ease-in-out infinite alternate;
+      animation-timeline: scroll(root block), auto;
+      animation-range: 0 100vh, normal;
+    }
   }
 }
 
-@keyframes pv-dragon-glide {
-  to {
-    translate: -2% 3%;
+@supports not (animation-timeline: scroll()) {
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .pv-hero:not(.pv-tilt) .pv-p-far,
+    .pv-hero:not(.pv-tilt) .pv-fog,
+    .pv-hero:not(.pv-tilt) .pv-p-mid,
+    .pv-hero:not(.pv-tilt) .pv-p-near {
+      animation: pv-drift 16s ease-in-out infinite alternate;
+    }
   }
 }
 
-/* Slow devices and reduced motion keep the painted cape and dragon alone; the sword's
-   glow is compositor-only and stays, without moving when motion is reduced. */
-html.pv-lite .pv-hero-art::before,
-html.pv-lite .pv-hero-art::after,
-html.pv-lite .pv-hero-cape,
-html.pv-lite .pv-hero-dragon {
-  display: none;
+@keyframes pv-aur-wave {
+  0%, 100% { transform: none; }
+  28% { transform: translateY(-1.2%) scaleY(1.08) skewX(-2.2deg); }
+  58% { transform: translateY(.5%) scaleY(.95) skewX(1.4deg); }
+  80% { transform: translateY(-.3%) scaleY(1.03) skewX(-.6deg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pv-hero-art::before,
-  .pv-hero-art::after,
-  .pv-hero-cape,
-  .pv-hero-dragon,
-  .pv-hero-glint {
-    display: none;
-  }
+@keyframes pv-aur-shimmer {
+  0%, 100% { opacity: 1; }
+  40% { opacity: .7; }
+  70% { opacity: .92; }
+}
 
-  .pv-hero-glow {
-    animation: none;
-  }
+@keyframes pv-aur-sway {
+  to { translate: -1.6% .4%; }
+}
+
+@keyframes pv-aur-glow {
+  to { opacity: 1; }
+}
+
+@keyframes pv-fog-drift {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes pv-sink {
+  from { translate: 0 0; }
+  to { translate: 0 calc(var(--s) * 100vh); }
+}
+
+@keyframes pv-drift {
+  from { transform: translate3d(calc(var(--d) * .9%), calc(var(--d) * .25%), 0); }
+  to { transform: translate3d(calc(var(--d) * -.9%), calc(var(--d) * -.25%), 0); }
 }
 
 /* hero.js fades this in gently as the page scrolls away. */
@@ -2512,246 +2473,6 @@ html.pv-lite .pv-hero-dragon {
 
 .pv-hero-shade::after {
   content: none;
-}
-
-/* The artwork's own aurora moves. hero-aurora-sky.webp is the sky behind the
-   curtains with the aurora painted out (feathered, never over the castle, beam,
-   clouds or dragon) and hero-aurora.webp holds the curtains themselves, cut
-   into ten overlapping windows stacked in two sheets. .pv-sky-art repeats the
-   media's cover box, so at rest sky + windows reproduce the artwork and nothing
-   jumps when hero.js adds .pv-sky-aurora-on (page idle, both images decoded).
-   Each window then stretches, leans and dims a little after the one to its
-   left, so a wave runs along the curtains, and all of them drift sideways
-   together. Only transform, translate and opacity animate, and a moving curtain
-   only ever uncovers aurora-free sky. */
-.pv-sky-art {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  min-width: 100%;
-  min-height: 100%;
-  aspect-ratio: 1540 / 867;
-  translate: -50% -42%;
-  pointer-events: none;
-}
-
-.pv-sky-aurora,
-.pv-sky-aurora i,
-.pv-sky-aurora i::before,
-.pv-sky-aurora i::after {
-  position: absolute;
-}
-
-/* The sky sits on the five <i> as vertical slices. One element-sized sky
-   image would become a late Largest Contentful Paint candidate; slices are
-   smaller than the wordmark, so LCP stays on the artwork. */
-.pv-sky-aurora i {
-  top: 0;
-  width: 20.2%;
-  height: 100%;
-  background: no-repeat 0 0 / 495.05% 100%;
-}
-
-.pv-sky-aurora i:nth-child(1) {
-  left: -0.1%;
-  background-position: -0.125% 0;
-}
-
-.pv-sky-aurora i:nth-child(2) {
-  left: 19.9%;
-  background-position: 24.937% 0;
-}
-
-.pv-sky-aurora i:nth-child(3) {
-  left: 39.9%;
-  background-position: 50% 0;
-}
-
-.pv-sky-aurora i:nth-child(4) {
-  left: 59.9%;
-  background-position: 75.063% 0;
-}
-
-.pv-sky-aurora i:nth-child(5) {
-  left: 79.9%;
-  background-position: 100.125% 0;
-}
-
-/* z-index 1 paints every window above all five sky slices, in window order. */
-.pv-sky-aurora i::before,
-.pv-sky-aurora i::after {
-  content: "";
-  top: 0;
-  z-index: 1;
-  height: 100%;
-  background: no-repeat;
-}
-
-/* Only the current artwork's pair downloads: the portrait block swaps both. */
-.pv-sky-aurora-on .pv-sky-aurora i {
-  background-image: url("../../assets/hero-aurora-sky.webp");
-}
-
-.pv-sky-aurora-on .pv-sky-aurora i::before,
-.pv-sky-aurora-on .pv-sky-aurora i::after {
-  background-image: url("../../assets/hero-aurora.webp");
-}
-
-/* Where the aurora box and each window sit in the artwork, and which part of
-   the curtain sheet each window shows; measured when the images were cut. */
-.pv-sky-aurora {
-  left: 21.039%;
-  top: 0%;
-  width: 74.286%;
-  height: 39.677%;
-}
-
-.pv-sky-aurora i:nth-child(1)::before {
-  left: 0%;
-  width: 62.798%;
-  background-size: 796.203% 202.116%;
-  background-position: 0% 0;
-  transform-origin: 50% 30.688%;
-}
-
-.pv-sky-aurora i:nth-child(1)::after {
-  left: 33.386%;
-  width: 77.901%;
-  background-size: 641.837% 202.116%;
-  background-position: 7.91% 100%;
-  transform-origin: 50% 47.619%;
-}
-
-.pv-sky-aurora i:nth-child(2)::before {
-  left: -18.124%;
-  width: 77.901%;
-  background-size: 641.837% 202.116%;
-  background-position: 19.397% 0;
-  transform-origin: 50% 65.079%;
-}
-
-.pv-sky-aurora i:nth-child(2)::after {
-  left: 30.366%;
-  width: 77.901%;
-  background-size: 641.837% 202.116%;
-  background-position: 30.885% 100%;
-  transform-origin: 50% 73.016%;
-}
-
-.pv-sky-aurora i:nth-child(3)::before {
-  left: -21.94%;
-  width: 77.901%;
-  background-size: 641.837% 202.116%;
-  background-position: 42.185% 0;
-  transform-origin: 50% 74.074%;
-}
-
-.pv-sky-aurora i:nth-child(3)::after {
-  left: 26.55%;
-  width: 77.901%;
-  background-size: 641.837% 202.116%;
-  background-position: 53.672% 100%;
-  transform-origin: 50% 42.857%;
-}
-
-.pv-sky-aurora i:nth-child(4)::before {
-  left: -24.96%;
-  width: 77.901%;
-  background-size: 641.837% 202.116%;
-  background-position: 65.16% 0;
-  transform-origin: 50% 37.566%;
-}
-
-.pv-sky-aurora i:nth-child(4)::after {
-  left: 23.529%;
-  width: 77.901%;
-  background-size: 641.837% 202.116%;
-  background-position: 76.648% 100%;
-  transform-origin: 50% 58.73%;
-}
-
-.pv-sky-aurora i:nth-child(5)::before {
-  left: -27.981%;
-  width: 77.107%;
-  background-size: 648.454% 202.116%;
-  background-position: 87.97% 0;
-  transform-origin: 50% 51.323%;
-}
-
-.pv-sky-aurora i:nth-child(5)::after {
-  left: 20.509%;
-  width: 79.491%;
-  background-size: 629% 202.116%;
-  background-position: 100% 100%;
-  transform-origin: 50% 34.392%;
-}
-
-/* Positive delays: every window starts from rest, so the wave sets off from the
-   left without a jump. Lite mode keeps it; it costs the main thread nothing. */
-@media (prefers-reduced-motion: no-preference) {
-  .pv-sky-aurora-on .pv-sky-aurora i::before,
-  .pv-sky-aurora-on .pv-sky-aurora i::after {
-    animation: pv-sky-aurora-ripple 6.4s ease-in-out infinite, pv-sky-aurora-shimmer 3.8s ease-in-out infinite,
-      pv-sky-aurora-sway 17s ease-in-out infinite alternate;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(1)::before {
-    animation-delay: 0s, .30s, 0s;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(1)::after {
-    animation-delay: .32s, .51s, 0s;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(2)::before {
-    animation-delay: .64s, .72s, 0s;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(2)::after {
-    animation-delay: .96s, .93s, 0s;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(3)::before {
-    animation-delay: 1.28s, 1.14s, 0s;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(3)::after {
-    animation-delay: 1.60s, 1.35s, 0s;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(4)::before {
-    animation-delay: 1.92s, 1.56s, 0s;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(4)::after {
-    animation-delay: 2.24s, 1.77s, 0s;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(5)::before {
-    animation-delay: 2.56s, 1.98s, 0s;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(5)::after {
-    animation-delay: 2.88s, 2.19s, 0s;
-  }
-}
-
-@keyframes pv-sky-aurora-ripple {
-  0%, 100% { transform: none; }
-  30% { transform: translateY(-.8%) scaleY(1.07) skewX(-1.5deg); }
-  60% { transform: translateY(.4%) scaleY(.96) skewX(1deg); }
-  80% { transform: translateY(-.2%) scaleY(1.03) skewX(.5deg); }
-}
-
-@keyframes pv-sky-aurora-shimmer {
-  0%, 100% { opacity: 1; }
-  40% { opacity: .74; }
-  70% { opacity: .92; }
-}
-
-/* translate, separate from the ripple's transform, so both apply at once. */
-@keyframes pv-sky-aurora-sway {
-  to { translate: -.6vw 0; }
 }
 
 /* hero.js: snow settled on the countdown and the buttons. Inside .pv-hero-inner,
@@ -3769,167 +3490,10 @@ html.pv-lite .pv-hero-dragon {
   animation: pv-fade .6s .65s both;
 }
 
-/* Portrait screens get the vertical aurora mobile artwork. */
+/* Portrait screens frame the castle and the aurora above it. */
 @media (max-aspect-ratio: 4/5) {
-  .pv-hero-media {
-    background-image: url("../../assets/hero-mobile.webp");
-    background-position: center 40%;
-    transform-origin: 50% 40%;
-  }
-
-  .pv-hero-art,
-  .pv-sky-art {
-    top: 40%;
-    aspect-ratio: 810 / 1439;
-    translate: -50% -40%;
-  }
-
-  .pv-hero-art::before,
-  .pv-hero-cape {
-    left: 7.2840%;
-    top: 57.4010%;
-    width: 22.5926%;
-    height: 11.7443%;
-  }
-
-  .pv-hero-art::before,
-  .pv-hero-cape::before {
-    background-image: url("../../assets/hero-cape-mobile.webp");
-  }
-
-  .pv-hero-glow,
-  .pv-hero-glint {
-    left: 38.8272%;
-    top: 66.1779%;
-    rotate: 30deg;
-  }
-
-  .pv-hero-glow {
-    width: 14.8148%;
-    height: 3.6136%;
-  }
-
-  .pv-hero-glint {
-    width: 7.4074%;
-    height: .7644%;
-  }
-
-  .pv-hero-art::after,
-  .pv-hero-dragon {
-    left: 74.9383%;
-    top: 22.4461%;
-    width: 24.9383%;
-    height: 8.6171%;
-  }
-
-  .pv-hero-art::after,
-  .pv-hero-dragon::after,
-  .pv-hero-dragon i {
-    background-image: url("../../assets/hero-dragon-mobile.webp");
-  }
-
-  .pv-hero-dragon i {
-    transform-origin: 48.020% 52.419%;
-  }
-
-  .pv-hero-dragon i:first-child {
-    transform-origin: 34.653% 55.645%;
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i {
-    background-image: url("../../assets/hero-aurora-mobile-sky.webp");
-  }
-
-  .pv-sky-aurora-on .pv-sky-aurora i::before,
-  .pv-sky-aurora-on .pv-sky-aurora i::after {
-    background-image: url("../../assets/hero-aurora-mobile.webp");
-  }
-
-  .pv-sky-aurora {
-    left: 4.444%;
-    top: 0%;
-    width: 89.877%;
-    height: 41.696%;
-  }
-
-  .pv-sky-aurora i:nth-child(1)::before {
-    left: 0%;
-    width: 82.418%;
-    background-size: 606.667% 201.333%;
-    background-position: 0% 0;
-    transform-origin: 50% 83%;
-  }
-
-  .pv-sky-aurora i:nth-child(1)::after {
-    left: 54.945%;
-    width: 72.802%;
-    background-size: 686.792% 201.333%;
-    background-position: 12.862% 100%;
-    transform-origin: 50% 81.667%;
-  }
-
-  .pv-sky-aurora i:nth-child(2)::before {
-    left: -1.099%;
-    width: 74.176%;
-    background-size: 674.074% 201.333%;
-    background-position: 23.226% 0;
-    transform-origin: 50% 66.333%;
-  }
-
-  .pv-sky-aurora i:nth-child(2)::after {
-    left: 45.604%;
-    width: 71.429%;
-    background-size: 700% 201.333%;
-    background-position: 33.974% 100%;
-    transform-origin: 50% 72%;
-  }
-
-  .pv-sky-aurora i:nth-child(3)::before {
-    left: -10.44%;
-    width: 74.176%;
-    background-size: 674.074% 201.333%;
-    background-position: 44.516% 0;
-    transform-origin: 50% 72%;
-  }
-
-  .pv-sky-aurora i:nth-child(3)::after {
-    left: 34.89%;
-    width: 72.802%;
-    background-size: 686.792% 201.333%;
-    background-position: 54.984% 100%;
-    transform-origin: 50% 69.333%;
-  }
-
-  .pv-sky-aurora i:nth-child(4)::before {
-    left: -19.78%;
-    width: 72.802%;
-    background-size: 686.792% 201.333%;
-    background-position: 65.595% 0;
-    transform-origin: 50% 62.333%;
-  }
-
-  .pv-sky-aurora i:nth-child(4)::after {
-    left: 25.549%;
-    width: 72.802%;
-    background-size: 686.792% 201.333%;
-    background-position: 76.206% 100%;
-    transform-origin: 50% 62.333%;
-  }
-
-  .pv-sky-aurora i:nth-child(5)::before {
-    left: -29.121%;
-    width: 72.802%;
-    background-size: 686.792% 201.333%;
-    background-position: 86.817% 0;
-    transform-origin: 50% 74.333%;
-  }
-
-  .pv-sky-aurora i:nth-child(5)::after {
-    left: 14.835%;
-    width: 85.165%;
-    background-size: 587.097% 201.333%;
-    background-position: 100% 100%;
-    transform-origin: 50% 80%;
+  .pv-scene {
+    --fx: 72%;
   }
 }
 
@@ -9014,8 +8578,10 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-glyph-face::after,
 .pv-off .pv-fin-aurora > span,
 .pv-off .pv-fin-portal > span,
-.pv-off .pv-sky-aurora i::before,
-.pv-off .pv-sky-aurora i::after,
+.pv-off .pv-aur,
+.pv-off .pv-aur i,
+.pv-off .pv-aur-glow,
+.pv-off .pv-fog i,
 .pv-off .pv-cue i,
 .pv-off .pv-logo-mark,
 .pv-off .pv-streak,
@@ -9042,13 +8608,7 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-bldg-smoke,
 .pv-off .pv-bldg-forge,
 .pv-off .pv-bldg-torch,
-.pv-off .pv-bldg-lantern,
-.pv-off .pv-hero-cape,
-.pv-off .pv-hero-cape::before,
-.pv-off .pv-hero-glow,
-.pv-off .pv-hero-glint::before,
-.pv-off .pv-hero-dragon,
-.pv-off .pv-hero-dragon i {
+.pv-off .pv-bldg-lantern {
   animation-play-state: paused !important;
 }
 

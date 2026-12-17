@@ -99,15 +99,10 @@ export async function initPageView() {
 
 // Preload and decode every visual asset, font, skin, and 3D scene before opening the site.
 async function preloadPageAssets(root, skins, runner, warmup) {
-  const heroMobile = matchMedia('(max-aspect-ratio: 4/5)').matches;
   const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
   const backgrounds = [
-    `assets/hero-${heroMobile ? 'mobile' : 'bg'}.webp`,
+    ...['sky', 'far', 'mid', 'near', 'aurora', 'fog'].map(n => `assets/hero-winter/${n}.webp`),
     'assets/hero-title.webp',
-    ...(reduced ? [] : [
-      `assets/hero-aurora${heroMobile ? '-mobile' : ''}-sky.webp`,
-      `assets/hero-aurora${heroMobile ? '-mobile' : ''}.webp`,
-    ]),
     'assets/timeline-bg.webp',
     'assets/ui/deepslate-bricks.webp',
     'assets/ui/crew-wither.webp',

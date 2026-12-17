@@ -39,12 +39,13 @@
       }
       if (!params.has('3d') && location.protocol !== 'file:') {
         document.documentElement.classList.add('pv-boot', 'pv-loading');
-        // The hero poster & title artwork first; page-view modules follow the import map below.
-        const poster = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: `assets/hero-${matchMedia('(max-aspect-ratio: 4/5)').matches ? 'mobile' : 'bg'}.webp` });
-        poster.setAttribute('fetchpriority', 'high');
-        const titleArt = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: 'assets/hero-title.webp' });
-        titleArt.setAttribute('fetchpriority', 'high');
-        document.head.append(poster, titleArt);
+        // The hero scene's depth layers & title artwork first; page-view modules follow the import map below.
+        const art = ['sky', 'far', 'mid', 'near'].map(n => `assets/hero-winter/${n}.webp`).concat('assets/hero-title.webp');
+        document.head.append(...art.map(href => {
+          const link = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href });
+          link.setAttribute('fetchpriority', 'high');
+          return link;
+        }));
         return;
       }
     })();
@@ -737,7 +738,16 @@
         <main class="pv-main" id="pvMain">
           <section class="pv-hero" id="top" data-sect="top" aria-labelledby="pvTitle">
             <div class="pv-hero-bg" aria-hidden="true">
-              <div class="pv-hero-media"><div class="pv-sky-art"><div class="pv-sky-aurora"><i></i><i></i><i></i><i></i><i></i></div></div><div class="pv-hero-art"><i class="pv-hero-cape"></i><i class="pv-hero-glow"></i><i class="pv-hero-glint"></i><i class="pv-hero-dragon"><i></i><i></i></i></div></div>
+              <!-- site/pv/hero.js: --d = how far a plane follows the pointer (1 = nearest), --s = how far it lags behind the page on scroll. -->
+              <div class="pv-hero-media"><div class="pv-scene">
+                <i class="pv-plane pv-p-sky" style="--d: .1; --s: .5"></i>
+                <i class="pv-plane pv-p-aurora" style="--d: .16; --s: .46"><i class="pv-aur-glow"></i><i class="pv-aur"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i></i>
+                <i class="pv-plane pv-p-far" style="--d: .32; --s: .26"></i>
+                <i class="pv-plane pv-fog pv-fog-valley" style="--d: .44; --s: .26"><i></i></i>
+                <i class="pv-plane pv-p-mid" style="--d: .55; --s: .26"></i>
+                <i class="pv-plane pv-fog pv-fog-river" style="--d: .75; --s: .18"><i></i></i>
+                <i class="pv-plane pv-p-near" style="--d: 1; --s: 0"></i>
+              </div></div>
               <div class="pv-hero-shade"></div>
             </div>
             <div class="pv-hero-inner">
