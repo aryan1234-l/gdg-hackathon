@@ -104,7 +104,6 @@ async function preloadPageAssets(root, skins, runner, warmup) {
     ...['sky', 'far', 'mid', 'near', 'aurora', 'fog'].map(n => `assets/hero-winter/${n}.webp`),
     'assets/hero-title.webp',
     'assets/timeline-bg.webp',
-    'assets/ui/deepslate-bricks.webp',
     'assets/ui/crew-wither.webp',
     'assets/cherry-grove.webp',
     `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
