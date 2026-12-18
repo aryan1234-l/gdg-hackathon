@@ -2295,9 +2295,9 @@ html.pv-lite .pv-bar:not(.is-top) {
 .pv-wordmark {
   position: relative;
   isolation: isolate;
-  width: min(740px, 82vw);
+  width: min(740px, 82vw, 95svh);
   aspect-ratio: 3;
-  margin: clamp(10px, 2vh, 18px) auto clamp(14px, 2.6vh, 24px);
+  margin: clamp(10px, 2vh, 18px) auto 0;
   /* A long press on the letters must not select the title or open a callout. */
   -webkit-user-select: none;
   user-select: none;
@@ -2996,6 +2996,91 @@ html.pv-lite .pv-bar:not(.is-top) {
   }
 }
 
+.pv-hero-message {
+  margin-bottom: clamp(21px, 3.5svh, 32px);
+  text-shadow: 0 2px #10233b, 0 3px 12px rgba(6, 12, 24, .72);
+}
+
+.pv-hero-tagline {
+  margin: 0 0 clamp(9px, 1.45svh, 13px);
+  color: #eff7ff;
+  font: 700 clamp(25px, 4.3vw, 44px)/1.08 var(--f-display);
+  text-wrap: balance;
+}
+
+.pv-hero-facts {
+  --fact-gap: clamp(23px, 3vw, 38px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px var(--fact-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #d8ecfa;
+  font: 600 clamp(14px, 1.45vw, 17px)/1.25 var(--f-display);
+}
+
+.pv-hero-facts li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.pv-hero-facts li + li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--fact-gap) / -2);
+  top: 50%;
+  translate: -50% -50%;
+  width: 3px;
+  height: 3px;
+  background: #b1d1e8;
+}
+
+.pv-fact-icon {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: #b0d8f1;
+}
+
+.pv-fact-calendar {
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: linear-gradient(currentColor, currentColor) 0 3px / 100% 1px no-repeat;
+}
+
+.pv-fact-calendar::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 2px;
+  width: 1px;
+  height: 4px;
+  background: currentColor;
+  box-shadow: 6px 0 currentColor;
+}
+
+.pv-fact-pin {
+  width: 11px;
+  height: 11px;
+  margin: -2px 2px 0 1px;
+  rotate: 45deg;
+  border: 1px solid currentColor;
+  border-radius: 50% 50% 2px 50%;
+  background: radial-gradient(currentColor 1px, transparent 1.5px);
+}
+
+.pv-fact-bolt {
+  background: currentColor;
+  clip-path: polygon(61% 0, 18% 57%, 47% 57%, 35% 100%, 83% 40%, 54% 40%);
+}
+
 .pv-count {
   display: flex;
   justify-content: center;
@@ -3248,12 +3333,16 @@ html.pv-lite .pv-bar:not(.is-top) {
   animation-delay: .12s;
 }
 
+.pv-hero .pv-hero-message {
+  animation-delay: .18s;
+}
+
 .pv-hero .pv-count {
-  animation-delay: .2s;
+  animation-delay: .25s;
 }
 
 .pv-hero .pv-hero-cta {
-  animation-delay: .28s;
+  animation-delay: .32s;
 }
 
 .pv-hero .pv-cue {
@@ -10052,6 +10141,10 @@ html.pv-lite .pv-boss-souls {
     max-width: 100%;
   }
 
+  .pv-hero-tagline {
+    font-size: clamp(21px, 6.5vw, 34px);
+  }
+
   .pv-count {
     gap: 8px;
     margin-bottom: 22px;
@@ -10692,6 +10785,15 @@ html.pv-lite .pv-boss-souls {
 }
 
 @media (max-width: 520px) {
+  .pv-hero-facts li:first-child {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+
+  .pv-hero-facts li:nth-child(2)::after {
+    content: none;
+  }
+
   #pv .team-comp {
     padding: 16px;
   }
