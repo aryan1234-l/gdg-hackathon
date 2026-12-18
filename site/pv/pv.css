@@ -111,129 +111,112 @@ html.pv-loading .pv-intro {
   animation-play-state: paused !important;
 }
 
+/* The 3D world uses the same loading element with its own progress bar. */
+html:not(.pv-boot) #loading :is(.pv-loading-summit, .loading-meta) {
+  display: none;
+}
+
 html.pv-boot #loading {
-  --ld-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  position: fixed;
-  inset: 0;
+  --gutter: clamp(20px, 4.5vw, 88px);
   z-index: 9999;
   display: flex !important;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  padding: 24px;
-  overflow: hidden;
-  background: radial-gradient(ellipse 60% 45% at 50% 46%, #0d1d31, #091524 70%);
-  color: #e6edf5;
-  transition: opacity .35s ease, visibility .35s ease;
-}
-
-/* A few faint square flakes drifting down; one tile, transform only. */
-html.pv-boot #loading::before,
-html.pv-boot #loading::after {
-  content: '';
-  position: absolute;
-  inset: -320px 0 0 -40px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='%23dcecff'%3E%3Crect x='24' y='40' width='2' height='2'/%3E%3Crect x='150' y='12' width='3' height='3'/%3E%3Crect x='270' y='96' width='2' height='2'/%3E%3Crect x='88' y='170' width='3' height='3'/%3E%3Crect x='210' y='230' width='2' height='2'/%3E%3Crect x='40' y='286' width='2' height='2'/%3E%3C/svg%3E") 0 0 / 320px 320px;
-  opacity: .28;
-  pointer-events: none;
-  animation: pv-load-snow 16s linear infinite;
-}
-
-html.pv-boot #loading::after {
-  inset: -470px 0 0 -60px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='470' height='470' fill='%23ffffff'%3E%3Crect x='60' y='130' width='3' height='3'/%3E%3Crect x='330' y='30' width='2' height='2'/%3E%3Crect x='200' y='300' width='2' height='2'/%3E%3Crect x='410' y='390' width='3' height='3'/%3E%3C/svg%3E") 0 0 / 470px 470px;
-  opacity: .2;
-  --pv-snow: 470px;
-  --pv-drift: 60px;
-  animation-duration: 21s;
-  animation-delay: -7s;
-}
-
-html.pv-boot #loading > * {
-  position: relative;
-}
-
-html.pv-boot #loading .pv-loading-crest {
-  display: block;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 10px;
-  opacity: 0;
-  transition: opacity .5s ease;
-  animation: pv-load-float 3.2s ease-in-out infinite alternate;
-}
-
-html.pv-boot #loading .pv-loading-crest.is-in {
-  opacity: 1;
-}
-
-@keyframes pv-load-float {
-  from { transform: translate3d(0, 2px, 0); }
-  to { transform: translate3d(0, -4px, 0); }
-}
-
-@keyframes pv-load-snow {
-  to { transform: translate3d(var(--pv-drift, 40px), var(--pv-snow, 320px), 0); }
+  justify-content: flex-end;
+  gap: clamp(14px, 2.6svh, 32px);
+  padding: var(--gutter);
+  padding-bottom: max(env(safe-area-inset-bottom), clamp(24px, 6svh, 74px));
+  background: #091525;
+  color: #ecf7ff;
+  font-family: 'Pixelify Sans', ui-monospace, monospace;
+  transition: transform .54s cubic-bezier(.76, 0, .24, 1);
 }
 
 html.pv-boot #loading.done {
-  opacity: 0;
-  visibility: hidden;
+  opacity: 1;
+  transform: translateY(-100%);
   pointer-events: none;
 }
 
-html.pv-boot #loading .pv-loading-brand {
+.pv-loading-summit {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  translate: -50% -50%;
+  width: clamp(116px, min(17vw, 30svh), 230px);
+  height: auto;
+  transition: transform .27s ease-in, opacity .22s ease-in;
+}
+
+.pv-loading-star {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: pv-summit-pulse 1.7s ease-in-out infinite;
+}
+
+@keyframes pv-summit-pulse {
+  50% { transform: scale(.72); opacity: .55; }
+}
+
+#loading.done .pv-loading-summit {
+  opacity: 0;
+  transform: scale(.88);
+}
+
+html.pv-boot #loading .loading-meta {
+  width: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 28px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.loading-meta b {
+  font-size: clamp(20px, 2.2vw, 36px);
+  line-height: 1;
+}
+
+.loading-pct {
+  display: flex;
+  align-items: flex-end;
+  font-size: clamp(52px, min(10vw, 17svh), 170px);
+  font-weight: 600;
+  line-height: 1;
+  height: 1em;
+  margin-block: -.14em;
+  overflow: hidden;
+}
+
+.loading-pct::after {
+  content: "%";
+  align-self: flex-start;
+  margin: .4em 0 0 .14em;
+  font-size: .36em;
+  color: #82d5ff;
+}
+
+/* A one-digit window over each strip. Line height is also the roll distance. */
+.loading-pct span {
+  height: 1em;
+  width: .64em;
+  white-space: pre;
   text-align: center;
 }
 
-html.pv-boot #loading .pv-loading-brand b {
-  font: 600 15px/1 var(--ld-sans);
-  letter-spacing: .32em;
-  margin-right: -.32em;
-  color: #f1f5f9;
-}
-
-html.pv-boot #loading .pv-loading-brand small {
-  font: 500 10px/1 var(--ld-sans);
-  letter-spacing: .24em;
-  margin-right: -.24em;
-  color: #7b8a9c;
-}
-
 html.pv-boot #loading .bar {
-  width: min(200px, 60vw);
+  width: 100%;
   height: 2px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: rgba(230, 237, 245, .12);
+  flex: none;
+  background: #233a50;
   box-shadow: none;
 }
 
 html.pv-boot #loading .bar i {
-  display: block;
-  height: 100%;
-  width: 5%;
-  border-radius: inherit;
-  background: #a9dcf7;
+  width: 100%;
+  background: #8fdbff;
   box-shadow: none;
-  transition: width .35s cubic-bezier(.4, 0, .2, 1);
+  transform-origin: left;
+  transform: scaleX(.1);
+  transition: none;
 }
 
-html.pv-boot #loading .loading-meta {
-  margin: 14px 0 0;
-  font: 500 11px/1 var(--ld-sans);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .06em;
-  color: #7b8a9c;
-}
-
-/* The status line stays for screen readers; the percentage is the only visible text. */
 html.pv-boot #loading .loading-label {
   position: absolute;
   width: 1px;
@@ -243,25 +226,14 @@ html.pv-boot #loading .loading-label {
   white-space: nowrap;
 }
 
-html.pv-boot #loading .loading-pct {
-  font-weight: 500;
-  color: inherit;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  html.pv-boot #loading .bar i {
+  html.pv-boot #loading {
     transition: none;
   }
 
-  html.pv-boot #loading::before,
-  html.pv-boot #loading::after,
-  html.pv-boot #loading .pv-loading-crest {
+  .pv-loading-star {
     animation: none;
   }
-}
-
-html:not(.pv-boot) #loading :is(.pv-loading-brand, .loading-meta) {
-  display: none;
 }
 
 body.pv-on :is(#agentChat, #agentChatPanel) {

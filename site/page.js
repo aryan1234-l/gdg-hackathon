@@ -10,19 +10,57 @@ import { initEmbers } from './pv/embers.js';
 import { measure, kick, reduced, resetGovernor } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
-function setLoader(fraction, label) {
-  const loader = document.getElementById('loading');
-  if (!loader) return;
-  const pct = Math.max(5, Math.min(100, Math.round(fraction * 100)));
+function createLoader() {
+  const loader = document.querySelector('html.pv-boot #loading');
+  if (!loader) return () => {};
   const fill = loader.querySelector('.bar i');
-  const pctEl = loader.querySelector('.loading-pct');
-  const lblEl = loader.querySelector('.loading-label');
-  if (fill) fill.style.width = `${pct}%`;
-  if (pctEl) pctEl.textContent = `${pct}%`;
-  if (lblEl && label) lblEl.textContent = label;
+  const counter = loader.querySelector('.loading-pct');
+  const status = loader.querySelector('.loading-label');
+  const digits = [' 1', '01234567890', '01234567890'].map(chars => {
+    const strip = document.createElement('span');
+    strip.textContent = [...chars].join('\n');
+    return strip;
+  });
+  counter.replaceChildren(...digits);
+
+  let value = 10, target = 10, from = 10, start = 0, frame = 0;
+  function draw() {
+    fill.style.transform = `scaleX(${value / 100})`;
+    // Roll the next column only as the previous one crosses from 9 to 0.
+    const tens = Math.floor(value / 10) % 10;
+    const ones = value % 10;
+    const carry = Math.max(0, ones - 9);
+    digits[0].style.transform = `translateY(-${Math.max(0, value - 99)}em)`;
+    digits[1].style.transform = `translateY(-${tens + carry}em)`;
+    digits[2].style.transform = `translateY(-${ones}em)`;
+  }
+  draw();
+
+  function advance(now) {
+    const duration = target === 100 ? 140 : 320;
+    const t = Math.min(1, Math.max(0, now - start) / duration);
+    value = target - (target - from) * (1 - t) ** 3;
+    draw();
+    frame = t < 1 ? requestAnimationFrame(advance) : 0;
+  }
+
+  return (fraction, label) => {
+    if (status.textContent !== label) status.textContent = label;
+    const next = Math.round(fraction * 100);
+    if (next <= target) return;
+    target = next;
+    if (reduced) {
+      value = target;
+      draw();
+      return;
+    }
+    start = performance.now();
+    from = value;
+    if (!frame) frame = requestAnimationFrame(advance);
+  };
 }
 
-async function finishLoader() {
+async function finishLoader(setLoader) {
   const loader = document.getElementById('loading');
   setLoader(1, 'Opening PeakHacks…');
   measure();
@@ -32,13 +70,14 @@ async function finishLoader() {
   resetGovernor(1800);
   if (loader) loader.classList.add('done');
   document.documentElement.classList.remove('pv-loading');
-  if (loader) setTimeout(() => loader.remove(), 380);
+  if (loader) setTimeout(() => loader.remove(), reduced ? 0 : 560);
 }
 
 export async function initPageView() {
+  const setLoader = createLoader();
   initRegistration();
   if (document.getElementById('pvBar')) {
-    await finishLoader();
+    await finishLoader(setLoader);
     return;
   }
   setLoader(0.16, 'Building sections…');
@@ -93,12 +132,12 @@ export async function initPageView() {
     sectionsRes?.ready ? Promise.race([sectionsRes.ready, new Promise(resolve => setTimeout(resolve, 12000))]) : null,
   ]).catch(err => console.warn('Page view scene warmup:', err));
 
-  await preloadPageAssets(root, skins, runner, warmup);
-  await finishLoader();
+  await preloadPageAssets(root, skins, runner, warmup, setLoader);
+  await finishLoader(setLoader);
 }
 
 // Preload and decode every visual asset, font, skin, and 3D scene before opening the site.
-async function preloadPageAssets(root, skins, runner, warmup) {
+async function preloadPageAssets(root, skins, runner, warmup, setLoader) {
   const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
   const backgrounds = [
     ...sceneArt(),
