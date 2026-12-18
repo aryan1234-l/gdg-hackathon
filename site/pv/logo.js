@@ -427,7 +427,7 @@ export function initLogo(hero) {
     tiltEl.style.transform = tilt.p ? `rotateX(${tilt.x.toFixed(2)}deg) rotateY(${tilt.y.toFixed(2)}deg)` : '';
     if (!tilt.p) h1.classList.remove('pv-awake');
   }
-  // Ease back to rest, or snap there (off screen, lite mode).
+  // Ease back to rest, or snap there once the logo leaves the viewport.
   function relax(snap) {
     hover(-1);
     if (!tiltOK) return;
@@ -440,18 +440,28 @@ export function initLogo(hero) {
   }
 
   if (fine) {
-    hero.addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch') return;
+    let pointer = null;
+    function followPointer() {
+      const { clientX, clientY } = pointer;
       const r = h1.getBoundingClientRect();
-      const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+      const dx = Math.max(r.left - clientX, 0, clientX - r.right), dy = Math.max(r.top - clientY, 0, clientY - r.bottom);
       const p = clamp(1 - (Math.hypot(dx, dy) - 24) / 220, 0, 1);
       if (p > 0) { wake(); detail(); }
-      if (tiltOK && !lite) lean(((e.clientX - r.left) / r.width - .5) * 2, ((e.clientY - r.top) / r.height - .5) * 2, p);
-      hover(letterAt(e.clientX, e.clientY, false, r));
+      if (tiltOK) lean(((clientX - r.left) / r.width - .5) * 2, ((clientY - r.top) / r.height - .5) * 2, p);
+      hover(letterAt(clientX, clientY, false, r));
+    }
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      pointer = { clientX: e.clientX, clientY: e.clientY };
+      if (hero.contains(e.target)) followPointer();
     }, { passive: true });
+    document.addEventListener('pointerleave', () => { pointer = null; });
     hero.addEventListener('pointerleave', () => relax(false), { passive: true });
     // Content scrolls under a still pointer without pointer events.
-    addEventListener('scroll', () => { if (hot >= 0 || tilt.tp) relax(false); }, { passive: true });
+    addEventListener('scroll', () => {
+      if (scrollY === 0 && pointer) followPointer();
+      else if (hot >= 0 || tilt.tp) relax(false);
+    }, { passive: true });
   }
   // A touch waits a moment before the hover effect: a swipe that scrolls the page is
   // cancelled by then (pointercancel clears api.down) and starts no particles.
@@ -594,7 +604,6 @@ export function initLogo(hero) {
   onLite(() => {
     lite = true;
     cap = 30;
-    relax(true);
     if (canvas) size();
   });
 
