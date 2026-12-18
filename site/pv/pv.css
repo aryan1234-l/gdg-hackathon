@@ -8792,8 +8792,8 @@ html.pv-lite .pv-boss-souls {
 
 .pv-foot-grid {
   display: grid;
-  grid-template-columns: 1.2fr 2fr auto;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) max-content auto;
+  gap: clamp(16px, 1.7vw, 24px);
   align-items: center;
 }
 
@@ -8811,7 +8811,7 @@ html.pv-lite .pv-boss-souls {
 }
 
 .pv-foot-brand b {
-  font: 700 17px var(--f-pixel);
+  font: 700 17px var(--f-display);
 }
 
 .pv-foot-brand span {
@@ -8821,13 +8821,13 @@ html.pv-lite .pv-boss-souls {
 
 .pv-foot-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: clamp(10px, 1.1vw, 16px);
 }
 
 .pv-foot-links a {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   min-height: 44px;
   padding: 0 2px;
   color: var(--muted);
@@ -8878,7 +8878,13 @@ html.pv-lite .pv-boss-souls {
   }
 
   .pv-foot-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr auto;
+  }
+
+  .pv-foot-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
   }
 }
 
@@ -10176,8 +10182,18 @@ html.pv-lite .pv-boss-souls {
     --hole: calc(20vh + 22vh * .45);
   }
 
+  .pv-foot-grid {
+    grid-template-columns: 1fr;
+  }
+
   .pv-foot-links {
-    gap: 0 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 4px;
+  }
+
+  .pv-top {
+    justify-self: start;
   }
 }
 
