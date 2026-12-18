@@ -4,16 +4,17 @@
 
 // Organising team. `photo` is optional (a 500×500 WebP in assets/team/);
 // without one the card draws a pixel portrait from the name.
+// First pair stands upright. Each following pair fans out to the left and right.
 export const TEAM = [
   { name: 'Harsh Bhushan Pathak', role: 'Lead', photo: 'assets/team/harsh-bhushan-pathak.webp' },
+  { name: 'Parthivi Pradhan', role: 'Student Coordinator', photo: 'assets/team/parthivi-pradhan.webp' },
   { name: 'Divyansh Jamwal', role: 'Co-Lead', photo: 'assets/team/divyansh-jamwal.webp' },
   { name: 'Daksh', role: 'Co-Lead', photo: 'assets/team/daksh.webp' },
-  { name: 'Parthivi Pradhan', role: 'Student Coordinator', photo: 'assets/team/parthivi-pradhan.webp' },
   { name: 'Prashant Bahuguna', role: 'Web Dev Lead', photo: 'assets/team/prashant-bahuguna.webp' },
   { name: 'Saurabh Chauhan', role: 'Web Dev Lead', photo: 'assets/team/saurabh-chauhan.webp' },
   { name: 'Omanshi Rajpurohit', role: 'PR and Outreach Lead', photo: 'assets/team/omanshi-rajpurohit.webp' },
   { name: 'Atul Koundal', role: 'Operations Lead', photo: 'assets/team/atul-koundal.webp' },
-  { name: 'Pradyuman Sharma', role: 'Open Source Lead', rank: 'wither', photo: 'assets/team/pradyuman-sharma.webp' },
+  { name: 'Pradyuman Sharma', role: 'Open Source Lead', photo: 'assets/team/pradyuman-sharma.webp' },
 ];
 
 // Events the chapter has run. `boss` marks the featured card; `icon` picks its

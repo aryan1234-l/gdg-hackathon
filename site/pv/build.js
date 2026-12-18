@@ -656,16 +656,15 @@ function awardsHTML(c) {
   </section>`;
 }
 
-const CREW_RANKS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'];
-
-function crewRank(role = '', idx = 0) {
-  if (/^co-?lead$|^lead$|lead\s*organi[sz]|head|captain|convener/i.test(role)) return 'r1';
+function crewRank(role = '') {
+  if (/^open source lead$/i.test(role)) return 'wither';
+  if (/^co-?lead$/i.test(role)) return 'r3';
+  if (/^lead$|^student coord|lead\s*organi[sz]|head|captain|convener/i.test(role)) return 'r1';
   if (/tech|dev|engineer|system|web|ai/i.test(role)) return 'r2';
   if (/pr\b|outreach|sponsor|community/i.test(role)) return 'r6';
   if (/operations|ops/i.test(role)) return 'r5';
   if (/coord|manage/i.test(role)) return 'r3';
-  if (/design|ui|ux|art|creative|media/i.test(role)) return 'r4';
-  return CREW_RANKS[idx % CREW_RANKS.length];
+  return 'r4';
 }
 
 // Hierarchical pixel mob motifs (expressed visually with zero mob names in DOM or UI).
@@ -762,27 +761,28 @@ const BOSS_FX = '<span class="pv-boss-aura" aria-hidden="true"></span><span clas
 
 function crewHTML(c) {
   const people = [
-    ...TEAM.map(p => ({ ...p })),
+    ...TEAM,
     ...c.roles
       .filter(r => !TEAM.some(t => t.name === r.name && t.role === r.role))
       .map(r => ({ name: /^team$/i.test(r.name) ? 'Announcing soon' : r.name, role: r.role, tba: /^team$/i.test(r.name) })),
   ];
   const card = (p, i) => {
-    const rank = p.rank || crewRank(p.role, i);
+    const tier = Math.floor(i / 2);
+    const side = i % 2 || i === people.length - 1 ? 1 : -1;
+    const rank = crewRank(p.role);
     const boss = rank === 'wither';
     const portrait = p.photo
-      ? `<img class="pv-player-photo" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" decoding="async" width="500" height="500">`
+      ? `<img class="pv-player-photo" src="${esc(p.photo)}" alt="" draggable="false" loading="lazy" decoding="async" width="500" height="500">`
       : p.empty
         ? '<div class="pv-player-slot" aria-hidden="true"></div>'
         : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`;
     return `
-    <figure class="pv-player ${p.tba ? 'is-tba' : ''} ${p.empty && !p.photo ? 'is-empty-slot' : ''}" data-rank="${rank}" style="--i:${i}">
+    <figure class="pv-player ${p.tba ? 'is-tba' : ''} ${p.empty && !p.photo ? 'is-empty-slot' : ''}" data-rank="${rank}" style="--tier:${tier};--side:${side}">
       ${boss ? '<span class="pv-boss-halo" aria-hidden="true"></span>' : ''}
       <div class="pv-player-crest" aria-hidden="true">${CREW_CRESTS[rank]}</div>
       <div class="pv-player-frame">
         ${boss ? BOSS_FX : ''}
         <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="pv-player-tag"><i></i>${p.tba ? 'Slot locked' : 'Player ready'}</span>
         <div class="pv-player-portrait">
           ${portrait}
           ${p.tba && !p.photo ? '<span class="pv-player-mystery" aria-hidden="true">?</span>' : ''}
@@ -792,7 +792,6 @@ function crewHTML(c) {
       </div>
     </figure>`;
   };
-  const set = people.map(card).join('');
   return `
   <section class="pv-sec pv-crew" id="crew" data-sect="crew">
     <div class="pv-crew-wrap-bg" aria-hidden="true">
@@ -804,11 +803,13 @@ function crewHTML(c) {
       </div>
     </div>
     <div class="pv-wrap pv-crew-inner">
-      ${head(5, 'Team', 'The crew', 'Organised by Google Developer Groups on Campus, NIT Hamirpur.', 'pv-crew-head')}
+      ${head(5, 'Team', 'The crew', 'Organised by Google Developer Groups on Campus, NIT Hamirpur.', 'center pv-crew-head')}
     </div>
-    <div class="pv-film">
-      ${slot('crew', 'ride', 'right', 'data-travel="fly"')}
-      <div class="pv-film-strip" role="list" aria-label="Organising team"><div class="pv-film-track">${set}${set.replace(/<figure /g, '<figure aria-hidden="true" ')}${set.replace(/<figure /g, '<figure aria-hidden="true" ')}</div></div>
+    <div class="pv-crew-fan" aria-label="Organising team" role="region">
+      <div class="pv-crew-row">
+        ${slot('crew', 'ride', 'right', 'data-travel="fly"')}
+        ${people.map(card).join('')}
+      </div>
     </div>
   </section>`;
 }
