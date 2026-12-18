@@ -1711,6 +1711,8 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 .pv-p-near {
+  --zoom: .15;
+  transform-origin: 50% 74%;
   background-image: url("../../assets/hero-winter/near.webp");
 }
 
@@ -1828,9 +1830,8 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 /* Scrolling away: each plane lags behind the page by its --s, as a share of
    one screen of scroll, so the near cliffs and trees rise over the castle and
-   the valley, and those rise over the sky. The castle, the valley and its mist
-   share one lag: they touch in the picture, so they never slide against each
-   other. Where the browser can, the lag is a scroll-driven animation that runs
+   the valley, and those rise over the sky. The foreground also grows towards
+   the viewer. Where available, the browser runs the animation
    on the compositor, in step with the scroll itself; elsewhere hero.js writes
    the same translate every frame.
 
@@ -1895,8 +1896,8 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 @keyframes pv-sink {
-  from { translate: 0 0; }
-  to { translate: 0 calc(var(--s) * 100vh); }
+  from { translate: 0 0; scale: 1; }
+  to { translate: 0 calc(var(--s) * 100vh); scale: calc(1 + var(--zoom, 0)); }
 }
 
 @keyframes pv-drift {
@@ -1931,12 +1932,13 @@ html.pv-lite .pv-bar:not(.is-top) {
   .pv-scene .pv-p-sky,
   .pv-scene .pv-p-aurora {
     --d: .6 !important;
-    --s: .22 !important;
+    --s: .46 !important;
+    --zoom: .075;
   }
 
   .pv-scene .pv-fog {
     --d: .75 !important;
-    --s: .22 !important;
+    --s: .29 !important;
   }
 
   .pv-p-far,
@@ -3303,7 +3305,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 .pv-hero .pv-cue {
-  animation: pv-fade .6s .65s both;
+  animation: pv-fade .6s .65s backwards;
 }
 
 /* Portrait screens frame the castle and the aurora above it. */
@@ -3349,7 +3351,8 @@ html.pv-lite .pv-bar:not(.is-top) {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mask-image: linear-gradient(transparent, #000 45%, transparent 96%);
+  /* The entrance raises this layer by 10% before it settles. */
+  mask-image: linear-gradient(transparent 11%, #000 45%, transparent 96%);
 }
 
 .pv-about-range::before {

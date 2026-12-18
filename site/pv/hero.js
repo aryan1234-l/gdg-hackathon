@@ -97,18 +97,19 @@ function initDepth(hero) {
   const planes = [...hero.querySelectorAll('.pv-plane')];
   if (reduced || !scene || !planes.length) return;
   const n = planes.length;
-  const depth = new Float32Array(n), lag = new Float32Array(n);
+  const depth = new Float32Array(n), lag = new Float32Array(n), zoom = new Float32Array(n);
   // Read again on resize: pv.css gives the planes other depths on tablet and phone shapes.
   const depths = () => planes.forEach((p, i) => {
     const css = getComputedStyle(p);
     depth[i] = parseFloat(css.getPropertyValue('--d')) || 0;
     lag[i] = parseFloat(css.getPropertyValue('--s')) || 0;
+    zoom[i] = parseFloat(css.getPropertyValue('--zoom')) || 0;
   });
 
-  let sw = 1, sh = 1, heroH = 1, vw = innerWidth, vh = innerHeight;
+  let sw = 1, sh = 1, vw = innerWidth, vh = innerHeight;
   const size = () => {
     depths();
-    sw = scene.offsetWidth; sh = scene.offsetHeight; heroH = hero.offsetHeight;
+    sw = scene.offsetWidth; sh = scene.offsetHeight;
     vw = innerWidth; vh = innerHeight;
     dirty = true; kick();
   };
@@ -164,7 +165,10 @@ function initDepth(hero) {
     }
     if (!CSS_SCROLL && (scrolled || dirty)) {
       shownS = scroll;
-      for (let i = 0; i < n; i++) planes[i].style.translate = `0 ${(scroll * lag[i]).toFixed(2)}px`;
+      for (let i = 0; i < n; i++) {
+        planes[i].style.translate = `0 ${(scroll * lag[i]).toFixed(2)}px`;
+        planes[i].style.scale = String(1 + zoom[i] * scroll / vh);
+      }
     }
     dirty = false;
     return easing;
@@ -757,10 +761,10 @@ function initParallax(hero) {
     k += (target - k) * Math.min(1, dt * 10);
     if (Math.abs(k - shown) <= 0.0005 || k > 1.01) return Math.abs(target - k) > 0.001;
     shown = k;
-    pose.s = 1 - k * 0.06;
+    pose.s = 1 - k * 0.14;
     pose.ty = k * -0.08 * vh;
     pose.alpha = Math.max(0, 1 - k * 1.45);
-    dim.style.opacity = (k * 0.28).toFixed(3);
+    dim.style.opacity = (k * 0.18).toFixed(3);
     inner.style.transform = `translate3d(0, ${pose.ty.toFixed(2)}px, 0) scale(${pose.s})`;
     inner.style.opacity = String(pose.alpha);
     if (cue) cue.style.opacity = String(Math.max(0, 1 - k * 5));
