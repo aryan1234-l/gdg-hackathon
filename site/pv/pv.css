@@ -768,7 +768,7 @@ body.pv-on [data-to] {
 
 .pv-h {
   margin: 0;
-  font: 700 clamp(28px, 4.2vw, 52px)/1.08 var(--f-pixel);
+  font: 700 clamp(28px, 4.2vw, 52px)/1.08 var(--f-display);
   letter-spacing: -.025em;
   background: linear-gradient(#eeebdc 0 70%, #d8d6c6 70%);
   -webkit-background-clip: text;
@@ -5240,8 +5240,6 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 .pv-awards-head .pv-h {
-  font-family: 'Pixelify Sans', 'Silkscreen', 'Space Grotesk', sans-serif;
-  font-weight: 700;
   font-size: clamp(32px, 4.6vw, 56px);
   line-height: 1.04;
   letter-spacing: .02em;
@@ -6324,8 +6322,6 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 .pv-crew-head .pv-h {
-  font-family: 'Pixelify Sans', 'Silkscreen', 'Space Grotesk', sans-serif;
-  font-weight: 700;
   font-size: clamp(32px, 4.5vw, 54px);
   line-height: 1.04;
   letter-spacing: .02em;
@@ -6989,8 +6985,6 @@ html.pv-lite .pv-boss-souls {
 }
 
 .pv-past .pv-h {
-  font-family: 'Pixelify Sans', 'Silkscreen', 'Space Grotesk', sans-serif;
-  font-weight: 700;
   font-size: clamp(32px, 4.5vw, 56px);
   line-height: 1.04;
   letter-spacing: -.015em;
@@ -8015,8 +8009,6 @@ html.pv-lite .pv-boss-souls {
 
 .pv-contact-head .pv-h {
   margin: 0 auto;
-  font-family: 'Press Start 2P', 'Silkscreen', var(--f-pixel);
-  font-weight: 700;
   font-size: clamp(24px, 3.8vw, 46px);
   line-height: 1.24;
   letter-spacing: .06em;
@@ -8771,8 +8763,6 @@ html.pv-lite .pv-boss-souls {
 }
 
 .pv-void-copy .pv-h {
-  font-family: 'Press Start 2P', 'Silkscreen', var(--f-pixel);
-  font-weight: 700;
   font-size: clamp(15px, 2.15vw, 26px);
   line-height: 1.32;
   letter-spacing: .05em;
