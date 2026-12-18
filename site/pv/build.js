@@ -81,7 +81,6 @@ function read() {
 
   const roles = $$('#team .crew-role').map(r => ({ role: txt(r.querySelector('.crew-label')), name: txt(r.querySelector('h3')) }));
   const stats = $$('#welcome .hack-stat').map(s => ({ val: txt(s.querySelector('.val')), lbl: txt(s.querySelector('.lbl')) }));
-  const welcome = $$('#welcome > p').map(p => txt(p));
   const venue = {
     place: txt($('#venue .venue-address strong')),
     address: txt($('#venue .venue-address p')).replace(txt($('#venue .venue-address strong')), '').trim(),
@@ -90,7 +89,7 @@ function read() {
   };
   return {
     facts,
-    schedule, prizes, pool, swag, sponsors, tracks, roles, stats, welcome, venue,
+    schedule, prizes, pool, swag, sponsors, tracks, roles, stats, venue,
   };
 }
 
@@ -104,8 +103,25 @@ const head = (n, label, title, sub = '', cls = '') => `
 const slot = (name, pose, face = 'front', extra = '') =>
   `<div class="pv-slot pv-slot-${name}" data-slot="${name}" data-pose="${pose}" data-face="${face}" ${extra} aria-hidden="true"><i class="pv-slot-glow"></i></div>`;
 
+// Small inventory sprites, drawn on a 16px grid.
+const aboutIcons = {
+  When: `<path fill="#75b7dd" d="M1 3h14v12H1z"/><path fill="#edfaff" d="M1 5h13v8H1z"/>
+    <path fill="#e25452" d="M1 2h14v4H1z"/><path fill="#ff9782" d="M1 2h13v2H1z"/>
+    <path fill="#364e72" d="M4 1h2v3H4zm6 0h2v3h-2zM3 8h2v1H3zm4 0h2v1H7zm4 0h1v1h-1zm-8 2h2v1H3zm4 0h2v1H7z"/>`,
+  Where: `<path fill="#5288a3" d="M1 12h14v3H1z"/><path fill="#afe5f8" d="M3 11h10v2H3z"/>
+    <path fill="#eefaff" d="M4 1h2v12H4z"/><path fill="#078586" d="M8 4h7v5h-5V7H8z"/>
+    <path fill="#48dfba" d="M6 2h6v5H6z"/><path fill="#b7ffe3" d="M6 2h6v1H6z"/>`,
+  Teams: `<path fill="#6b6eb1" d="M9 3h6v6H9zm-1 7h7v1h1v3H8z"/><path fill="#b9abff" d="M9 3h6v2H9zm0 7h6v2H9z"/>
+    <path fill="#e0ac89" d="M10 5h4v3h-4zM2 4h6v5H2z"/><path fill="#654538" d="M1 2h8v4H7V5H3v1H1z"/>
+    <path fill="#273552" d="M3 6h1v1H3zm3 0h1v1H6zm6 0h1v1h-1z"/><path fill="#3891ca" d="M1 10h8v1h1v4H0v-4h1z"/>
+    <path fill="#8edfef" d="M1 10h8v2H1z"/>`,
+  Entry: `<path fill="#bf6f35" d="M0 4h16v3h-2v3h2v3H0v-3h2V7H0z"/>
+    <path fill="#ffca64" d="M0 3h16v3h-2v3h2v3H0V9h2V6H0z"/><path fill="#fff0ab" d="M0 3h16v1H0zm3 3h5v1H3z"/>
+    <path fill="#b66633" d="M10 3h1v2h-1zm0 3h1v2h-1zm0 3h1v2h-1zM4 8h3v1H4z"/>`,
+};
+
 function aboutHTML(c) {
-  const [lead = '', body = ''] = c.welcome;
+  const builders = c.stats.find(s => s.lbl === 'Hackers')?.val || '300+';
   const bits = [
     ['When', c.facts[0] ? `${c.facts[0].b}, ${c.facts[0].t}` : ''],
     ['Where', c.venue.place ? `${c.venue.place}, NIT Hamirpur` : ''],
@@ -114,96 +130,101 @@ function aboutHTML(c) {
   ].filter(b => b[1]);
   return `
   <section class="pv-sec pv-about" id="about" data-sect="about" aria-labelledby="pv-about-title">
+    <div class="pv-about-range" aria-hidden="true"></div>
     <div class="pv-wrap pv-about-grid">
-      ${slot('about', 'wave', 'front', 'data-travel="run"')}
+      <div class="pv-about-stage">
+        ${slot('about', 'idle', 'front', 'data-travel="run"')}
+        <div class="pv-about-ledge" aria-hidden="true"></div>
+      </div>
       <div class="pv-about-panel">
-        <header class="pv-head">
-          <p class="pv-kicker">About</p>
+        <header class="pv-about-heading">
+          <p class="pv-kicker">
+            <svg aria-hidden="true" viewBox="0 0 24 12" shape-rendering="crispEdges">
+              <path fill="#579fff" d="M0 5h4v2h3v2h3v3H6v-2H3V8H0z"/>
+              <path fill="#ff685d" d="M0 4h3V2h3V0h4v3H7v2H4v2H0z"/>
+              <path fill="#ffcc47" d="M24 5h-4v2h-3v2h-3v3h4v-2h3V8h3z"/>
+              <path fill="#48c989" d="M24 4h-3V2h-3V0h-4v3h3v2h3v2h4z"/>
+            </svg>
+            GDG NIT Hamirpur presents
+          </p>
           <h2 class="pv-h" id="pv-about-title">Enter PeakHacks</h2>
         </header>
-        <p class="pv-lead">${esc(lead)}</p>
-        <p class="pv-body">${esc(body)}</p>
-        <dl class="pv-facts">${bits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+        <p class="pv-body">Join <strong>${esc(builders)} builders</strong> in the hills of Hamirpur for a <strong>24-hour hackathon</strong>.
+          Meet your team on Saturday, build through the night and demo your project on Sunday.</p>
+        <dl class="pv-facts">${bits.map(([k, v]) => `
+          <div>
+            <dt><svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges">${aboutIcons[k]}</svg>${esc(k)}</dt>
+            <dd>${esc(v)}</dd>
+          </div>`).join('')}
+        </dl>
+        <p class="pv-about-note">Lead organisers will be announced soon.</p>
       </div>
     </div>
   </section>`;
 }
 
-// Line icons (24×24, stroked) chosen from an event's title.
-const ICONS = [
-  [/check-?in|breakfast|badge|welcome/i, '<path d="M4 8h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 8v10" stroke-dasharray="2 2"/>'],
-  [/hacking|commence|coding|matching/i, '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'],
-  [/lunch|dinner|meal|food/i, '<path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5a2 2 0 0 1-2 2M17 21V3c-2 0-3 2-3 6s1 5 3 5"/>'],
-  [/workshop/i, '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'],
-  [/midnight|games|energy/i, '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="m16 3 .7 1.6L18.3 5l-1.6.7L16 7.3l-.7-1.6L13.7 5l1.6-.4z"/>'],
-  [/deadline|submission/i, '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'],
-  [/demo|judging|expo/i, '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M8 9h5M8 12h8"/>'],
-  [/closing|award|trophy/i, '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6l-1-3h-4z"/>'],
-  [/ceremony|keynote|opening/i, '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'],
-  [/farewell|departure/i, '<path d="M4 18h16M6 18a6 6 0 0 1 12 0M12 8V5M5.6 10.6 3.8 8.8M18.4 10.6l1.8-1.8"/>'],
-];
-const icon = title => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(ICONS.find(([re]) => re.test(title)) || [, '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'])[1]}</svg>`;
-const DAY_NOTES = ['The run begins', 'The final stretch', 'One more turn'];
-
 function timelineHTML(c) {
-  let lastDay = '', n = 0, side = 0, k = 0;
-  const items = c.schedule.map(s => {
-    let out = '';
-    if (s.day && s.day !== lastDay) {
-      lastDay = s.day;
-      const dayN = ++n;
-      out += `
-      <li class="pv-tl-day">
-        <span class="pv-tl-day-n" data-r="up">Day <b>${pad(dayN)}</b></span>
-        <i class="pv-tl-day-node" aria-hidden="true"></i>
-        <span class="pv-tl-day-d" data-r="up">${esc(s.day)}<small>${esc(DAY_NOTES[dayN - 1] || '')}</small></span>
-      </li>`;
+  const pages = [];
+  for (const entry of c.schedule) {
+    const page = pages.at(-1);
+    if (!page || page.day !== entry.day || page.events.length === 3) {
+      pages.push({ day: entry.day, events: [entry] });
+    } else {
+      page.events.push(entry);
     }
-    side ^= 1; k++;
-    // "Main Atrium — Badge collection, coffee & light bites": the place, then the detail.
-    const [place, ...rest] = s.text.split(/\s+—\s+/);
-    const detail = rest.join(' — ');
-    out += `
-      <li class="pv-tl-item" data-side="${side ? 'l' : 'r'}" data-time="${esc((s.day ? s.day + ' · ' : '') + s.time)}">
-        <i class="pv-tl-node"></i><i class="pv-tl-branch"></i>
-        <article class="pv-card pv-tl-card" data-tilt>
-          <i class="pv-tl-ring" aria-hidden="true"></i><i class="pv-tl-edge" aria-hidden="true"></i>
-          <span class="pv-tl-big" aria-hidden="true">${pad(k)}</span>
-          <span class="pv-tl-icon">${icon(s.title)}</span>
-          <div class="pv-tl-body">
-            <p class="pv-tl-meta"><span class="pv-num"></span><time>${esc(s.time)}</time><span class="pv-tl-dayl">${esc(lastDay)}</span></p>
-            <h3>${esc(s.title)}</h3>
-            ${detail ? `<p class="pv-tl-text">${esc(detail)}</p>` : ''}
-            ${place ? `<p class="pv-tl-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>${esc(detail ? place : s.text)}</p>` : ''}
-          </div>
-          <i class="pv-tl-prog" aria-hidden="true"><b></b></i>
-        </article>
-      </li>`;
-    return out;
-  }).join('');
+  }
+  const cover = `
+    <article class="pv-journal-leaf pv-journal-cover" data-density="hard">
+      <img src="assets/expedition-cover.webp" width="810" height="1080" draggable="false" loading="lazy"
+        decoding="async" alt="PeakHacks Expedition Journal, GDG on Campus, NIT Hamirpur">
+    </article>`;
+  const leaves = pages.map(({ day, events }, i) => `
+    <article class="pv-journal-leaf pv-journal-paper">
+      <div class="pv-journal-paper-inner">
+        <header>
+          <h3>${esc(day)}</h3>
+          <span>IST</span>
+        </header>
+        <ol>${events.map(s => `
+          <li class="pv-journal-entry">
+            <time>${esc(s.time)}</time>
+            <div><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p></div>
+          </li>`).join('')}
+        </ol>
+        <footer aria-hidden="true">${pad(i + 1)}</footer>
+      </div>
+    </article>`).join('');
   return `
-  <section class="pv-sec pv-timeline" id="timeline" data-sect="timeline">
-    <div class="pv-timeline-wrap-bg" aria-hidden="true">
-      <div class="pv-timeline-bg">
-        <div class="pv-timeline-media"></div>
-        <div class="pv-timeline-aurora"></div>
-        <div class="pv-timeline-shade"></div>
+  <section class="pv-sec pv-journal" id="timeline" data-sect="timeline" aria-labelledby="pv-journal-title">
+    <header class="pv-wrap pv-journal-heading">
+      <h2 id="pv-journal-title">Run of the Night</h2>
+      <p>Hackathon schedule · All times in IST</p>
+    </header>
+    <div class="pv-journal-track">
+      <div class="pv-journal-stage">
+        <div class="pv-journal-frame">
+          <div class="pv-journal-model">
+            <div class="pv-journal-binding" aria-hidden="true"><i></i><i></i><span></span></div>
+            <div class="pv-journal-preview">${cover}</div>
+            <div class="pv-journal-mount"></div>
+          </div>
+        </div>
+        <div class="pv-journal-nav" role="group" aria-label="Journal navigation" hidden>
+          <button type="button" class="pv-journal-prev" aria-label="Previous page"><i aria-hidden="true"></i></button>
+          <p class="pv-journal-position sr" role="status" aria-atomic="true"></p>
+          <button type="button" class="pv-journal-next" aria-label="Next page"><i aria-hidden="true"></i></button>
+        </div>
       </div>
     </div>
-    <div class="pv-wrap pv-timeline-head">${head(2, 'Timeline', 'Run of the night', 'Twenty-four hours, one maze. All times in IST.', 'center')}</div>
-    <div class="pv-tl">
-      <div class="pv-tl-layer" aria-hidden="true"><div class="pv-tl-sticky">
-        <div class="pv-tl-stage">
-          <div class="pv-tl-floor"><i></i></div>
-          ${slot('timeline', 'run', 'front', 'data-travel="run" data-sticky data-enter="horizon"')}
+    <div class="pv-wrap pv-journal-list-pages" hidden>${leaves}</div>
+    <template>
+      <article class="pv-journal-leaf pv-journal-cover pv-journal-back" data-density="hard">
+        <div class="pv-journal-cover-inner">
+          <h3>PeakHacks</h3>
+          <p>NIT Hamirpur</p>
         </div>
-      </div></div>
-      <div class="pv-tl-now-wrap" aria-hidden="true"><div class="pv-tl-now-sticky">
-        <p class="pv-tl-now"><span>Now</span><b>—</b></p>
-      </div></div>
-      <div class="pv-tl-spine" aria-hidden="true"><i></i><b></b></div>
-      <ol class="pv-tl-list">${items}</ol>
-    </div>
+      </article>
+    </template>
   </section>`;
 }
 
@@ -1404,9 +1425,6 @@ export function build({ mail = '' } = {}) {
   const portalUrl = $('a', apply).href;
   const mark = $('svg', apply).outerHTML;
   if (!root.isConnected) ($('#appShift') || document.body).prepend(root);
-
-  // Number the timeline cards.
-  $$('.pv-tl-item .pv-num', root).forEach((el, i) => { el.textContent = pad(i + 1) + '.'; });
 
   // Move the live forms and FAQ items in: they keep their behaviour and ids.
   const form = $('#register form.signup');

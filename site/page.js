@@ -103,7 +103,6 @@ async function preloadPageAssets(root, skins, runner, warmup) {
   const backgrounds = [
     ...sceneArt(),
     'assets/hero-title.webp',
-    'assets/timeline-bg.webp',
     'assets/ui/crew-wither.webp',
     'assets/cherry-grove.webp',
     `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,

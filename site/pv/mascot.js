@@ -213,7 +213,8 @@ export async function initMascot(root, { skin = '' } = {}) {
   let vw = innerWidth, vh = innerHeight, ppu = 1;
   // The canvas window: where it sits on screen (x, y) and its size (cw, ch), in CSS px.
   const win = { x: 0, y: 0, cw: 0, ch: 0, shownX: NaN, shownY: NaN, smallFrames: 0 };
-  let slotsDirty = true;
+  const journal = root.querySelector('.pv-journal');
+  let slotsDirty = true, journalTop = 0, journalBottom = 0, inJournal = false;
   function resize() {
     const nextVw = innerWidth, nextVh = innerHeight;
     if (nextVw !== vw) { win.cw = 0; win.smallFrames = 0; } // only reallocate buffer when width changes (prevents mobile URL bar reallocs)
@@ -233,9 +234,9 @@ export async function initMascot(root, { skin = '' } = {}) {
 
   const slots = $$('[data-slot]').map(el => ({
     el, name: el.dataset.slot, pose: el.dataset.pose || 'idle', face: el.dataset.face || 'front',
-    scale: +el.dataset.scale || 0.94, enter: el.dataset.enter || 'edge', pinned: false,
+    scale: +el.dataset.scale || 0.94, pinned: false,
     travel: el.dataset.travel || 'run', mode: el.dataset.move || '', expr: el.dataset.expr || 'neutral',
-    sticky: 'sticky' in el.dataset, pin: el.closest('.pv-pin, .pv-tl'), rect: null, hold: [0, 0],
+    sticky: 'sticky' in el.dataset, pin: el.closest('.pv-pin'), rect: null, hold: [0, 0],
     docLeft: 0, docTop: NaN, width: 0, height: 0, pinTop: 0, pinH: 0, holdEnd: +(el.dataset.holdEnd || 1),
     span: el.dataset.move === 'hurdle' ? [0.95, 0.15] : [0.66, 0.4],
   }));
@@ -243,6 +244,11 @@ export async function initMascot(root, { skin = '' } = {}) {
   // DOM rects during scroll for sticky/treadmill slots currently in view.
   function measureSlots(y) {
     slotsDirty = false;
+    if (journal) {
+      const rect = journal.getBoundingClientRect();
+      journalTop = rect.top + y;
+      journalBottom = rect.bottom + y;
+    }
     for (const s of slots) {
       const r = s.el.getBoundingClientRect();
       s.width = r.width; s.height = r.height;
@@ -264,6 +270,8 @@ export async function initMascot(root, { skin = '' } = {}) {
   function layout() {
     const y = state.y;
     if (slotsDirty) measureSlots(y);
+    const middle = y + vh * 0.5;
+    inJournal = middle >= journalTop && middle < journalBottom;
     act.length = 0;
     for (const s of slots) {
       let top = s.docTop - y, r;
@@ -356,7 +364,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   // screen coordinates while a pinned stage holds the runner still on screen.
   const pos = new THREE.Vector3(), lastPos = new THREE.Vector3(), tgt = new THREE.Vector3();
   let height = 1, yaw = 0, z = 0, visible = false, held = null, wasTravel = false, lastSide = 0;
-  let flyAmt = 0, speedAmt = 0, stillT = 0, trailT = 0, lastAir = 0;
+  let flyAmt = 0, speedAmt = 0, trailT = 0, lastAir = 0;
   const motion = { speed: 0, run: false, fly: -1, lookYaw: 0, lookPitch: 0 };
   let pointer = { x: 0.5, y: 0.5 };
   addEventListener('pointermove', e => { pointer = { x: e.clientX / vw, y: e.clientY / vh }; }, { passive: true });
@@ -446,18 +454,9 @@ export async function initMascot(root, { skin = '' } = {}) {
     S.scroll = y;
     if (!S.init) { Object.assign(S, { x: tx, y: ty, z: tz, h: th, vx: 0, vy: 0, vz: 0, vh: 0, init: true, attach }); }
     if (attach !== S.attach) {
-      // The runner changes section off screen: come in from the horizon (the
-      // timeline's vanishing point) or from the screen edge nearest the target.
+      // The runner changes section off screen and enters from the nearest edge.
       const sy = ty - y;
-      if (far && attach.enter === 'horizon') {
-        // Out of a puff of embers at the vanishing point, growing as it runs at the camera.
-        // Desktop: the floor's vanishing point. Phones: inside the runner's band at the top.
-        const hx = small ? tx : vw / 2, hy = small ? ty - y - th * 0.45 : vh * 0.47;
-        S.x = hx; S.y = hy + y; S.z = -70; S.h = 0; S.vz = 0; S.vh = 0;
-        toWorld(hx, hy, tmpB);
-        puff(tmpB.x, tmpB.y, -40, 8, { color: cEmber, spread: 4, size: 0.28, up: 2.4, life: 0.8 });
-      }
-      else if (far) { S.x = tx; S.y = (sy > vh / 2 ? vh + th * 1.08 : -th * 0.08) + y; S.z = -5; S.h = th * 0.9; S.vz = 0; }
+      if (far) { S.x = tx; S.y = (sy > vh / 2 ? vh + th * 1.08 : -th * 0.08) + y; S.z = -5; S.h = th * 0.9; S.vz = 0; }
       S.vx = S.vy = 0;
       S.entering = far;
       S.attach = attach;
@@ -482,7 +481,7 @@ export async function initMascot(root, { skin = '' } = {}) {
 
     // Hand off to EndDimensionScene high above the portal so mascot never overlaps the front portal blocks.
     const sx = S.x, syy = S.y - y, hp = S.h;
-    visible = syy > -hp * 0.2 && syy - hp < vh * 1.15 && sx > -hp && sx < vw + hp;
+    visible = !inJournal && syy > -hp * 0.2 && syy - hp < vh * 1.15 && sx > -hp && sx < vw + hp;
     if (visible) S.entering = false;
     const nearVoid = A.mode === 'crater' || (travel && !far && B?.mode === 'crater');
     const portalReached = nearVoid && (inCrater || (travel === 'jump' && B?.mode === 'crater' && k >= 0.88) || signals.voidRaw > 0.01);
@@ -500,11 +499,10 @@ export async function initMascot(root, { skin = '' } = {}) {
     const vel = pos.distanceTo(lastPos) / Math.max(dt, 0.001);
     lastPos.copy(pos);
     const scrolling = Math.abs(state.vy) > 25;
-    stillT = scrolling ? 0 : stillT + dt;
     let wantSpeed = 0, run = false, fly = -1;
     if (pose === 'run') {
       run = true;
-      wantSpeed = travel ? 1 : mode === 'treadmill' ? (scrolling ? clamp(0.5 + Math.abs(S.vx) / 500, 0, 1) : 0) : mode === 'hurdle' ? (scrolling ? 1 : 0) : (A.name === 'timeline' ? (stillT < 0.35 ? clamp(0.55 + Math.abs(state.vy) / 900, 0, 1) : 0) : 0);
+      wantSpeed = travel ? 1 : mode === 'treadmill' ? (scrolling ? clamp(0.5 + Math.abs(S.vx) / 500, 0, 1) : 0) : mode === 'hurdle' ? (scrolling ? 1 : 0) : 0;
       if (S.entering || Math.hypot(S.vx, S.vy) > 400) wantSpeed = 1;
     }
     if (pose === 'fly' || pose === 'glide') { fly = pose === 'fly' ? clamp(0.35 + vel / 6, 0, 1) : 0.25; }
@@ -512,11 +510,9 @@ export async function initMascot(root, { skin = '' } = {}) {
     speedAmt += (wantSpeed - speedAmt) * Math.min(1, dt * 8);
     motion.speed = speedAmt; motion.run = run; motion.fly = fly;
 
-    // Head: towards the pointer when idle and facing out; towards the
-    // active timeline card while running down the timeline.
+    // Head: towards the pointer when idle and facing out.
     let ly = 0, lp = 0;
     if (!travel && (pose === 'idle' || pose === 'wave') && face === 'front') { ly = (pointer.x - 0.5) * 1.6; lp = (pointer.y - 0.45) * 0.8; }
-    if (!travel && A.name === 'timeline') ly = signals.tlSide * 0.6;
     if (pose === 'point') lp = 0.12;
     motion.lookYaw = ly; motion.lookPitch = lp;
 
@@ -525,7 +521,10 @@ export async function initMascot(root, { skin = '' } = {}) {
     if (travel) wasTravel = true;
     else if (wasTravel) {
       wasTravel = false;
-      if (visible && A.mode !== 'crater') { kick(-7); puff(pos.x, pos.y + 0.05, 0.2, 10, { spread: h, size: h * 0.06, up: h * 0.5 }); }
+      if (visible && A.mode !== 'crater' && A.name !== 'about') {
+        kick(-7);
+        puff(pos.x, pos.y + 0.05, 0.2, 10, { spread: h, size: h * 0.06, up: h * 0.5 });
+      }
     }
     // Hurdles: stretch on take-off, squash and dust on landing.
     if (mode === 'hurdle' && visible) {
@@ -642,6 +641,11 @@ export async function initMascot(root, { skin = '' } = {}) {
       runner.rotation.z = roll + (entrance?.roll ?? 0);
       av.root.rotation.y = yaw + (entrance?.yaw ?? 0);
       av.update(dt, motion);
+      // About's greeting follows the scroll position, including on rewind.
+      if (entrance?.wave) {
+        av.armR.rotation.x = lerp(av.armR.rotation.x, -2.85, entrance.wave);
+        av.armR.rotation.z = lerp(av.armR.rotation.z, -0.55, entrance.wave);
+      }
       // Layer the custom pose over the built-in one.
       if (weight > 0.001) {
         const w = weight;
@@ -663,7 +667,7 @@ export async function initMascot(root, { skin = '' } = {}) {
         const flap = flyAmt * Math.sin(t * 8) * 0.18;
         wg.rotation.set(0.1 + wingOpen * 0.55, s * wingOpen * 0.35, s * (0.08 + wingOpen * (0.62 + flap)));
       }
-      shadow.visible = !travel && motion.fly < 0 && A.mode !== 'crater';
+      shadow.visible = !travel && motion.fly < 0 && A.mode !== 'crater' && A.name !== 'about';
     }
 
     // Puffs.
@@ -682,13 +686,13 @@ export async function initMascot(root, { skin = '' } = {}) {
       } else if (s.max) { s.max = 0; sc.setScalar(0); puffs.setMatrixAt(i, m.compose(s.p, q, sc)); any = true; }
     }
     if (any) puffs.instanceMatrix.needsUpdate = true;
-    puffs.visible = any;
+    puffs.visible = any && !inJournal;
 
     // Shake with the crater's burst (sections.js sets signals.shake).
     const sh = signals.shake;
     if (sh > 0.02) { canvas.style.translate = `${((Math.random() - 0.5) * 10 * sh).toFixed(1)}px ${((Math.random() - 0.5) * 8 * sh).toFixed(1)}px`; shaken = true; }
     else if (shaken) { canvas.style.translate = ''; shaken = false; }
-    const draw = visible || trophy.visible || any;
+    const draw = visible || trophy.visible || puffs.visible;
     if (draw && fit()) renderer.render(scene, camera);
     else if (lastVis) renderer.clear();
     lastVis = draw;

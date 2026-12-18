@@ -1,10 +1,10 @@
 // Scroll choreography for each page-view section, and the signals the mascot
-// reads (which side the active timeline card is on, how fast the past-events
-// rail moves, the void's progress).
+// reads (the past-events rail speed and the void's progress).
 import { track, onFrame, onRead, onLite, state, reduced, goTo, measure, whenQuiet } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAbout } from './about.js';
+import { initJournal } from './journal.js';
 import { initAwardsFx } from './awards-fx.js';
 import { initCrewFx } from './crew-fx.js';
 import { initContactFx } from './contact-fx.js';
@@ -26,7 +26,7 @@ function widthOf(el) {
   return () => w;
 }
 
-export const signals = { tlSide: 0, railV: 0, voidP: 0, voidRaw: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false, endReady: false, portalHanded: false };
+export const signals = { railV: 0, voidP: 0, voidRaw: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false, endReady: false, portalHanded: false };
 
 // ---------- Bar, menu, progress, in-page links ----------
 function bar(root) {
@@ -179,136 +179,6 @@ function bar(root) {
   };
   land();
   addEventListener('hashchange', land);
-}
-
-// ---------- Timeline: spine fill, active card, moving floor ----------
-function timeline(root) {
-  const sec = $('.pv-tl', root);
-  if (!sec) return;
-  const fill = $('.pv-tl-spine i', sec), tip = $('.pv-tl-spine b', sec), floor = $('.pv-tl-floor i', sec), nowBox = $('.pv-tl-now', sec), now = $('.pv-tl-now b', sec);
-  const tlStage = $('.pv-tl-stage', sec);
-  const items = $$('.pv-tl-item', sec);
-  const NOW_GAP = 12;
-  let active = null, secH = sec.offsetHeight, currentP = 0, stageY = -1, stageH = 120, isWide = wide();
-  let rTop = 0, nowTop = 0, hasNow = false, lastLineY = -1;
-  addEventListener('resize', () => { secH = sec.offsetHeight; isWide = wide(); });
-  // Per-frame values go straight to the elements that show them, as plain
-  // (non-inherited) properties. Custom properties on the item restyled its
-  // whole subtree and restarted the card's transitions on every frame.
-  const parts = items.map(it => {
-    const card = $('.pv-tl-card', it);
-    const dim = document.createElement('i');
-    dim.className = 'pv-tl-dim';
-    dim.setAttribute('aria-hidden', 'true');
-    card.append(dim);
-    return { bar: $('.pv-tl-prog b', it), card, dim };
-  });
-  function drawSpine(y) {
-    if (Math.abs(y - lastLineY) <= 0.05) return;
-    lastLineY = y;
-    const scale = secH > 0 ? clamp(y / secH, 0, 1) : 0;
-    fill.style.transform = `scaleY(${scale.toFixed(5)})`;
-    // The glowing head of the lava rides the end of the fill.
-    tip.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0)`;
-  }
-  track(sec, p => {
-    currentP = p;
-    if (!hasNow) drawSpine(p * secH);
-    // The grid repeats every 90 px, so sliding the plane by the remainder
-    // moves it like scrolling its background, without repainting the floor.
-    floor.style.transform = `rotateX(74deg) translate3d(0, ${((p * 2400) % 90).toFixed(1)}px, 0)`;
-  });
-  // Rects are computed from cached document offsets (refreshed on resize/load),
-  // avoiding 10+ getBoundingClientRect() DOM queries per scroll frame.
-  const boxes = [];
-  let itemOffsets = [];
-  const cacheItems = () => {
-    const sr = sec.getBoundingClientRect();
-    secTopPage = sr.top + state.y;
-    if (sr.height > 0) secH = sr.height;
-    itemOffsets = items.map(it => {
-      const r = it.getBoundingClientRect();
-      return { topPage: r.top + state.y, height: r.height };
-    });
-    if (tlStage && !isWide) stageH = tlStage.offsetHeight || 120;
-  };
-  let secTopPage = 0, onScreen = false;
-  cacheItems();
-  addEventListener('resize', cacheItems);
-  addEventListener('load', cacheItems);
-  setTimeout(cacheItems, 300);
-
-  onRead(() => {
-    const rTopPage = secTopPage - state.y;
-    rTop = rTopPage;
-    onScreen = rTopPage + secH > 0 && rTopPage < state.vh;
-    if (!onScreen) return;
-    if (!itemOffsets.length) cacheItems();
-    for (let i = 0; i < items.length; i++) {
-      boxes[i] = { top: itemOffsets[i].topPage - state.y, height: itemOffsets[i].height };
-    }
-    if (nowBox) {
-      const nr = nowBox.getBoundingClientRect();
-      hasNow = nr.height > 0 && nr.width > 0;
-      nowTop = nr.top;
-    } else {
-      hasNow = false;
-    }
-  });
-  onFrame(dt => {
-    if (!onScreen) { signals.tlSide = 0; stageY = -1; return; }
-    const lineY = hasNow ? clamp(nowTop - NOW_GAP - rTop, 0, secH) : currentP * secH;
-    if (hasNow) drawSpine(lineY);
-    const mid = state.vh * (isWide ? 0.55 : 0.6);
-    const headY = hasNow ? rTop + lineY : mid;
-    let best = null, bd = 1e9;
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i], b = boxes[i];
-      const c = b.top + b.height / 2;
-      const d = Math.abs(c - mid);
-      if (d < bd) { bd = d; best = it; }
-      // Cards appear as they rise into view; the node lights once the head reaches it.
-      it.classList.toggle('is-past', b.top < state.vh * 0.82);
-      it.classList.toggle('is-lit', c < headY + 10);
-      // prog: how far the runner is through this event (its progress bar).
-      // far: distance from the runner's line, for depth (dim and shrink a little).
-      const prog = clamp((mid - b.top) / Math.max(1, b.height + 22));
-      const far = clamp(d / (state.vh * 0.55));
-      if (Math.abs((it._p ?? -1) - prog) > 0.008) { it._p = prog; parts[i].bar.style.transform = `scaleX(${prog.toFixed(3)})`; }
-      if (Math.abs((it._f ?? -1) - far) > 0.025) {
-        it._f = far;
-        // Cards further from the runner's line dim gently via their dedicated opacity overlay.
-        parts[i].dim.style.opacity = (far * 0.4).toFixed(3);
-      }
-    }
-    if (best !== active) {
-      active?.classList.remove('is-active');
-      active = best;
-      if (active) {
-        active.classList.add('is-active');
-        setText(now, active.dataset.time);
-        signals.tlSide = active.dataset.side === 'l' ? -1 : 1;
-      }
-    }
-    if (tlStage) {
-      if (isWide) {
-        if (stageY !== -2) { tlStage.style.transform = ''; stageY = -2; }
-      } else {
-        const minY = 64;
-        const maxY = Math.max(minY, state.vh - stageH - 24);
-        const targetY = minY + (maxY - minY) * clamp(currentP);
-        const before = stageY;
-        if (stageY < 0 || Math.abs(targetY - stageY) > state.vh * 0.7) {
-          stageY = targetY;
-        } else {
-          stageY += (targetY - stageY) * Math.min(1, (dt || 0.016) * 10);
-        }
-        if (Math.abs(stageY - before) > 0.05) tlStage.style.transform = `translate3d(0, ${stageY.toFixed(1)}px, 0)`;
-        return Math.abs(targetY - stageY) > 0.1;
-      }
-    }
-    return false;
-  });
 }
 
 // ---------- Prizes: scroll-unlocked podium, XP bar & Loot Chest ----------
@@ -985,7 +855,7 @@ function pauseOffscreen(root) {
 export function initSections(root, opts = {}) {
   pauseOffscreen(root);
   initAbout(root);
-  bar(root); timeline(root); partners(root); awards(root); crew(root); past(root); legacy(root); marquees(root); quests(root); contact(root);
+  bar(root); initJournal(root); partners(root); awards(root); crew(root); past(root); legacy(root); marquees(root); quests(root); contact(root);
   const voidReady = voidFooter(root, opts);
   drift(root);
   return { ready: voidReady };

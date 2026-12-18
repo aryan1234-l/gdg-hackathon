@@ -1,6 +1,6 @@
 // The runner reads these offsets after its usual section positioning.
 // x and y are relative to its standing height, z is in world units.
-const REST = { x: 0, y: 0, z: 0, yaw: 0, roll: 0, scale: 1 };
+const REST = { x: 0, y: 0, z: 0, yaw: 0, roll: 0, scale: 1, wave: 0 };
 export const aboutEntrance = { ...REST };
 
 export function initAbout(root) {
@@ -30,29 +30,43 @@ export function initAbout(root) {
       const entrance = gsap.timeline({
         scrollTrigger: {
           trigger: grid,
-          start: 'top 96%',
-          end: 'top 24%',
+          start: 'top 98%',
+          end: 'top 30%',
           scrub: true,
         },
       });
 
-      entrance.fromTo(panel, {
-        xPercent: -65, y: 42, z: -340, rotationY: -42, rotationX: 12, rotationZ: -5,
-        scale: 0.82, opacity: 0.18, transformPerspective: 1050,
-      }, {
-        xPercent: -5, y: -5, z: -24, rotationY: 4, rotationX: -2, rotationZ: 0.6,
-        scale: 0.98, opacity: 1, duration: 0.76, ease: 'sine.inOut',
-      }, 0).to(panel, {
-        xPercent: 0, y: 0, z: 0, rotationY: 0, rotationX: 0, rotationZ: 0,
-        scale: 1, duration: 0.24, ease: 'sine.inOut',
-      }, 0.76).set(panel, { transformPerspective: 0 }, 1);
+      // Keep the slot stationary. Its measured bottom edge anchors the WebGL
+      // runner, while the mountain and the snow shelf move at different depths.
+      entrance.from(section.querySelector('.pv-about-range'), {
+        yPercent: -10, opacity: 0.45, duration: 1, ease: 'sine.out',
+      }, 0).from(section.querySelector('.pv-about-ledge'), {
+        y: 54, scale: 0.75, opacity: 0, duration: 0.47, ease: 'power2.out',
+      }, 0.31);
 
-      entrance.fromTo(aboutEntrance, {
-        x: 1.18, y: 0.34, z: -7, yaw: -0.48, roll: -0.11, scale: 0.87,
+      // Square the panel up before the last details come into view.
+      entrance.fromTo(panel, {
+        xPercent: -68, y: 68, z: -400, rotationY: -48, rotationX: 14, rotationZ: -6,
+        scale: 0.8, opacity: 0, transformPerspective: 1100,
       }, {
-        x: 0.11, y: -0.025, z: 0.34, yaw: 0.08, roll: 0.035, scale: 1.01,
-        duration: 0.64, ease: 'sine.out',
-      }, 0.07).to(aboutEntrance, { ...REST, duration: 0.29, ease: 'sine.inOut' }, 0.71);
+        xPercent: 0, y: 0, z: 0, rotationY: 0, rotationX: 0, rotationZ: 0,
+        scale: 1, opacity: 1, duration: 0.78, ease: 'power1.out',
+      }, 0.03).set(panel, { transformPerspective: 0 }, 0.81);
+
+      entrance.from(panel.querySelectorAll('.pv-kicker, .pv-h, .pv-body, .pv-facts, .pv-about-note'), {
+        y: 18, opacity: 0, duration: 0.34, stagger: 0.10, ease: 'power2.out',
+      }, 0.15);
+
+      // Arc across the scene, greet the visitor, then land on the shelf.
+      entrance.fromTo(aboutEntrance, {
+        x: 1.1, y: 0.26, z: -6, yaw: -0.9, roll: -0.16, scale: 0.84, wave: 0,
+      }, {
+        x: 0.08, y: -0.13, z: -0.45, yaw: 0.22, roll: 0.05, scale: 1, wave: 1,
+        duration: 0.5, ease: 'power2.out',
+      }, 0.02).to(aboutEntrance, {
+        x: 0, y: 0, z: 0, yaw: 0.08, roll: 0, scale: 0.975, wave: 0.85,
+        duration: 0.26, ease: 'sine.in',
+      }, 0.52).to(aboutEntrance, { ...REST, duration: 0.22, ease: 'sine.inOut' }, 0.78);
 
       return () => Object.assign(aboutEntrance, REST);
     });

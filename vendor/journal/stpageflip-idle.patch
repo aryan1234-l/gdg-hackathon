@@ -1,0 +1,103 @@
+--- a/src/Render/Render.ts
++++ b/src/Render/Render.ts
+@@ -81,7 +81,7 @@
+     private boundsRect: PageRect = null;
+ 
+     /** Timer started from start of rendering */
+-    protected timer = 0;
++    private frameId = 0;
+ 
+     /**
+      * Safari browser definitions for resolving a bug with a css property clip-area
+@@ -118,7 +118,7 @@
+         if (this.animation !== null) {
+             // Find current frame of animation
+             const frameIndex = Math.round(
+-                (timer - this.animation.startedAt) / this.animation.durationFrame
++                Math.max(0, timer - this.animation.startedAt) / this.animation.durationFrame
+             );
+ 
+             if (frameIndex < this.animation.frames.length) {
+@@ -129,7 +129,6 @@
+             }
+         }
+ 
+-        this.timer = timer;
+         this.drawFrame();
+     }
+ 
+@@ -139,12 +138,18 @@
+     public start(): void {
+         this.update();
+ 
+-        const loop = (timer: number): void => {
+-            this.render(timer);
+-            requestAnimationFrame(loop);
+-        };
++        this.requestDraw();
++    }
+ 
+-        requestAnimationFrame(loop);
++    // Static HTML pages only need to redraw after layout changes or a flip.
++    private requestDraw(): void {
++        if (this.frameId) return;
++
++        this.frameId = requestAnimationFrame((timer) => {
++            this.frameId = 0;
++            this.render(timer);
++            if (this.animation !== null) this.requestDraw();
++        });
+     }
+ 
+     /**
+@@ -166,8 +171,9 @@
+             duration,
+             durationFrame: duration / frames.length,
+             onAnimateEnd,
+-            startedAt: this.timer,
++            startedAt: performance.now(),
+         };
++        this.requestDraw();
+     }
+ 
+     /**
+@@ -196,6 +202,7 @@
+             this.orientation = orientation;
+             this.app.updateOrientation(orientation);
+         }
++        this.requestDraw();
+     }
+ 
+     /**
+@@ -364,6 +371,7 @@
+         if (page !== null) page.setOrientation(PageOrientation.RIGHT);
+ 
+         this.rightPage = page;
++        this.requestDraw();
+     }
+ 
+     /**
+@@ -374,6 +382,7 @@
+         if (page !== null) page.setOrientation(PageOrientation.LEFT);
+ 
+         this.leftPage = page;
++        this.requestDraw();
+     }
+ 
+     /**
+@@ -387,6 +396,7 @@
+             );
+ 
+         this.bottomPage = page;
++        this.requestDraw();
+     }
+ 
+     /**
+@@ -404,6 +414,7 @@
+             );
+ 
+         this.flippingPage = page;
++        this.requestDraw();
+     }
+ 
+     /**

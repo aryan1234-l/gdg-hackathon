@@ -62,7 +62,7 @@ try {
     for (const asset of [
       `awards-${variant}.webp`, `crew-${variant}.webp`, `echoes-${variant}.webp`,
       'cherry-grove.webp', 'legacy-bg.webp', 'tracks-autumn-bg.jpg',
-      'timeline-bg.webp', 'contact-nether-bg.jpg', 'end-nebula-bg.jpg', 'me.png',
+      'contact-nether-bg.jpg', 'end-nebula-bg.jpg', 'me.png',
     ]) {
       assert.ok(requests.includes('/assets/' + asset), `Missing preload for ${asset}`);
     }
@@ -82,12 +82,55 @@ try {
     await page.locator('.pv-faq summary').first().click();
     assert.equal(await page.locator('.pv-faq details').first().getAttribute('open'), '');
 
-    await page.locator('.pv-tl-item').first().evaluate(el => el.scrollIntoView({ block: 'center' }));
-    await page.waitForSelector('.pv-tl-item.is-active');
+    await page.locator('#timeline').evaluate(el => {
+      scrollTo({ top: el.getBoundingClientRect().top + scrollY - 75, behavior: 'instant' });
+    });
+    await page.waitForFunction(() => document.querySelector('.pv-journal-position')?.textContent === 'Front cover');
+    const scrollJournal = fraction => page.locator('.pv-journal-track').evaluate((track, fraction) => {
+      const stage = track.querySelector('.pv-journal-stage');
+      const start = track.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(stage).top);
+      scrollTo({ top: start + (track.offsetHeight - stage.offsetHeight) * fraction, behavior: 'instant' });
+    }, fraction);
+    await scrollJournal(0);
+    await page.getByRole('button', { name: 'Next page', exact: true }).click();
+    await page.waitForFunction(() => /^Pages? 1\b/.test(document.querySelector('.pv-journal-position').textContent));
+    const entries = await page.locator('.pv-journal-book .pv-journal-entry').evaluateAll(entries => entries.map(el => [
+      el.closest('article').querySelector('h3').textContent,
+      el.querySelector('time').textContent,
+      el.querySelector('h4').textContent,
+      el.querySelector('p').textContent,
+    ]));
+    const schedule = await page.locator('#schedule .schedule-item').evaluateAll(items => {
+      let day;
+      const text = el => el.textContent.replace(/\s+/g, ' ').trim();
+      return items.map(item => {
+        const time = item.querySelector('.schedule-time');
+        if (time.querySelector('br')) day = time.firstChild.textContent.trim();
+        return [day, time.lastChild.textContent.trim(), text(item.querySelector('strong')), text(item.querySelector('.aside'))];
+      });
+    });
+    assert.deepEqual(entries, schedule);
+    const journal = page.locator('.pv-journal-frame');
+    const box = await journal.boundingBox();
+    const x = box.x + box.width * .2, y = box.y + box.height * .5;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + box.width * .35, y, { steps: 3 });
+    assert.equal(await journal.getAttribute('data-turning'), 'true');
+    await page.mouse.up();
+    await page.waitForFunction(() => document.querySelector('.pv-journal-position').textContent === 'Front cover');
+
+    await scrollJournal(.63);
+    await page.waitForFunction(() => /^Pages? 3\b/.test(document.querySelector('.pv-journal-position').textContent));
+    const pinned = await journal.boundingBox();
+    assert.ok(pinned.y > 0 && pinned.y + pinned.height <= 800);
+    await scrollJournal(0);
+    await page.waitForFunction(() => document.querySelector('.pv-journal-position').textContent === 'Front cover');
+    await page.locator('.pv-slot-partners').evaluate(el => el.scrollIntoView({ block: 'center' }));
     await page.waitForFunction(() => window.__pv.mascot.state().visible);
     assert.equal(await page.locator(width < 500 ? '#quests.is-deck' : '#quests.is-fan').count(), 1);
     assert.deepEqual(errors, []);
-    console.log(`PASS plain view at ${width}px: end-to-end loading gate, responsive sections, runner, timeline, tracks and forms`);
+    console.log(`PASS plain view at ${width}px: end-to-end loading gate, responsive sections, runner, expedition journal, tracks and forms`);
     await page.close();
   }
 
