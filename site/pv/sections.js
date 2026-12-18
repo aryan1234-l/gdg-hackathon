@@ -4,6 +4,7 @@
 import { track, onFrame, onRead, onLite, state, reduced, goTo, measure, whenQuiet } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
+import { initAbout } from './about.js';
 import { initAwardsFx } from './awards-fx.js';
 import { initCrewFx } from './crew-fx.js';
 import { initContactFx } from './contact-fx.js';
@@ -983,6 +984,7 @@ function pauseOffscreen(root) {
 
 export function initSections(root, opts = {}) {
   pauseOffscreen(root);
+  initAbout(root);
   bar(root); timeline(root); partners(root); awards(root); crew(root); past(root); legacy(root); marquees(root); quests(root); contact(root);
   const voidReady = voidFooter(root, opts);
   drift(root);

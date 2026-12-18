@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { createAvatar } from '@engine/world/avatar.js';
 import { onFrame, onRead, onLite, state, reduced } from './scroll.js';
 import { signals } from './sections.js';
+import { aboutEntrance } from './about.js';
 
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -599,6 +600,7 @@ export async function initMascot(root, { skin = '' } = {}) {
 
   // ---------- Frame ----------
   let lastVis = true, shaken = false;
+  let drawHeight = 1;
   const pm = new THREE.Matrix4(), pq = new THREE.Quaternion(), ps = new THREE.Vector3(), pe = new THREE.Euler();
   onFrame(dt => {
     t += dt;
@@ -630,13 +632,15 @@ export async function initMascot(root, { skin = '' } = {}) {
     runner.visible = visible;
     signals.runnerIn = visible; // The footer copy waits until the runner has gone into the crater.
     if (visible) {
-      runner.position.set(pos.x, pos.y, z);
+      const entrance = !travel && A.name === 'about' ? aboutEntrance : null;
+      runner.position.set(pos.x + (entrance?.x ?? 0) * height, pos.y - (entrance?.y ?? 0) * height, z + (entrance?.z ?? 0));
+      drawHeight = height * (entrance?.scale ?? 1);
       // Squash/stretch keeps the volume roughly constant; a slow breath when idle.
-      const s = height / AV_H, q = clamp(squash * 0.5, -0.12, 0.12);
+      const s = drawHeight / AV_H, q = clamp(squash * 0.5, -0.12, 0.12);
       const breath = motion.speed < 0.1 && motion.fly < 0 ? Math.sin(t * 2.3) * 0.012 : 0;
       runner.scale.set(s * (1 - q * 0.5), s * (1 + q + breath), s * (1 - q * 0.5));
-      runner.rotation.z = roll;
-      av.root.rotation.y = yaw;
+      runner.rotation.z = roll + (entrance?.roll ?? 0);
+      av.root.rotation.y = yaw + (entrance?.yaw ?? 0);
       av.update(dt, motion);
       // Layer the custom pose over the built-in one.
       if (weight > 0.001) {
@@ -704,7 +708,10 @@ export async function initMascot(root, { skin = '' } = {}) {
   function fit() {
     box.x0 = box.y0 = Infinity; box.x1 = box.y1 = -Infinity;
     // Runner: arms raised, wings and squash all stay inside these bounds.
-    if (runner.visible) cover(pos.x, pos.y, z, height * 0.8, height * 0.25, height * 1.65);
+    if (runner.visible) {
+      const { x, y, z } = runner.position;
+      cover(x, y, z, drawHeight * 0.8, drawHeight * 0.25, drawHeight * 1.65);
+    }
     if (trophy.visible) { const th = trophy.scale.x; cover(trophy.position.x, trophy.position.y, 0, th * 0.65, th * 0.1, th * 1.1); }
     for (let i = 0; i < NPUFF; i++) { const s = puffState[i]; if (s.life > 0) cover(s.p.x, s.p.y, s.p.z, s.s * 1.3, s.s * 1.3, s.s * 1.3); }
     // On screen only, with a margin.

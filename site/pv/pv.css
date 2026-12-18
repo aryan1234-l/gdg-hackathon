@@ -18,6 +18,7 @@ body.pv-on {
   --muted: #c0c1b0;
   --dim: #85746a;
   --f-pixel: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --f-display: 'Pixelify Sans', 'Silkscreen', var(--f-pixel);
   --f-label: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --wrap: 1180px;
@@ -382,27 +383,6 @@ body.pv-on [data-to] {
   --muted: #b1c6d2;
   --line: rgba(141, 192, 207, .2);
   --card: rgba(15, 35, 51, .8);
-}
-
-.pv-about {
-  overflow: hidden;
-  --card: rgba(8, 20, 38, .82);
-  --line: rgba(96, 165, 250, .24);
-  --line2: rgba(103, 232, 249, .42);
-  --soul: #8bc9f5;
-  --lava: #79bdf2;
-  --gold: #a4d8f0;
-  --text: #e2f2ef;
-  --muted: #b6d2cf;
-  background:
-    radial-gradient(62% 52% at 18% 46%, rgba(37, 99, 175, .18), transparent 72%),
-    radial-gradient(50% 48% at 78% 58%, rgba(34, 173, 175, .10), transparent 72%),
-    linear-gradient(180deg, transparent, #0a1929 180px, #0b1c29 72%, transparent);
-}
-
-.pv-about .pv-h {
-  text-shadow: none;
-  filter: drop-shadow(0 2px 0 #132c40);
 }
 
 .pv-timeline {
@@ -1136,8 +1116,6 @@ body.pv-on [data-split].in .pv-ch {
 .pv-bar,
 .pv-bar ~ .pv-menu,
 .pv-bar ~ .pv-progress {
-  /* Pixelify Sans is already loaded for the section headings. */
-  --f-nav: 'Pixelify Sans', 'Silkscreen', var(--f-pixel);
   --acc: #7dd3fc;
   --acc2: #38bdf8;
   --ink: #e0f2fe;
@@ -1308,7 +1286,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 .pv-brand-word {
-  font: 700 20px/1 var(--f-nav);
+  font: 700 20px/1 var(--f-display);
   letter-spacing: .01em;
   color: var(--ink);
   transition: color .45s;
@@ -1342,7 +1320,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   padding: 0 14px;
   border-radius: 999px;
   color: rgba(241, 245, 249, .74);
-  font: 600 14.5px/1 var(--f-nav);
+  font: 600 14.5px/1 var(--f-display);
   letter-spacing: .02em;
   text-decoration: none;
   white-space: nowrap;
@@ -1642,7 +1620,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 .pv-menu nav a b {
-  font: 600 20px/1.1 var(--f-nav);
+  font: 600 20px/1.1 var(--f-display);
   letter-spacing: .02em;
 }
 
@@ -1656,7 +1634,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   justify-content: space-between;
   margin-top: 4px;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
-  font: 600 15px var(--f-nav);
+  font: 600 15px var(--f-display);
   letter-spacing: .02em;
 }
 
@@ -3309,89 +3287,164 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 /* ---------- About ---------- */
 .pv-about {
-  position: relative;
+  --text: #eff7fb;
+  --muted: #b6cbd8;
+  --ice: #a6d1e5;
+  --line: rgba(147, 190, 211, .18);
+  /* The timeline backdrop extends into this section. */
+  z-index: 1;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 26% 53%, rgba(67, 116, 150, .19), transparent 50%),
+    linear-gradient(180deg, transparent, rgba(10, 25, 40, .9) 28%, rgba(10, 24, 37, .8) 74%, transparent);
 }
 
-.pv-about .pv-h:not([data-split-done]),
-.pv-about .pv-h .pv-ch,
-.pv-about .pv-kicker,
-.pv-about .pv-kicker span,
-.pv-about .pv-lead,
-.pv-about .pv-body,
-.pv-about .pv-facts dt,
-.pv-about .pv-facts dd {
-  background: linear-gradient(90deg, #d5f7ed 0%, #7ddbcf 54%, #a4edf0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
-.pv-about .pv-h[data-split-done] {
-  background: none;
+.pv-about::before,
+.pv-about::after {
+  content: none;
 }
 
 .pv-about-grid {
   display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-  gap: clamp(28px, 5vw, 72px);
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 52px);
   align-items: center;
 }
 
-.pv-slot-about {
-  height: min(56vh, 500px);
+.pv-about-panel {
+  position: relative;
+  padding: clamp(24px, 3.8vw, 52px);
+  color: var(--text);
+  background: linear-gradient(145deg, rgba(22, 44, 61, .92), rgba(7, 17, 28, .95) 62%, rgba(13, 32, 45, .9));
+  clip-path: polygon(
+    16px 0, calc(100% - 16px) 0, calc(100% - 16px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, 100% 16px,
+    100% calc(100% - 16px), calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) calc(100% - 8px), calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) 100%,
+    16px 100%, 16px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 16px), 0 calc(100% - 16px),
+    0 16px, 8px 16px, 8px 8px, 16px 8px
+  );
 }
 
-.pv-slot-about::before {
+/* The cutout traces the inside of the stepped rim, leaving the face translucent. */
+.pv-about-panel::before {
   content: "";
   position: absolute;
-  left: 50%;
-  bottom: 2%;
-  width: 86%;
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(57, 157, 151, .19), rgba(61, 126, 176, .09) 52%, transparent 72%);
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(145deg, #99c7dc, #426579 27%, #2a465b 53%, #4f768a 100%);
+  clip-path: polygon(evenodd,
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    17px 1px, calc(100% - 17px) 1px, calc(100% - 17px) 9px, calc(100% - 9px) 9px, calc(100% - 9px) 17px, calc(100% - 1px) 17px,
+    calc(100% - 1px) calc(100% - 17px), calc(100% - 9px) calc(100% - 17px), calc(100% - 9px) calc(100% - 9px), calc(100% - 17px) calc(100% - 9px), calc(100% - 17px) calc(100% - 4px),
+    17px calc(100% - 4px), 17px calc(100% - 9px), 9px calc(100% - 9px), 9px calc(100% - 17px), 1px calc(100% - 17px),
+    1px 17px, 9px 17px, 9px 9px, 17px 9px, 17px 1px, 0 0
+  );
+}
+
+.pv-about-panel .pv-head {
+  margin-bottom: clamp(16px, 2.2vw, 26px);
+}
+
+.pv-about-panel .pv-kicker {
+  margin-bottom: 12px;
+  color: var(--ice);
+}
+
+.pv-about-panel .pv-kicker::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(180deg, #badbe8 50%, #719db3 50%);
+  box-shadow: 2px 2px #294a5d;
+}
+
+.pv-about-panel .pv-h {
+  font-family: var(--f-display);
+  font-size: clamp(30px, 4.1vw, 54px);
+  letter-spacing: 0;
+  color: var(--text);
+  background: none;
+  filter: none;
+  text-shadow: 0 2px #294357;
+}
+
+.pv-slot-about {
+  height: clamp(230px, 51svh, 450px);
+}
+
+.pv-slot-about .pv-slot-glow {
+  background: radial-gradient(closest-side, rgba(125, 178, 205, .16), rgba(56, 90, 110, .08) 66%, transparent);
+  filter: none;
 }
 
 .pv-lead {
-  margin: 0 0 14px;
-  font: 600 clamp(17px, 1.7vw, 20px)/1.45 var(--f-body);
+  margin: 0 0 12px;
+  font: 600 clamp(16px, 1.5vw, 19px)/1.5 var(--f-body);
   color: var(--text);
 }
 
 .pv-body {
-  margin: 0 0 26px;
+  margin: 0 0 clamp(18px, 2.5vw, 30px);
   color: var(--muted);
-  font-size: 16px;
+  font-size: clamp(14px, 1.2vw, 16px);
   max-width: 560px;
 }
 
 .pv-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
   margin: 0;
+  border-block-start: 1px solid var(--line);
 }
 
 .pv-facts div {
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--card);
-  border: 1px solid var(--line);
+  padding: 13px 12px 13px 0;
+}
+
+.pv-facts div:nth-child(even) {
+  padding-inline: clamp(12px, 2vw, 22px) 0;
+  border-inline-start: 1px solid var(--line);
+}
+
+.pv-facts div:nth-child(n + 3) {
+  padding-bottom: 0;
+  border-block-start: 1px solid var(--line);
 }
 
 .pv-facts dt {
-  font: 400 10px/1 var(--f-label);
-  letter-spacing: .18em;
+  font: 500 10px/1.2 var(--f-label);
+  letter-spacing: .15em;
   text-transform: uppercase;
-  color: var(--soul);
-  margin-bottom: 8px;
+  color: var(--ice);
+  margin-bottom: 6px;
 }
 
 .pv-facts dd {
   margin: 0;
-  font: 600 15px/1.35 var(--f-body);
+  font: 600 clamp(13px, 1.2vw, 15px)/1.45 var(--f-body);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 899px) {
+  .pv-about-grid {
+    grid-template-columns: minmax(0, 640px);
+    justify-content: center;
+    gap: 26px;
+  }
+
+  .pv-slot-about {
+    height: clamp(130px, 20svh, 180px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-about-grid {
+    grid-template-columns: minmax(0, 640px);
+    justify-content: center;
+  }
+
+  .pv-slot-about {
+    display: none;
+  }
 }
 
 /* ---------- Timeline ---------- */
@@ -9862,7 +9915,6 @@ html.pv-lite .pv-boss-souls {
   }
 
   .pv-bldg-svg,
-  .pv-about .pv-h,
   .pv-crew-head .pv-h,
   .pv-past .pv-h,
   .pv-awards-head .pv-h {
@@ -10087,22 +10139,6 @@ html.pv-lite .pv-boss-souls {
 
   .pv-cue .pv-mouse {
     display: none;
-  }
-
-  .pv-about-grid {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .pv-slot-about {
-    height: clamp(130px, 18vh, 160px);
-    max-height: 160px;
-    order: -1;
-    margin-bottom: 32px;
-  }
-
-  .pv-facts {
-    grid-template-columns: 1fr 1fr;
   }
 
   /* Timeline: runner sits on the left side, smoothly blended on all 4 sides; cards flow on the right */
@@ -10682,6 +10718,10 @@ html.pv-lite .pv-boss-souls {
 
   .pv-h {
     font-size: 26px;
+  }
+
+  .pv-about-panel .pv-h {
+    font-size: clamp(26px, 8vw, 30px);
   }
 }
 

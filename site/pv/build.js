@@ -113,14 +113,17 @@ function aboutHTML(c) {
     ['Entry', 'Free, meals included'],
   ].filter(b => b[1]);
   return `
-  <section class="pv-sec pv-about" id="about" data-sect="about">
+  <section class="pv-sec pv-about" id="about" data-sect="about" aria-labelledby="pv-about-title">
     <div class="pv-wrap pv-about-grid">
       ${slot('about', 'wave', 'front', 'data-travel="run"')}
-      <div class="pv-about-copy">
-        ${head(1, 'About', 'Enter PeakHacks')}
-        <p class="pv-lead" data-r="up">${esc(lead)}</p>
-        <p class="pv-body" data-r="up">${esc(body)}</p>
-        <dl class="pv-facts" data-stagger>${bits.map(([k, v]) => `<div data-r="up"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <div class="pv-about-panel">
+        <header class="pv-head">
+          <p class="pv-kicker">About</p>
+          <h2 class="pv-h" id="pv-about-title">Enter PeakHacks</h2>
+        </header>
+        <p class="pv-lead">${esc(lead)}</p>
+        <p class="pv-body">${esc(body)}</p>
+        <dl class="pv-facts">${bits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       </div>
     </div>
   </section>`;
