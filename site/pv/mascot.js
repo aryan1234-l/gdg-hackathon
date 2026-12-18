@@ -7,11 +7,7 @@
 //     pinned stage is on screen), the runner stands in it in that slot's pose;
 //   - between two holds it travels from one slot to the next (data-travel:
 //     run, fly or jump), following both slots as they move with the page.
-// Slots with data-mode get scripted moves: orbit (around the trophy),
-// treadmill (past events), hurdle (stats) and crater (the footer void).
-//
-// The trophy, the crater and the ember emblem live in the same scene, so the
-// runner can pass behind the trophy and sink into the crater.
+// The trophy shares the canvas but has its own anchor outside the runner path.
 import * as THREE from 'three';
 import { createAvatar } from '@engine/world/avatar.js';
 import { onFrame, onRead, onLite, state, reduced } from './scroll.js';
@@ -140,40 +136,28 @@ export async function initMascot(root, { skin = '' } = {}) {
   const trophy = new THREE.Group();
   trophy.visible = false;
   scene.add(trophy);
-  let trophyPromise = null;
-  function loadTrophy() {
-    if (trophyPromise) return trophyPromise;
-    trophyPromise = import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => new Promise(resolve => {
-      new GLTFLoader().load('assets/models/gdg_labyrinth_trophy.glb', gltf => {
-        const m = gltf.scene;
-        m.rotation.x = -Math.PI / 2;
-        const box = new THREE.Box3().setFromObject(m);
-        const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
-        m.position.set(-center.x, -box.min.y, -center.z);
-        const holder = new THREE.Group();
-        holder.add(m);
-        holder.scale.setScalar(1 / size.y);
-        m.traverse(o => {
-          if (!o.isMesh || !o.material) return;
-          const prev = o.material;
-          o.material = new THREE.MeshLambertMaterial({
-            color: prev.color ? prev.color.clone() : 0xffffff,
-            emissive: 0x2a1204,
-            vertexColors: !!prev.vertexColors,
-            transparent: !!prev.transparent,
-            opacity: prev.opacity ?? 1,
-            side: prev.side,
-          });
-        });
-        trophy.add(holder);
-        warm();
-        resolve(true);
-      }, undefined, err => {
-        console.warn('Trophy did not load', err);
-        resolve(false);
+  async function loadTrophy() {
+    try {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const { scene: model } = await new GLTFLoader().loadAsync('assets/models/gdg_labyrinth_trophy.glb');
+      model.rotation.x = -Math.PI / 2;
+      const box = new THREE.Box3().setFromObject(model);
+      const center = box.getCenter(new THREE.Vector3());
+      model.position.set(-center.x, -box.min.y, -center.z);
+      model.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        // The exported trophy contains positions only. Rebuild normals once for the scene lights.
+        if (!mesh.geometry.hasAttribute('normal')) mesh.geometry.computeVertexNormals();
+        mesh.material = new THREE.MeshLambertMaterial({ color: mesh.material.color, side: mesh.material.side });
       });
-    })).catch(() => false);
-    return trophyPromise;
+      const holder = new THREE.Group();
+      holder.scale.setScalar(1 / (box.max.y - box.min.y));
+      holder.add(model);
+      trophy.add(holder);
+      warm();
+    } catch (err) {
+      console.warn('Trophy did not load', err);
+    }
   }
 
   // ---------- End Portal anchor (3D visuals live in EndDimensionScene) ----------
@@ -240,6 +224,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     docLeft: 0, docTop: NaN, width: 0, height: 0, pinTop: 0, pinH: 0, holdEnd: +(el.dataset.holdEnd || 1),
     span: el.dataset.move === 'hurdle' ? [0.95, 0.15] : [0.66, 0.4],
   }));
+  const trophySlot = slots.find(s => s.name === 'trophy');
   // Cache static slot document boxes when layout changes, and only read live
   // DOM rects during scroll for sticky/treadmill slots currently in view.
   function measureSlots(y) {
@@ -291,7 +276,7 @@ export async function initMascot(root, { skin = '' } = {}) {
         r = { left: s.docLeft, top, right: s.docLeft + s.width, bottom: top + s.height, width: s.width, height: s.height };
       }
       s.rect = r;
-      if (!r.width || !r.height) continue;
+      if (s === trophySlot || !r.width || !r.height) continue;
       act.push(s);
     }
   }
@@ -309,24 +294,12 @@ export async function initMascot(root, { skin = '' } = {}) {
   }
   // Where the runner is for a slot at `local` (0–1) through its hold. Travels
   // start at the previous slot's local = 1 and end at the next one's local = 0,
-  // so scripted moves (orbit, hurdles) join the travels without a jump.
-  let placeAir = 0, placeTh = 0;
+  // so scripted moves join the travels without a jump.
+  let placeAir = 0;
   function place(s, local, out) {
-    let h = anchor(s, out);
+    const h = anchor(s, out);
     out.z = 0; placeAir = 0;
-    if (s.mode === 'orbit') {
-      // Starts in front of the trophy, loops behind it, leaves from its right.
-      // On narrow screens the runner is smaller and loops wider and higher, so
-      // it circles the trophy instead of covering it.
-      const narrow = vw < 700;
-      if (narrow) h *= 0.62;
-      const th = local * Math.PI * 2.5;
-      placeTh = th;
-      const R = narrow ? (vw / ppu) * 0.36 : Math.min(h * 1.05, (vw / ppu) * 0.34);
-      out.x += Math.sin(th) * R;
-      out.y += h * (narrow ? 0.75 : 0.32) + Math.sin(th * 2) * h * 0.06;
-      out.z = Math.cos(th) * R * (narrow ? 0.6 : 0.9);
-    } else if (s.mode === 'treadmill') {
+    if (s.mode === 'treadmill') {
       // Past events: runs the length of the ledge as the rail moves (left to right, back on the way up).
       const L = s.parentRect || s.rect;
       out.x = (L.left + L.width * (0.06 + local * 0.84) - vw / 2) / ppu;
@@ -380,7 +353,6 @@ export async function initMascot(root, { skin = '' } = {}) {
   let squash = 0, squashV = 0, roll = 0, blinkT = 2.5, blinking = 0;
   const kick = v => { squashV += v; };
 
-  onRead(layout);
   function direct(dt) {
     const y = state.y; // read at the start of the frame; scrollY here would force a style pass
     let i = 0;
@@ -428,7 +400,6 @@ export async function initMascot(root, { skin = '' } = {}) {
     } else {
       h = place(A, local, tgt);
       tz = tgt.z; air = placeAir;
-      if (mode === 'orbit') { face = null; pose = 'fly'; yaw = angle(yaw, Math.atan2(Math.cos(placeTh), -Math.sin(placeTh)), 1 - Math.exp(-dt * 10)); }
       if (mode === 'hurdle') { pose = air > 0.15 ? 'hurdle' : 'run'; face = 'side-right'; }
       // On the ledge: face the way it is running, 3/4 so the face shows.
       if (mode === 'treadmill') { if (S.vx < -25) face = 'left'; else if (S.vx > 25) face = 'right'; else face = yaw < 0 ? 'left' : 'right'; }
@@ -543,7 +514,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     if (flyAmt > 0.5 && visible && trailT > 0.05) { trailT = 0; puff(pos.x, pos.y + h * 0.5, z - 0.2, 1, { color: cEmber, spread: h * 0.3, size: h * 0.035, up: -h * 0.2, life: 0.6 }); }
 
     // Wings: out from the prizes until the tracks, folded otherwise.
-    const winged = ['trophy', 'crew', 'quests'].includes(attach.name) || (travel && !far && ['trophy', 'crew', 'quests'].includes(B?.name)) || (travel && !far && A.name === 'quests');
+    const winged = ['crew', 'quests'].includes(attach.name) || (travel && !far && ['crew', 'quests'].includes(B?.name)) || (travel && !far && A.name === 'quests');
     wingShow += ((winged ? 1 : 0) - wingShow) * Math.min(1, dt * 5);
     wingOpen += (((fly >= 0 ? 1 : 0.15) * wingShow) - wingOpen) * Math.min(1, dt * 5);
 
@@ -606,18 +577,15 @@ export async function initMascot(root, { skin = '' } = {}) {
     const { A, B, travel } = direct(dt);
 
     // Trophy: in the prizes slot while that stage is on screen.
-    const ts = slots.find(s => s.name === 'trophy');
-    if (ts) {
-      const r = ts.rect;
-      const near = r.bottom > -vh && r.top < vh * 2;
-      if (near) loadTrophy();
-      trophy.visible = r.bottom > 0 && r.top < vh;
+    if (trophySlot) {
+      const r = trophySlot.rect;
+      trophy.visible = r.height > 0 && r.bottom > 0 && r.top < vh;
       if (trophy.visible) {
         toWorld(r.left + r.width / 2, r.bottom, trophy.position);
-        const th = (r.height * 0.78) / ppu;
+        const th = Math.min(r.height * 0.88, 260) / ppu;
         trophy.scale.setScalar(th);
-        trophy.rotation.y = t * 0.6;
-        trophy.position.y += Math.sin(t * 1.6) * th * 0.03;
+        trophy.rotation.y = (signals.awardsP - 0.5) * 1.2 + Math.sin(t * 0.7) * 0.18;
+        trophy.position.y += (0.05 + Math.sin(t * 1.6) * 0.02) * th;
       }
     }
     // Crater & End Portal visuals are now rendered by Three.js EndDimensionScene.

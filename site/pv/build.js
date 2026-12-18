@@ -558,22 +558,19 @@ function awardsHTML(c) {
       </div>
     </div>`;
   };
-  const shards = ['emerald', 'diamond', 'netherite', 'amethyst', 'redstone', 'diamond', 'lapis', 'emerald', 'netherite'];
   const lootItems = buildLootItems(c.swag.items || []);
   const firstLoot = lootItems[0];
-  const poolText = c.pool.headline || c.pool.short;
   return `
   <section class="pv-sec pv-awards" id="awards" data-sect="awards">
     <div class="pv-awards-wrap-bg" aria-hidden="true">
       <div class="pv-awards-bg">
         <div class="pv-awards-media"></div>
         <div class="pv-awards-glow"></div>
-        <canvas class="pv-awards-fx"></canvas>
         <div class="pv-awards-shade"></div>
       </div>
     </div>
     <div class="pv-pin pv-awards-pin"><div class="pv-stage">
-      ${head(4, 'Prizes', 'THE HOARD', `${poolText} Scroll to unlock every realm, then crack open the loot chest.`, 'center pv-awards-head')}
+      ${head(4, 'Prizes', 'THE HOARD', `Scroll to reveal ${c.pool.short} in prizes and open the loot chest.`, 'center pv-awards-head')}
       <div class="pv-xp-hud" aria-label="Prize pool scroll progress" data-pool-total="${c.pool.total}" data-pool-label="${esc(c.pool.short)}">
         <div class="pv-xp-meta">
           <span class="pv-xp-status">Scroll to unlock vault</span>
@@ -585,9 +582,7 @@ function awardsHTML(c) {
         </div>
       </div>
       <div class="pv-podium">
-        <div class="pv-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="pv-floaters" aria-hidden="true">${shards.map((ore, i) => `<i class="pv-cube pv-shard is-${ore}" style="--i:${i}">${ORE_ICON[ore] || ''}</i>`).join('')}</div>
-        ${slot('trophy', 'fly', 'front', 'data-travel="fly" data-sticky data-move="orbit" data-scale="0.78"')}
+        <div class="pv-slot pv-slot-trophy" data-slot="trophy" data-sticky aria-hidden="true"></div>
         ${card(p1, 'p1', '1st place')}${card(p2, 'p2', '2nd place')}${card(p3, 'p3', '3rd place')}
         <div class="pv-podium-dais" aria-hidden="true"></div>
       </div>

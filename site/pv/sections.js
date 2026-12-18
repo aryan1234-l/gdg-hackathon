@@ -5,7 +5,6 @@ import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAbout } from './about.js';
 import { initJournal } from './journal.js';
-import { initAwardsFx } from './awards-fx.js';
 import { initCrewFx } from './crew-fx.js';
 import { initContactFx } from './contact-fx.js';
 import { initCherryPetals } from './CherryPetals.js';
@@ -185,7 +184,6 @@ function bar(root) {
 function awards(root) {
   const sec = $('.pv-awards', root);
   if (!sec) return;
-  initAwardsFx(sec);
   // Scroll progress goes on the elements that use it. Set on the section or
   // the stage, an inherited custom property restyled all of their ~560
   // elements on every frame of the scroll.
@@ -194,7 +192,7 @@ function awards(root) {
     track(sec, p => media.style.setProperty('--awards-p', p.toFixed(4)), { viewport: true });
   }
   const pin = $('.pv-awards-pin', sec);
-  const hint = $('.pv-awards-hint', sec), floaters = $('.pv-floaters', sec), podium = $('.pv-podium', sec);
+  const hint = $('.pv-awards-hint', sec), podium = $('.pv-podium', sec);
   const p1 = $('.pv-prize.p1', sec), p2 = $('.pv-prize.p2', sec), p3 = $('.pv-prize.p3', sec);
   // Reveal in countdown order as the visitor scrolls: 3rd -> 2nd -> 1st Champion.
   const order = [p3, p2, p1].filter(Boolean);
@@ -213,24 +211,20 @@ function awards(root) {
   const poolLabel = xpHud?.dataset.poolLabel || `₹${poolTotal.toLocaleString('en-IN')}`;
   let lastSegs = -1, lastTotalStr = '', lastStatus = '', lastLvl = '';
 
-  const tierStatus = (p, full) =>
-    full ? `Full ${poolLabel} Hoard & Swag Ready` :
-    p > 0.42 ? '1st Place Champion Vault Unlocked' :
-    p > 0.24 ? '2nd Place Diamond Vault Unlocked' :
-    p > 0.08 ? '3rd Place Copper Vault Unlocked' :
-    'Scroll to unlock vault';
-
+  // Short viewports have no pinned scroll range. Show the complete podium immediately.
+  const compact = matchMedia('(max-height: 559px), (max-width: 899px) and (max-height: 740px)');
+  const labels = order.map(card => card.querySelector('.pv-prize-rank').textContent);
   const shownOrder = order.map(() => false);
-  track(pin, p => {
+  function renderPodium(progress) {
+    const p = reduced || compact.matches ? 1 : progress;
     signals.awardsP = p;
     const v = p.toFixed(4);
     hint?.style.setProperty('--p', v);
-    floaters?.style.setProperty('--p', v);
     // Registered without inheritance in pv.css: the prize cards inside keep their style.
     podium?.style.setProperty('--podium-p', v);
     let revealed = 0;
     order.forEach((c, i) => {
-      const on = p > thresholds[i] || reduced;
+      const on = p > thresholds[i];
       if (shownOrder[i] !== on) { shownOrder[i] = on; c.classList.toggle('in', on); }
       if (on) revealed += Number(c.dataset.val) || 0;
       const amt = c.querySelector('[data-count]');
@@ -240,7 +234,7 @@ function awards(root) {
       }
     });
 
-    const full = p >= 0.65 || reduced;
+    const full = p >= 0.65;
     if (full) revealed = Math.max(revealed + specialsVal, poolTotal);
 
     const prog = clamp(revealed / Math.max(1, poolTotal));
@@ -249,13 +243,22 @@ function awards(root) {
       lastSegs = segs;
       xpSegs.forEach((s, i) => s.classList.toggle('is-lit', i < segs));
     }
-    const totalStr = full ? `${poolLabel} Unlocked!` : `₹${revealed.toLocaleString('en-IN')} / ${poolLabel}`;
+    const totalStr = full ? poolLabel : `₹${revealed.toLocaleString('en-IN')} / ${poolLabel}`;
     if (xpTotal && totalStr !== lastTotalStr) { lastTotalStr = totalStr; setText(xpTotal, totalStr); }
     const lvlStr = String(Math.round(revealed / 1000));
     if (xpLvl && lvlStr !== lastLvl) { lastLvl = lvlStr; setText(xpLvl, lvlStr); }
-    const stStr = tierStatus(p, full);
+    const place = shownOrder.lastIndexOf(true);
+    const stStr = full ? 'All prizes unlocked' : place < 0 ? 'Scroll to unlock vault' :
+      `${labels[place]} unlocked`;
     if (xpStatus && stStr !== lastStatus) { lastStatus = stStr; setText(xpStatus, stStr); }
-  });
+  }
+  const progress = track(pin, renderPodium);
+  function updateLayout() {
+    pin.classList.toggle('is-static', reduced || compact.matches);
+    renderPodium(progress.p);
+  }
+  updateLayout();
+  compact.addEventListener('change', updateLayout);
 
   // Gentle 8-bit chiptune feedback only on explicit user clicks.
   let audioCtx = null;
