@@ -9,7 +9,7 @@ const IMAGE_WAIT_MS = 250;
 export const ACHIEVEMENTS = {
   website: {
     id: 'website',
-    image: 'assets/achivements/Pixel Spawn Point Achievement Toast-peakhacks.png',
+    image: 'assets/achivements/spawn.webp',
     header: 'Advancement Made!',
     title: 'Spawn Point Set',
     description: "You've entered the arena.",
@@ -18,7 +18,7 @@ export const ACHIEVEMENTS = {
   },
   '3d': {
     id: '3d',
-    image: 'assets/achivements/Pixel Art Advancement Banner-3d.png',
+    image: 'assets/achivements/portal.webp',
     header: 'Advancement Made!',
     title: 'Portal Crossed',
     description: "You've entered the PeakHacks world!",

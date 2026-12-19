@@ -248,6 +248,8 @@ export function initLogo(hero) {
       // image, so the faces match it pixel for pixel.
       const pic = document.createElement('img');
       pic.alt = '';
+      pic.width = img.naturalWidth;
+      pic.height = img.naturalHeight;
       pic.src = img.currentSrc || img.src;
       pic.style.cssText = `left:${pc(-gx / gw)};top:${pc(-gy / gh)};width:${pc(W / gw)};height:${pc(H / gh)}`;
       face.append(pic);

@@ -24,7 +24,7 @@ try {
       await modules;
       await route.continue();
     });
-    await page.route(/\/assets\/hero-(bg|mobile|title)\.webp$/, async route => {
+    await page.route(/\/assets\/hero-title(-mobile)?\.webp$/, async route => {
       await art;
       await route.continue();
     });
@@ -61,8 +61,8 @@ try {
     const variant = width < 500 ? 'mobile' : 'bg';
     for (const asset of [
       `awards-${variant}.webp`, `crew-${variant}.webp`, `echoes-${variant}.webp`,
-      'cherry-grove.webp', 'legacy-bg.webp', 'tracks-autumn-bg.jpg',
-      'contact-nether-bg.jpg', 'end-nebula-bg.jpg', 'me.png',
+      width < 500 ? 'cherry-mobile.webp' : 'cherry-grove.webp', 'legacy-bg.webp', 'tracks-autumn-bg.webp',
+      width < 500 ? 'contact-mobile.webp' : 'contact-nether-bg.webp', 'end-nebula-bg.jpg', 'me.png',
     ]) {
       assert.ok(requests.includes('/assets/' + asset), `Missing preload for ${asset}`);
     }

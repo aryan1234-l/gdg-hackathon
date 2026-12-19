@@ -172,7 +172,7 @@ function timelineHTML(c) {
   }
   const cover = `
     <article class="pv-journal-leaf pv-journal-cover" data-density="hard">
-      <img src="assets/expedition-cover.webp" width="810" height="1080" draggable="false" loading="lazy"
+      <img src="assets/expedition-cover.webp" srcset="assets/expedition-cover-mobile.webp 600w, assets/expedition-cover.webp 810w" sizes="(max-width: 600px) 300px, 540px" width="810" height="1080" draggable="false" loading="lazy"
         decoding="async" alt="PeakHacks Expedition Journal, GDG on Campus, NIT Hamirpur">
     </article>`;
   const leaves = pages.map(({ day, events }, i) => `
@@ -236,7 +236,10 @@ function partnersHTML(c) {
   <section class="pv-sec pv-partners" id="partners" data-sect="partners" data-in>
     <div class="pv-partners-bg pv-scene-fade" aria-hidden="true">
       <div class="pv-partners-media">
-        <img class="pv-partners-img" src="assets/cherry-grove.webp" alt="" decoding="async" fetchpriority="low">
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcset="assets/cherry-mobile.webp">
+          <img class="pv-partners-img" width="1600" height="900" src="assets/cherry-grove.webp" alt="" decoding="async" fetchpriority="low">
+        </picture>
       </div>
       <div class="pv-partners-cherry-glow"></div>
       <div class="pv-partners-sunset-glow"></div>
@@ -1052,7 +1055,7 @@ function legacyHTML() {
     const logo = BACKER_LOGOS[n];
     const attrs = clone ? 'aria-hidden="true"' : `tabindex="0" role="img" aria-label="${esc(n)}"`;
     const cls = logo?.wide ? 'pv-backer-logo is-wide' : 'pv-backer-logo';
-    const img = logo ? `<img class="${cls}" src="${esc(logo.src)}" alt="${esc(logo.alt)}" loading="lazy" decoding="async">` : '';
+    const img = logo ? `<img class="${cls}" width="${logo.wide ? 146 : 96}" height="${logo.wide ? 26 : 32}" src="${esc(logo.src)}" alt="${esc(logo.alt)}" loading="lazy" decoding="async">` : '';
     return `<span class="pv-backer" data-name="${esc(n)}" title="${esc(n)}" ${attrs}>${img}</span>`;
   };
   const half = Math.ceil(BACKERS.length / 2);
@@ -1305,7 +1308,10 @@ function contactHTML(c) {
   <section class="pv-sec pv-contact" id="contact" data-sect="contact">
     <div class="pv-contact-bg pv-scene-fade" aria-hidden="true">
       <div class="pv-contact-media">
-        <img class="pv-contact-img" src="assets/contact-nether-bg.jpg" alt="" decoding="async" fetchpriority="low">
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcset="assets/contact-mobile.webp">
+          <img class="pv-contact-img" width="1344" height="756" src="assets/contact-nether-bg.webp" alt="" decoding="async" fetchpriority="low">
+        </picture>
       </div>
       <div class="pv-contact-portal-glow"></div>
       <div class="pv-contact-lava-glow"></div>
@@ -1366,7 +1372,7 @@ function voidHTML() {
     </div>
     <div class="pv-foot">
       <div class="pv-wrap pv-foot-grid">
-        <p class="pv-foot-brand"><img src="assets/ui/peakhacks-crest.webp" alt="" width="28" height="28"><b>PeakHacks</b><span>Organised by ${GDG_MARK}Google Developer Groups on Campus, NIT Hamirpur.</span></p>
+        <p class="pv-foot-brand"><img src="assets/ui/crest-small.webp" alt="" width="28" height="28"><b>PeakHacks</b><span>Organised by ${GDG_MARK}Google Developer Groups on Campus, NIT Hamirpur.</span></p>
         <nav class="pv-foot-links" aria-label="Footer">${SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${esc(s.label)}</a>`).join('')}<a href="${esc(threeDHref())}" data-3d>3D world</a></nav>
         <button class="pv-top" type="button" data-to="top"><span>Back to top</span><b aria-hidden="true">↑</b></button>
       </div>
@@ -1386,7 +1392,7 @@ function barHTML() {
   const links = SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${pill(s.label)}</a>`).join('');
   return `
   <header class="pv-bar is-top" id="pvBar" data-biome="snow">
-    <a class="pv-brand" href="#top" data-to="top" aria-label="PeakHacks, back to top"><img class="pv-crest" src="assets/ui/peakhacks-crest.webp" alt="" width="38" height="38"><span class="pv-brand-word">PeakHacks</span></a>
+    <a class="pv-brand" href="#top" data-to="top" aria-label="PeakHacks, back to top"><img class="pv-crest" src="assets/ui/crest-small.webp" alt="" width="38" height="38"><span class="pv-brand-word">PeakHacks</span></a>
     <nav class="pv-nav" aria-label="Sections"><i class="pv-nav-ink" aria-hidden="true"></i>${links}</nav>
     <div class="pv-bar-end">
       <a class="pv-pill pv-pill-ghost pv-hide-sm" href="${esc(threeDHref())}" data-3d>${pill('Explore 3D')}</a>

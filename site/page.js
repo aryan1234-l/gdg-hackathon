@@ -4,7 +4,7 @@
 import { config } from '@engine/config.js';
 import { build } from './pv/build.js';
 import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
-import { initHero, sceneArt } from './pv/hero.js';
+import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
 import { measure, kick, reduced, resetGovernor } from './pv/scroll.js';
@@ -140,16 +140,11 @@ export async function initPageView() {
 async function preloadPageAssets(root, skins, runner, warmup, setLoader) {
   const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
   const backgrounds = [
-    ...sceneArt(),
-    'assets/hero-title.webp',
-    'assets/ui/crew-wither.webp',
-    'assets/cherry-grove.webp',
     `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
     `assets/crew-${sectMobile ? 'mobile' : 'bg'}.webp`,
     `assets/echoes-${sectMobile ? 'mobile' : 'bg'}.webp`,
     'assets/legacy-bg.webp',
-    'assets/tracks-autumn-bg.jpg',
-    'assets/contact-nether-bg.jpg',
+    'assets/tracks-autumn-bg.webp',
     'assets/end-nebula-bg.jpg',
     'assets/cursor/sword.png',
   ];

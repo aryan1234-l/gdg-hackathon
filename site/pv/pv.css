@@ -2373,14 +2373,20 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 /* The same on the base, in the strip where the letters' undersides meet the
    rock. Masked by the artwork's own alpha, so the gaps stay clear sky. */
+.pv-base { --title-art: url("../../assets/hero-title.webp"); }
+
+@media (max-width: 600px) {
+  .pv-base { --title-art: url("../../assets/hero-title-mobile.webp"); }
+}
+
 .pv-base::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, transparent 60%, rgba(128, 128, 128, .9) 68%, rgba(128, 128, 128, .9) 82%, transparent 92%);
   mix-blend-mode: saturation;
-  -webkit-mask: url("../../assets/hero-title.webp") 0 0 / 100% 100% no-repeat;
-  mask: url("../../assets/hero-title.webp") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: var(--title-art) 0 0 / 100% 100% no-repeat;
+  mask: var(--title-art) 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
 
@@ -6889,8 +6895,7 @@ html.pv-lite .pv-boss-souls {
   z-index: -1;
   pointer-events: none;
   background-color: transparent;
-  background-image: url("../../assets/echoes-bg.png");
-  background-image: image-set(url("../../assets/echoes-bg.webp") type("image/webp"), url("../../assets/echoes-bg.png") type("image/png"));
+  background-image: url("../../assets/echoes-bg.webp");
   background-position: center 62%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -6909,8 +6914,7 @@ html.pv-lite .pv-boss-souls {
 @media (max-aspect-ratio: 4/5),
 (max-width: 760px) {
   .pv-past-bg {
-    background-image: url("../../assets/echoes-mobile.png");
-    background-image: image-set(url("../../assets/echoes-mobile.webp") type("image/webp"), url("../../assets/echoes-mobile.png") type("image/png"));
+    background-image: url("../../assets/echoes-mobile.webp");
     background-position: center 46%;
   }
 }
@@ -10449,7 +10453,7 @@ html.pv-lite body.pv-on [data-r="scale"].in {
     linear-gradient(var(--entry), transparent 20%, transparent 74%, var(--exit)),
     linear-gradient(180deg, rgba(16, 19, 15, .44), rgba(14, 17, 14, .22) 44%, rgba(14, 18, 15, .42)),
     radial-gradient(64% 48% at 24% 20%, rgba(12, 15, 12, .56), transparent 72%),
-    url("../../assets/tracks-autumn-bg.jpg") center 46% / cover no-repeat;
+    url("../../assets/tracks-autumn-bg.webp") center 46% / cover no-repeat;
 }
 
 @media (max-width: 760px) {
