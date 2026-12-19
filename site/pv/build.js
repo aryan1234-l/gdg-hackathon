@@ -93,9 +93,11 @@ function read() {
   };
 }
 
+const sectionLabel = (n, label) => `<p class="pv-kicker" data-r="fade"><span>${pad(n)}</span><i></i><b data-scramble>${esc(label)}</b></p>`;
+
 const head = (n, label, title, sub = '', cls = '') => `
   <header class="pv-head ${cls}">
-    <p class="pv-kicker" data-r="fade"><span>${pad(n)}</span><i></i><b data-scramble>${esc(label)}</b></p>
+    ${sectionLabel(n, label)}
     <h2 class="pv-h" data-split>${esc(title)}</h2>
     ${sub ? `<p class="pv-sub" data-r="up">${esc(sub)}</p>` : ''}
   </header>`;
@@ -138,15 +140,10 @@ function aboutHTML(c) {
       </div>
       <div class="pv-about-panel">
         <header class="pv-about-heading">
-          <p class="pv-kicker">
-            <svg aria-hidden="true" viewBox="0 0 24 12" shape-rendering="crispEdges">
-              <path fill="#579fff" d="M0 5h4v2h3v2h3v3H6v-2H3V8H0z"/>
-              <path fill="#ff685d" d="M0 4h3V2h3V0h4v3H7v2H4v2H0z"/>
-              <path fill="#ffcc47" d="M24 5h-4v2h-3v2h-3v3h4v-2h3V8h3z"/>
-              <path fill="#48c989" d="M24 4h-3V2h-3V0h-4v3h3v2h3v2h4z"/>
-            </svg>
-            GDG NIT Hamirpur presents
-          </p>
+          <div class="pv-about-byline">
+            ${sectionLabel(1, 'About')}
+            <span>${GDG_MARK}GDG NIT Hamirpur presents</span>
+          </div>
           <h2 class="pv-h" id="pv-about-title">Enter PeakHacks</h2>
         </header>
         <p class="pv-body">Join <strong>${esc(builders)} builders</strong> in the hills of Hamirpur for a <strong>24-hour hackathon</strong>.
@@ -197,6 +194,7 @@ function timelineHTML(c) {
   return `
   <section class="pv-sec pv-journal" id="timeline" data-sect="timeline" aria-labelledby="pv-journal-title">
     <header class="pv-wrap pv-journal-heading">
+      ${sectionLabel(2, 'Timeline')}
       <h2 id="pv-journal-title">Run of the Night</h2>
       <p>Hackathon schedule · All times in IST</p>
     </header>
@@ -1282,6 +1280,7 @@ function numbersHTML(c) {
   return `
   <section class="pv-sec pv-numbers" id="numbers" data-sect="numbers" aria-label="PeakHacks in numbers">
     <div class="pv-wrap">
+      ${sectionLabel(9, 'PeakHacks in numbers')}
       ${slot('numbers', 'run', 'right', 'data-travel="fly" data-move="hurdle"')}
       <ul class="pv-stats" data-stagger>${c.stats.map((s, i) => `
         <li data-r="up" style="--i:${i}"><b data-count>${esc(s.val)}</b><span>${esc(s.lbl)}</span><i></i></li>`).join('')}
@@ -1314,7 +1313,7 @@ function contactHTML(c) {
       <div class="pv-contact-shade"></div>
     </div>
     <div class="pv-wrap pv-contact-inner">
-      ${head(9, 'Contact', 'Join the run', 'Register your team, or send the organisers a message.', 'center pv-contact-head')}
+      ${head(10, 'Contact', 'Join the run', 'Register your team, or send the organisers a message.', 'center pv-contact-head')}
       <div class="pv-contact-grid">
         <div class="pv-contact-main">
           <div class="pv-card pv-forms pv-nether-card" data-r="up">
@@ -1356,7 +1355,7 @@ function voidHTML() {
     </div>
     <div class="pv-void-over"><div class="pv-void-over-in">
       <div class="pv-void-copy">
-        <p class="pv-kicker"><span>∞</span><i></i>The way in</p>
+        ${sectionLabel(11, 'The way in')}
         <h2 class="pv-h">See you inside PeakHacks</h2>
         <div class="pv-hero-cta">
           <div class="pv-devfolio-wrap"></div>

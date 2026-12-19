@@ -3519,15 +3519,22 @@ html.pv-lite .pv-bar:not(.is-top) {
   transform: scaleX(-1);
 }
 
-.pv-about-panel .pv-kicker {
-  margin-bottom: 10px;
-  font-size: clamp(10px, 2.35cqi, 13px);
-  letter-spacing: .12em;
-  color: #c9e5f7;
+.pv-about-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
-.pv-about-panel .pv-kicker svg {
-  width: 2.3em;
+.pv-about-byline .pv-kicker {
+  margin: 0;
+}
+
+.pv-about-byline > span {
+  font: 500 11px/1.3 var(--f-label);
+  color: #c9e5f7;
 }
 
 .pv-about-panel .pv-h {
@@ -3621,11 +3628,6 @@ html.pv-lite .pv-bar:not(.is-top) {
     margin-bottom: 14px;
   }
 
-  .pv-about-panel .pv-kicker {
-    gap: 8px;
-    letter-spacing: .08em;
-  }
-
   .pv-about-panel .pv-body {
     font-size: 14px;
   }
@@ -3695,7 +3697,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   text-wrap: balance;
 }
 
-.pv-journal-heading p {
+.pv-journal-heading h2 + p {
   margin: 9px 0 0;
   color: #b9cdd7;
   font-size: clamp(13px, 1.3vw, 15px);
@@ -5075,7 +5077,6 @@ html.pv-lite .pv-bar:not(.is-top) {
 
   .pv-awards-pin .pv-awards-head .pv-kicker {
     margin-bottom: 6px;
-    padding: 5px 12px;
   }
 
   .pv-awards-pin .pv-awards-head .pv-sub {
@@ -5124,11 +5125,6 @@ html.pv-lite .pv-bar:not(.is-top) {
   .pv-awards-pin .pv-stage {
     padding-top: clamp(14px, 2vh, 24px);
     padding-bottom: clamp(8px, 1.2vh, 14px);
-  }
-
-  .pv-awards-pin .pv-awards-head .pv-kicker {
-    margin-bottom: 5px;
-    padding: 4px 10px;
   }
 
   .pv-awards-pin .pv-awards-head .pv-h {
@@ -5273,23 +5269,6 @@ html.pv-lite .pv-bar:not(.is-top) {
 .pv-awards .pv-head {
   margin-bottom: 6px;
   padding: 0 var(--gut);
-}
-
-.pv-awards-head .pv-kicker {
-  padding: 6px 14px;
-  border-radius: 2px;
-  border: 2px solid #7e22ce;
-  background: #160e24;
-  color: #f5d0fe;
-  box-shadow: inset 2px 2px 0 #a855f7, inset -2px -2px 0 #3b0764, 0 4px 0 #090510;
-}
-
-.pv-awards-head .pv-kicker span {
-  color: #fef08a;
-}
-
-.pv-awards-head .pv-kicker i {
-  background: linear-gradient(90deg, #e879f9, #fef08a);
 }
 
 .pv-awards-head .pv-h {
@@ -6357,23 +6336,6 @@ html.pv-lite .pv-bar:not(.is-top) {
   max-width: min(620px, 100%);
 }
 
-.pv-crew-head .pv-kicker {
-  padding: 6px 14px;
-  border-radius: 2px;
-  border: 2px solid #4338ca;
-  background: #131629;
-  color: #e0e7ff;
-  box-shadow: inset 2px 2px 0 #6366f1, inset -2px -2px 0 #1e1b4b, 0 4px 0 #080914;
-}
-
-.pv-crew-head .pv-kicker span {
-  color: #fde047;
-}
-
-.pv-crew-head .pv-kicker i {
-  background: linear-gradient(90deg, #818cf8, #fbbf24);
-}
-
 .pv-crew-head .pv-h {
   font-size: clamp(32px, 4.5vw, 54px);
   line-height: 1.04;
@@ -7038,18 +7000,6 @@ html.pv-lite .pv-boss-souls {
 
 .pv-past .pv-head {
   margin-bottom: 0;
-}
-
-.pv-past .pv-kicker {
-  color: #e9d5ff;
-}
-
-.pv-past .pv-kicker span {
-  color: #f3e8ff;
-}
-
-.pv-past .pv-kicker i {
-  background: linear-gradient(90deg, rgba(216, 180, 254, .9), transparent);
 }
 
 .pv-past .pv-h {
@@ -7885,12 +7835,16 @@ html.pv-lite .pv-boss-souls {
 
 /* ---------- Stats ---------- */
 .pv-numbers {
-  margin-top: clamp(-72px, -8vh, -32px);
-  padding: 8px 0 clamp(24px, 3.6vh, 44px);
+  padding: clamp(22px, 4svh, 48px) 0 clamp(24px, 3.6vh, 44px);
 }
 
 .pv-numbers .pv-wrap {
   position: relative;
+}
+
+/* Leave space above the runner at the top of its jump. */
+.pv-numbers .pv-kicker {
+  margin-bottom: clamp(40px, 7svh, 84px);
 }
 
 .pv-slot-numbers {
@@ -8056,23 +8010,6 @@ html.pv-lite .pv-boss-souls {
 .pv-contact-head {
   margin-bottom: clamp(26px, 4.4vh, 42px);
   max-width: 780px;
-}
-
-.pv-contact-head .pv-kicker {
-  padding: 6px 14px;
-  border-radius: 4px;
-  border: 1px solid rgba(245, 185, 66, .48);
-  background: rgba(14, 11, 19, .78);
-  color: #fde68a;
-  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .85);
-}
-
-.pv-contact-head .pv-kicker span {
-  color: #fbbf24;
-}
-
-.pv-contact-head .pv-kicker i {
-  background: linear-gradient(90deg, #fbbf24, #c084fc);
 }
 
 .pv-contact-head .pv-h {
@@ -8816,20 +8753,6 @@ html.pv-lite .pv-boss-souls {
   background: radial-gradient(ellipse min(54vw, 540px) clamp(110px, 20vh, 165px) at 50% 50%, rgba(4, 2, 10, .82), rgba(4, 2, 10, .42) 58%, transparent 100%);
 }
 
-.pv-void-copy .pv-kicker {
-  color: #a7f3d0;
-  margin-bottom: 6px;
-  text-shadow: 0 0 12px #000, 0 0 6px rgba(94, 234, 212, .5);
-}
-
-.pv-void-copy .pv-kicker span {
-  color: #5eead4;
-}
-
-.pv-void-copy .pv-kicker i {
-  background: linear-gradient(90deg, #5eead4, #c084fc);
-}
-
 .pv-void-copy .pv-h {
   font-size: clamp(15px, 2.15vw, 26px);
   line-height: 1.32;
@@ -9545,7 +9468,6 @@ html.pv-lite .pv-boss-souls {
   .pv-bar,
   .pv-btn-ghost,
   .pv-unit,
-  .pv-awards-head .pv-kicker,
   .pv-xp-hud,
   .pv-contact .pv-nether-card,
   .pv-faq details {
@@ -10553,7 +10475,6 @@ body.pv-on .counted {
    (re-blurred on every scroll frame), blurred reveals and the cursor glow. */
 html.pv-lite .pv-bar,
 html.pv-lite .pv-btn-ghost,
-html.pv-lite .pv-awards-head .pv-kicker,
 html.pv-lite .pv-xp-hud,
 html.pv-lite .pv-contact .pv-nether-card,
 html.pv-lite .pv-faq details {
@@ -10644,17 +10565,6 @@ html.pv-lite body.pv-on [data-r="scale"].in {
 
 
 /* Tracks heading: carved silver stone + glowing emerald "path" matching biome craft art */
-.pv-quests-head .pv-kicker span {
-  background: #14532d;
-  border: 1px solid #4ade80;
-  color: #bbf7d0;
-  box-shadow: 0 0 12px rgba(74, 222, 128, .4);
-}
-
-.pv-quests-head .pv-kicker i {
-  background: linear-gradient(90deg, #4ade80, rgba(74, 222, 128, .15));
-}
-
 .pv-quests-head .pv-h {
   filter: drop-shadow(0 3px 0 #161d15) drop-shadow(0 6px 0 #090c09);
 }
