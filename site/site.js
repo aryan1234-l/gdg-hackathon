@@ -70,7 +70,7 @@ document.addEventListener('click', e => {
       go.textContent = '▶ Open the 3D island';
     }
     // Tabs, ground and motion for page view; it opens the tab named in the URL.
-    import('./page.js').then(m => m.initPageView()).catch(err => console.error('Page view:', err));
+    Promise.all([import('./page.js'), loadStyles('site/pv/pv.css')]).then(([m]) => m.initPageView()).catch(err => console.error('Page view:', err));
     return;
   }
 

@@ -20,7 +20,15 @@ let last = performance.now(), lastY = scrollY, running = false, idle = 0;
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export { state };
 
+let needsMeasure = true;
 function measure() {
+  needsMeasure = true;
+  kick();
+}
+
+// One read pass per frame, even if the root, fonts and rail all resized.
+function measureTracks() {
+  needsMeasure = false;
   state.vh = innerHeight; state.vw = innerWidth;
   state.docH = Math.max(1, document.documentElement.scrollHeight - state.vh);
   for (const t of tracks) {
@@ -32,9 +40,7 @@ function measure() {
 export function track(el, cb, { margin = 1, viewport = false } = {}) {
   const t = { el, cb, top: 0, h: 1, p: 0, raw: 0, margin, viewport, init: false };
   tracks.push(t);
-  const r = el.getBoundingClientRect();
-  t.top = r.top + scrollY; t.h = r.height;
-  kick();
+  measure();
   return t;
 }
 
@@ -87,6 +93,7 @@ function tick(now) {
   govern(now, now - last);
   const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
   last = now;
+  if (needsMeasure) measureTracks();
   const y = scrollY;
   const dy = y - lastY; lastY = y;
   state.y = y;
@@ -114,15 +121,19 @@ function tick(now) {
 }
 
 function kick() {
-  if (running || document.hidden) return;
+  // The loader has its own animation. Start the scene loop at reveal.
+  if (running || document.hidden || document.documentElement.classList.contains('pv-loading')) return;
   running = true; last = performance.now();
   requestAnimationFrame(tick);
 }
 
 addEventListener('scroll', kick, { passive: true });
-addEventListener('resize', () => { measure(); kick(); });
+addEventListener('resize', () => {
+  state.vh = innerHeight; state.vw = innerWidth;
+  measure();
+});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
-new ResizeObserver(() => { measure(); kick(); }).observe(document.documentElement);
+new ResizeObserver(measure).observe(document.documentElement);
 export { measure, kick };
 
 // ---------- Quiet time ----------

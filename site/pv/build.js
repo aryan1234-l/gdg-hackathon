@@ -1409,22 +1409,26 @@ function barHTML() {
   <div class="pv-progress" aria-hidden="true"><i></i></div>`;
 }
 
-export function build({ mail = '' } = {}) {
-  const c = read();
+export function buildLanding() {
   // The landing page already painted the hero. Use the same template on 3D fallback.
   const template = $('#pvTemplate');
   const root = $('#pv') || template.content.firstElementChild.cloneNode(true);
-  const main = $('#pvMain', root);
   root.insertAdjacentHTML('afterbegin', barHTML());
+  $('.pv-hero [data-3d]', root).href = threeDHref();
+  if (!root.isConnected) ($('#appShift') || document.body).prepend(root);
+  return root;
+}
+
+export function buildSections(root, mail) {
+  const c = read();
+  const main = $('#pvMain', root);
   main.insertAdjacentHTML('beforeend', aboutHTML(c) + timelineHTML(c) + partnersHTML(c) + awardsHTML(c) +
     crewHTML(c) + pastHTML() + legacyHTML() + questsHTML(c) + numbersHTML(c) + contactHTML(c));
   root.insertAdjacentHTML('beforeend', voidHTML());
-  $('.pv-hero [data-3d]', root).href = threeDHref();
-  const apply = $('.pv-devfolio-wrap', template.content);
+  const apply = $('.pv-devfolio-wrap', $('#pvTemplate').content);
   $('.pv-void .pv-devfolio-wrap', root).replaceWith(apply.cloneNode(true));
   const portalUrl = $('a', apply).href;
   const mark = $('svg', apply).outerHTML;
-  if (!root.isConnected) ($('#appShift') || document.body).prepend(root);
 
   // Move the live forms and FAQ items in: they keep their behaviour and ids.
   const form = $('#register form.signup');
@@ -1445,7 +1449,6 @@ export function build({ mail = '' } = {}) {
   messageForm($('#pvPanelMsg', root), mail);
   sponsorModal(root, mail);
   initDevfolioFallback(root);
-  return { root, content: c };
 }
 
 // Keep the Devfolio Blue fallback visible unless that specific Devfolio iframe boots on an allowed host.

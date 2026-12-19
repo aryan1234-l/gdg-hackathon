@@ -495,27 +495,29 @@ function past(root) {
     if (arts[i].num) arts[i].num.style.translate = '';
     if (arts[i].sign) arts[i].sign.style.translate = '';
   });
-  // The runner on the ledge gets the room between the cards and the ledge.
-  const fit = () => {
-    const room = ledge.getBoundingClientRect().top - rail.getBoundingClientRect().bottom - 12;
-    const cap = state.vw < 760 ? 114 : 158;
-    runSlot?.style.setProperty('--run-h', `${Math.round(clamp(room, 72, cap))}px`);
-  };
   let railOn = false;
   new IntersectionObserver(([e]) => { railOn = e.isIntersecting; }).observe(sec);
   const size = () => {
-    fit();
-    if (flat() || reduced) { sec.style.height = ''; list.style.transform = ''; dist = 0; unturn(); syncActive(0); return; }
-    dist = Math.max(0, list.scrollWidth - rail.clientWidth);
-    sec.style.height = `${state.vh + dist * 1.15}px`;
-    const lr = list.getBoundingClientRect();
-    listLeft = lr.left - tx;
-    centres = cards.map(c => { const r = c.getBoundingClientRect(); return r.left - lr.left + r.width / 2; });
+    // Read the rail and the space above the ledge together. Changing the
+    // runner height or scroll range before these reads forced two layouts.
+    const room = ledge.getBoundingClientRect().top - rail.getBoundingClientRect().bottom - 12;
+    const cap = state.vw < 760 ? 114 : 158;
+    const native = flat() || reduced;
+    dist = native ? 0 : Math.max(0, list.scrollWidth - rail.clientWidth);
+    if (!native) {
+      const lr = list.getBoundingClientRect();
+      listLeft = lr.left - tx;
+      centres = cards.map(c => { const r = c.getBoundingClientRect(); return r.left - lr.left + r.width / 2; });
+    }
+    runSlot?.style.setProperty('--run-h', `${Math.round(clamp(room, 72, cap))}px`);
+    sec.style.height = native ? '' : `${state.vh + dist * 1.15}px`;
+    if (native) { list.style.transform = ''; tx = 0; unturn(); syncActive(0); }
     measure();
   };
   addEventListener('resize', size);
-  addEventListener('load', size);
-  setTimeout(size, 0);
+  const railSize = new ResizeObserver(size);
+  railSize.observe(rail);
+  railSize.observe(list);
   track(sec, p => {
     if (!dist) return;
     tx = -dist * p;
@@ -634,7 +636,7 @@ function contact(root) {
       x.tabIndex = on ? 0 : -1;
       const panel = document.getElementById(x.getAttribute('aria-controls'));
       panel.hidden = !on;
-      if (on) panel.classList.remove('in'), void panel.offsetWidth, panel.classList.add('in');
+      panel.classList.toggle('in', on);
     }
     ink.style.transform = `translateX(${t.offsetLeft}px)`;
     ink.style.width = `${t.offsetWidth}px`;

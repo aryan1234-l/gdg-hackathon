@@ -1,5 +1,5 @@
-// The page view stays behind the loading screen until all modules, artwork,
-// and assets finish loading end-to-end, then opens with full responsiveness.
+// The intro waits for the hero. The progress line tracks the page's remaining
+// artwork and 3D warm-up without delaying the first interaction.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -52,6 +52,12 @@ try {
     await page.waitForFunction(() => window.__pv?.endScene);
     assert.ok(requests.some(path => path.includes('/pv/end/')), 'End Dimension scene preloaded during loading screen');
     await page.waitForSelector('.pv-progress.is-loaded', { state: 'attached' });
+    assert.ok(requests.includes('/assets/models/trophy.bin'));
+    assert.ok(requests.includes('/vendor/journal/pageflip.min.js'));
+    assert.ok(!requests.some(path => path.startsWith('/world/') || [
+      '/engine/main.js', '/engine/style.css', '/site/site.js', '/site/site.css',
+      '/vendor/three/addons/loaders/GLTFLoader.js',
+    ].includes(path)), 'World resources must stay out of page view');
     assert.equal(await page.locator('.pv-progress').evaluate(el => el.style.getPropertyValue('--loaded')), '1');
 
     const hero = page.locator('.pv-hero');

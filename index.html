@@ -19,28 +19,268 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:image" content="assets/ui/peakhacks-crest.webp">
   <link rel="icon" href="assets/ui/crest-small.webp">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Loaded without blocking: a render-blocking stylesheet also holds back the module scripts, so the 3D world would wait on Google Fonts. -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
-    rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript>
-    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
-      rel="stylesheet">
-  </noscript>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/pixelify-sans.woff2" crossorigin>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; font-weight: 400 700; font-display: swap; src: url("assets/fonts/pixelify-sans.woff2") format("woff2"); }
+    @font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url("assets/fonts/inter.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-display: swap; src: url("assets/fonts/space-grotesk.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("assets/fonts/jetbrains-mono.woff2") format("woff2"); }
+    @font-face { font-family: "Silkscreen"; font-weight: 400; font-display: swap; src: url("assets/fonts/silkscreen-400.woff2") format("woff2"); }
+    @font-face { font-family: "Silkscreen"; font-weight: 700; font-display: swap; src: url("assets/fonts/silkscreen-700.woff2") format("woff2"); }
+    @font-face { font-family: "Press Start 2P"; font-weight: 400; font-display: swap; src: url("assets/fonts/press-start-2p-400.woff2") format("woff2"); }
+  </style>
+  <script type="importmap">{"imports":{
+  "three":"./vendor/three/three.module.min.js",
+  "three/addons/":"./vendor/three/addons/",
+  "@engine/":"./engine/",
+  "@world/":"./world/",
+  "@config":"./home.config.js"
+}}</script>
+  <style>
+    html.pv-boot,
+    html.pv-boot body {
+      background: #091524;
+    }
+
+    html.pv-boot body:not(.pv-on) :is(#siteBar, #hero, #pages, #world, #hud, #startupNotice, #agentChat) {
+      display: none !important;
+    }
+
+    html.pv-boot:not(.pv-loading) body:not(.pv-on) #loading {
+      display: none !important;
+    }
+
+    /* Show the intro while the hero, its lettering and the page styles load. */
+    html.pv-boot body { margin: 0; }
+    /* Keep the unstyled title's margin inside the wrapper until pv.css arrives. */
+    html.pv-loading #appShift { display: flow-root; }
+    html.pv-loading #appShift > :not(#pv, #loading) { display: none; }
+    html.pv-loading,
+    html.pv-loading body {
+      overflow: hidden !important;
+      height: 100dvh;
+    }
+
+    html.pv-loading #pv {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    html.pv-loading .pv-intro {
+      animation-play-state: paused !important;
+    }
+
+    /* Initial 3D visit. Later portal previews use a separate engine-created loader. */
+    html:not(.pv-boot) #appShift > #loading {
+      z-index: 60;
+      gap: clamp(12px, 2.5svh, 22px);
+      padding-bottom: 4svh;
+      background: radial-gradient(ellipse at 50% 45%, #153956, #0b2036 46%, #071322 90%);
+      color: #edf8ff;
+      font-family: 'Pixelify Sans', ui-monospace, monospace;
+    }
+
+    html:not(.pv-boot) #loading .pv-loading-summit {
+      position: static;
+      translate: none;
+      width: clamp(92px, min(40vw, 29svh), 192px);
+    }
+
+    html:not(.pv-boot) #loading .loading-meta b {
+      font-size: clamp(30px, min(9vw, 8svh), 48px);
+      text-shadow: 0 3px #326086, 0 5px #061527;
+    }
+
+    html:not(.pv-boot) #loading .loading-pct {
+      display: none;
+    }
+
+    html:not(.pv-boot) #appShift > #loading .bar {
+      position: relative;
+      display: block;
+      width: min(300px, 70vw);
+      height: 10px;
+      margin-top: 6px;
+      background: #233e56;
+      box-shadow: 0 0 0 3px #071726, 0 0 0 4px #426585;
+    }
+
+    html:not(.pv-boot) #appShift > #loading .bar i {
+      background: linear-gradient(#dbf7ff 20%, #8cdaff 20% 75%, #4898c7 75%);
+      box-shadow: none;
+    }
+
+    html:not(.pv-boot) #appShift > #loading .bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), #071726 calc(5% - 2px) 5%);
+    }
+
+    html:not(.pv-boot) #appShift > #loading .bar[aria-valuenow]::after {
+      content: attr(aria-valuenow) "%";
+      position: absolute;
+      inset: 24px 0 auto;
+      text-align: center;
+      font-size: 17px;
+      color: #addffa;
+    }
+
+    html.pv-boot #loading {
+      box-sizing: border-box;
+      position: fixed;
+      inset: 0;
+      flex-direction: column;
+      align-items: center;
+      --gutter: clamp(20px, 4.5vw, 88px);
+      z-index: 9999;
+      display: flex !important;
+      justify-content: flex-end;
+      gap: clamp(14px, 2.6svh, 32px);
+      padding: var(--gutter);
+      padding-bottom: max(env(safe-area-inset-bottom), clamp(24px, 6svh, 74px));
+      background: #091525;
+      color: #ecf7ff;
+      font-family: 'Pixelify Sans', ui-monospace, monospace;
+      transition: transform .54s cubic-bezier(.76, 0, .24, 1);
+    }
+
+    html.pv-boot #loading.done {
+      opacity: 1;
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+
+    .pv-loading-summit {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      translate: -50% -50%;
+      width: clamp(116px, min(17vw, 30svh), 230px);
+      height: auto;
+      transition: transform .27s ease-in, opacity .22s ease-in;
+    }
+
+    .pv-loading-star {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pv-summit-pulse 1.7s ease-in-out infinite;
+    }
+
+    @keyframes pv-summit-pulse {
+      50% { transform: scale(.72); opacity: .55; }
+    }
+
+    #loading.done .pv-loading-summit {
+      opacity: 0;
+      transform: scale(.88);
+    }
+
+    html.pv-boot #loading .loading-meta {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .loading-meta b {
+      font-size: clamp(20px, 2.2vw, 36px);
+      line-height: 1;
+    }
+
+    .loading-pct {
+      display: flex;
+      align-items: flex-end;
+      font-size: clamp(52px, min(10vw, 17svh), 170px);
+      font-weight: 600;
+      line-height: 1;
+      height: 1em;
+      margin-block: -.14em;
+      overflow: hidden;
+    }
+
+    .loading-pct::after {
+      content: "%";
+      align-self: flex-start;
+      margin: .4em 0 0 .14em;
+      font-size: .36em;
+      color: #82d5ff;
+    }
+
+    /* A one-digit window over each strip. Line height is also the roll distance. */
+    .loading-pct span {
+      height: 1em;
+      width: .64em;
+      white-space: pre;
+      text-align: center;
+    }
+
+    html.pv-boot #loading .bar {
+      width: 100%;
+      height: 2px;
+      flex: none;
+      background: #233a50;
+      box-shadow: none;
+    }
+
+    html.pv-boot #loading .bar i {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: #8fdbff;
+      box-shadow: none;
+      transform-origin: left;
+      transform: scaleX(.1);
+      transition: none;
+    }
+
+    #appShift > #loading .loading-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #appShift > #loading,
+      #appShift > #loading .bar i,
+      .pv-loading-summit {
+        transition: none;
+      }
+
+      .pv-loading-star {
+        animation: none;
+      }
+    }
+  </style>
   <script>
+    // Dynamic styles let the loader paint while the active view downloads.
+    function loadStyles(href) {
+      return new Promise(resolve => {
+        const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+        link.onload = link.onerror = resolve;
+        document.head.append(link);
+      });
+    }
+    const worldStyles = () => Promise.all(['engine/style.css', 'site/site.css'].map(loadStyles));
     // The single-page site (page view) is the default landing page at "/" with no ?plain query param;
     // the 3D world opens with ?3d ("Explore our world").
-    (function () {
+    const siteStyles = (function () {
       const params = new URLSearchParams(location.search);
       if (params.has('plain')) {
         params.delete('plain');
         const search = params.toString().replace(/=(?=&|$)/g, '');
         history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + location.hash);
       }
+      const form = loadStyles('site/register.css');
+      loadStyles('site/achievement.css');
+      const preload = href => document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }));
       if (!params.has('3d') && location.protocol !== 'file:') {
         document.documentElement.classList.add('pv-boot', 'pv-loading');
+        const styles = loadStyles('site/pv/pv.css');
         // The hero scene's depth layers & title artwork first; page-view modules follow the import map below.
         // Tablet and phone shapes show one picture in place of the planes (see .pv-scene in site/pv/pv.css).
         const frame = matchMedia('(max-aspect-ratio: 13/15)').matches ? 'mobile' : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'tab' : '';
@@ -50,649 +290,36 @@
           link.setAttribute('fetchpriority', 'high');
           return link;
         }));
-        return;
+        for (const href of ['site/page.js', 'site/pv/build.js', 'site/pv/hero.js', 'site/pv/sections.js',
+          'site/pv/scroll.js', 'site/pv/logo.js', 'site/pv/fx.js', 'site/pv/data.js', 'site/pv/journal.js',
+          'site/pv/embers.js', 'site/pv/about.js', 'site/pv/crew-fx.js', 'site/pv/contact-fx.js',
+          'site/pv/CherryPetals.js', 'site/register.js', 'site/achievement.js', 'engine/config.js',
+          'home.config.js', 'site/pv/end/EndDimensionScene.js']) preload(href);
+        // Fetch the page-turn library now. Mount the interactive book near the journal.
+        for (const href of ['vendor/journal/pageflip.min.js', 'vendor/three/three.module.min.js', 'vendor/three/three.core.min.js']) {
+          document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href, fetchPriority: 'low' }));
+        }
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          preload('site/pv/mascot.js');
+          preload('engine/world/avatar.js');
+          document.head.append(Object.assign(document.createElement('link'), {
+            rel: 'preload', as: 'fetch', fetchPriority: 'low', crossOrigin: 'anonymous', href: 'assets/models/trophy.bin',
+          }));
+        }
+        return Promise.all([styles, form]);
       }
+      if (location.protocol !== 'file:') {
+        preload('engine/main.js');
+        preload('site/site.js');
+      }
+      return Promise.all([worldStyles(), form]);
     })();
   </script>
-  <link rel="stylesheet" href="engine/style.css">
-  <style>
-    /* Minecraft GUI Panel Card Background */
-    dialog#panel {
-      width: min(780px, calc(100vw - 40px));
-    }
-
-    dialog#panel::backdrop {
-      background: rgba(0, 0, 0, 0.55) !important;
-      backdrop-filter: blur(2px);
-    }
-
-    #panel .body.page {
-      background: var(--gui, #c4c2bc);
-      border: 8px solid transparent;
-      border-image: var(--mc-frame) 4 fill / 8px;
-      padding: 24px 28px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-color: #89877f transparent;
-      scrollbar-width: thin;
-      max-height: min(580px, calc(100dvh - 160px));
-      box-shadow: 0 0 0 2px var(--line, #111), 0 12px 36px rgba(0, 0, 0, 0.45);
-      color: var(--ink);
-    }
-
-    @media (max-width: 720px),
-    (max-height: 520px) {
-      #panel .body.page {
-        padding: 16px 14px;
-        max-height: calc(100dvh - 120px);
-      }
-    }
-
-    dialog#panel::backdrop {
-      background: rgba(0, 0, 0, 0.55) !important;
-      backdrop-filter: blur(2px);
-    }
-
-    #panel .body.page {
-      background: var(--gui, #c4c2bc);
-      border: 8px solid transparent;
-      border-image: var(--mc-frame) 4 fill / 8px;
-      padding: 24px 28px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-color: #89877f transparent;
-      scrollbar-width: thin;
-      max-height: min(580px, calc(100dvh - 160px));
-      box-shadow: 0 0 0 2px var(--line, #111), 0 12px 36px rgba(0, 0, 0, 0.45);
-      color: var(--ink);
-    }
-
-    @media (max-width: 720px),
-    (max-height: 520px) {
-      #panel .body.page {
-        padding: 16px 14px;
-        max-height: calc(100dvh - 120px);
-      }
-    }
-
-    /* Card inner components */
-    .hack-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-      margin: 14px 0;
-    }
-
-    .hack-stat {
-      padding: 12px;
-      background: color-mix(in srgb, var(--ink) 8%, transparent);
-      border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
-      border-radius: 4px;
-      text-align: center;
-    }
-
-    /* Team roles and travel notes */
-    .crew,
-    .travel {
-      display: grid;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .crew-role,
-    .travel-item {
-      padding: 12px 14px;
-      background: color-mix(in srgb, var(--ink) 6%, transparent);
-      border: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
-      border-radius: 4px;
-    }
-
-    .page .crew-label {
-      margin: 0 0 4px;
-      font: 700 12px/1.3 var(--text);
-      letter-spacing: .6px;
-      text-transform: uppercase;
-      color: #2e7d32;
-    }
-
-    body.night .page .crew-label {
-      color: #4cd137;
-    }
-
-    .page .crew-team {
-      margin: 4px 0 0;
-      font: 400 11px/1.3 var(--text);
-      letter-spacing: .4px;
-      text-transform: uppercase;
-      color: #666;
-    }
-
-    .crew-role h3,
-    .travel-item h3 {
-      margin: 0;
-    }
-
-    .travel-item h3 {
-      margin-bottom: 4px;
-    }
-
-    .page .travel-item p {
-      margin: 0;
-    }
-
-    .venue-address {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .page .venue-address p {
-      margin: 0;
-    }
-
-    body.night .hack-stat .val {
-      color: #4cd137;
-      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
-    }
-
-    .hack-stat .lbl {
-      font: 500 12px/1.2 var(--text);
-      color: var(--ink-soft);
-    }
-
-    .track-card {
-      margin-bottom: 14px;
-      padding: 14px;
-      background: color-mix(in srgb, var(--ink) 6%, transparent);
-      border: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
-      border-radius: 4px;
-    }
-
-    .track-tag {
-      display: inline-block;
-      padding: 2px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #2f5b46;
-      color: #fff;
-      border-radius: 4px;
-      margin-bottom: 6px;
-    }
-
-    .schedule-item {
-      display: grid;
-      grid-template-columns: 85px 1fr;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-    }
-
-    .schedule-time {
-      font-weight: 700;
-      font-size: 14px;
-      color: #2e7d32;
-    }
-
-    body.night .schedule-time {
-      color: #4cd137;
-    }
-
-    .prize-tier {
-      margin: 10px 0;
-      padding: 12px 14px;
-      border-left: 5px solid #f1c40f;
-      background: color-mix(in srgb, var(--ink) 7%, transparent);
-      border-radius: 0 4px 4px 0;
-    }
-
-    .prize-tier.gold {
-      border-left-color: #f1c40f;
-    }
-
-    .prize-tier.silver {
-      border-left-color: #95a5a6;
-    }
-
-    .prize-tier.bronze {
-      border-left-color: #e67e22;
-    }
-
-    .prize-amount {
-      float: right;
-      font-weight: 700;
-      font-size: 19px;
-      color: #2e7d32;
-      text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.4);
-    }
-
-    body.night .prize-amount {
-      color: #4cd137;
-      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
-    }
-
-    #panel :is(.page-card-header, .faq-card-header) {
-      display: none !important;
-    }
-
-    .faq-box {
-      margin: 0;
-      position: relative;
-    }
-
-    .faq-box details {
-      display: block;
-    }
-
-    .faq-box summary {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 50px;
-      padding: 6px 8px 6px 16px;
-      cursor: pointer;
-      user-select: none;
-      list-style: none;
-      outline: none;
-      background: linear-gradient(180deg, #dfdcd5 0%, #cbc6bc 100%);
-      border: 2px solid #25221d;
-      box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #7b766c;
-      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .faq-box summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .faq-box summary:hover {
-      background: linear-gradient(180deg, #e8e5de 0%, #d4cfc5 100%);
-    }
-
-    .faq-box summary:active {
-      transform: translateY(1px);
-    }
-
-    .faq-q-text {
-      font-weight: 600;
-      font-size: 15px;
-      line-height: 1.35;
-      color: #27231e;
-      padding-right: 12px;
-    }
-
-    .faq-toggle {
-      flex: none;
-      display: grid;
-      place-items: center;
-      width: 32px;
-      height: 32px;
-      background: linear-gradient(180deg, #59554e 0%, #46423b 100%);
-      border: 2px solid #211e19;
-      box-shadow: inset 1px 1px 0 #807c73, inset -1px -1px 0 #282520;
-      color: #f1ede4;
-      font-family: var(--text);
-      font-weight: 700;
-      font-size: 20px;
-      line-height: 1;
-      text-shadow: 1px 1px 0 #1b1814;
-      transition: background 0.15s ease;
-    }
-
-    .faq-toggle::before {
-      content: "+";
-      display: block;
-      margin-top: -2px;
-    }
-
-    .faq-box details[open] .faq-toggle::before {
-      content: "−";
-    }
-
-    .faq-box details[open] .faq-toggle {
-      background: linear-gradient(180deg, #4d5c48 0%, #364432 100%);
-    }
-
-    /* Golden Highlight State (Featured & Active/Hover) */
-    .faq-box.is-featured summary,
-    .faq-box summary:focus-visible {
-      background: linear-gradient(180deg, #eedfb9 0%, #dac89d 100%);
-      border-color: #b58d24;
-      box-shadow: inset 2px 2px 0 #fbeeaf, inset -2px -2px 0 #8c6913;
-    }
-
-    .faq-box.is-featured summary .faq-toggle,
-    .faq-box summary:focus-visible .faq-toggle {
-      border-color: #8c6913;
-      background: linear-gradient(180deg, #6c5a32 0%, #544422 100%);
-      box-shadow: inset 1px 1px 0 #9e854e, inset -1px -1px 0 #332711;
-      color: #fff2c4;
-    }
-
-    /* Corner selection brackets for Minecraft UI */
-    .faq-box.is-featured summary::after,
-    .faq-box summary:hover::after,
-    .faq-box summary:focus-visible::after {
-      content: "";
-      position: absolute;
-      inset: -5px;
-      pointer-events: none;
-      background:
-        linear-gradient(#d4af37, #d4af37) top left / 4px 4px no-repeat,
-        linear-gradient(#d4af37, #d4af37) top right / 4px 4px no-repeat,
-        linear-gradient(#d4af37, #d4af37) bottom left / 4px 4px no-repeat,
-        linear-gradient(#d4af37, #d4af37) bottom right / 4px 4px no-repeat;
-    }
-
-    /* Answer well */
-    .faq-answer {
-      background: #bebaa0;
-      background: color-mix(in srgb, var(--gui, #c4c2bc) 88%, #000);
-      border: 2px solid #25221d;
-      border-top: none;
-      box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.28), inset -2px -2px 0 rgba(255, 255, 255, 0.25);
-      padding: 14px 16px;
-      animation: pv-rise 0.22s ease-out;
-    }
-
-    .faq-answer p {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.6;
-      color: #27231e;
-    }
-
-    /* Team roles and travel notes */
-    .crew,
-    .travel {
-      display: grid;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .crew-role,
-    .travel-item {
-      padding: 12px 14px;
-      background: color-mix(in srgb, var(--ink) 6%, transparent);
-      border: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
-      border-radius: 4px;
-    }
-
-    .page .crew-label {
-      margin: 0 0 4px;
-      font: 700 12px/1.3 var(--text);
-      letter-spacing: .6px;
-      text-transform: uppercase;
-      color: #2e7d32;
-    }
-
-    body.night .page .crew-label {
-      color: #4cd137;
-    }
-
-    .crew-role h3,
-    .travel-item h3 {
-      margin: 0;
-    }
-
-    .travel-item h3 {
-      margin-bottom: 4px;
-    }
-
-    .page .travel-item p {
-      margin: 0;
-    }
-
-    .venue-address {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .page .venue-address p {
-      margin: 0;
-    }
-
-    /* Hide external portals, language switch, BetterMapIt, and Homecraft map badges */
-    #portalButton,
-    #portalReturn,
-    .hc-controls,
-    .hc-control,
-    .lang-switch,
-    button.lang-switch,
-    #panel .lang-switch {
-      display: none !important;
-    }
-
-    #minimap .badge,
-    #minimap .badge.credit,
-    #minimap .badge.made,
-    .badge.credit,
-    .badge.made,
-    a.badge {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-
-    /* ==========================================================================
-   Station Identity Cues — 3D panel only
-   Adds a narrow accent strip and a compact location placard to each opened
-   card. Scoped entirely to dialog#panel so the page-view (body.plain) is
-   never affected. No engine files modified.
-
-   Architecture:
-   • dialog#panel[data-station] receives a CSS custom-property set for each
-     station: --st-color (accent hue), --st-icon (emoji/char), --st-label
-     (location copy). These are purely decorative tokens.
-   • #panel .body.page gains a top colored strip via box-shadow and a
-     ::before placard via CSS content. No new DOM elements needed.
-   • @media prefers-reduced-motion: the placard stays; only the fade-in
-     animation is suppressed.
-   ========================================================================== */
-
-    /* --- Per-station tokens --- */
-    dialog#panel[data-station="welcome"] {
-      --st-color: #6fa544;
-      --st-icon: "🏠";
-      --st-label: "Spawn Point · Welcome Board";
-    }
-
-    dialog#panel[data-station="tracks"] {
-      --st-color: #0984e3;
-      --st-icon: "⚔";
-      --st-label: "Quest Board · Challenge Tracks";
-    }
-
-    dialog#panel[data-station="schedule"] {
-      --st-color: #dc2626;
-      --st-icon: "⏱";
-      --st-label: "Redstone Clock · 24-Hour Timeline";
-    }
-
-    dialog#panel[data-station="prizes"] {
-      --st-color: #d4af37;
-      --st-icon: "🏆";
-      --st-label: "Loot Chest · Prizes & Swag";
-    }
-
-    dialog#panel[data-station="sponsors"] {
-      --st-color: #8e44ad;
-      --st-icon: "🏪";
-      --st-label: "Trading Hall · Partners";
-    }
-
-    dialog#panel[data-station="team"] {
-      --st-color: #e74c3c;
-      --st-icon: "📋";
-      --st-label: "Notice Board · Organising Crew";
-    }
-
-    dialog#panel[data-station="faq"] {
-      --st-color: #2f5b46;
-      --st-icon: "📖";
-      --st-label: "Guidebook · FAQ & Rules";
-    }
-
-    dialog#panel[data-station="venue"] {
-      --st-color: #3498db;
-      --st-icon: "🗺";
-      --st-label: "Map Table · Venue & Travel";
-    }
-
-    dialog#panel[data-station="register"] {
-      --st-color: #3c8527;
-      --st-icon: "🔮";
-      --st-label: "Sign-up Portal · Register";
-    }
-
-    dialog#panel[data-station="mailbox"] {
-      --st-color: #7b6f5a;
-      --st-icon: "✉";
-      --st-label: "Mailbox · Contact & Inquiries";
-    }
-
-    dialog#panel[data-station="tracks"] {
-      --st-color: #0984e3;
-      --st-icon: "⚔";
-      --st-label: "Quest Board · Challenge Tracks";
-    }
-
-    dialog#panel[data-station="schedule"] {
-      --st-color: #dc2626;
-      --st-icon: "⏱";
-      --st-label: "Redstone Clock · 36-Hour Timeline";
-    }
-
-    dialog#panel[data-station="prizes"] {
-      --st-color: #d4af37;
-      --st-icon: "🏆";
-      --st-label: "Loot Chest · Prizes & Swag";
-    }
-
-    dialog#panel[data-station="sponsors"] {
-      --st-color: #8e44ad;
-      --st-icon: "🏪";
-      --st-label: "Trading Hall · Partners";
-    }
-
-    dialog#panel[data-station="team"] {
-      --st-color: #e74c3c;
-      --st-icon: "📋";
-      --st-label: "Notice Board · Organising Crew";
-    }
-
-    dialog#panel[data-station="faq"] {
-      --st-color: #2f5b46;
-      --st-icon: "📖";
-      --st-label: "Guidebook · FAQ & Rules";
-    }
-
-    dialog#panel[data-station="venue"] {
-      --st-color: #3498db;
-      --st-icon: "🗺";
-      --st-label: "Map Table · Venue & Travel";
-    }
-
-    dialog#panel[data-station="register"] {
-      --st-color: #3c8527;
-      --st-icon: "🔮";
-      --st-label: "Sign-up Portal · Register";
-    }
-
-    dialog#panel[data-station="mailbox"] {
-      --st-color: #7b6f5a;
-      --st-icon: "✉";
-      --st-label: "Mailbox · Contact & Inquiries";
-    }
-
-    /* --- Accent strip on the panel body --- */
-    /* A 4px colored top border drawn with box-shadow so it sits inside the
-   existing border-image frame without shifting layout. Only appears when a
-   station token is set. Layered under the frame bevel. */
-    dialog#panel[data-station] .body.page {
-      box-shadow:
-        0 0 0 2px var(--line, #111),
-        0 12px 36px rgba(0, 0, 0, 0.45),
-        inset 0 4px 0 0 var(--st-color, transparent);
-    }
-
-    /* --- Location placard --- */
-    /* A compact "you are here" strip at the very top of the scrollable content.
-   Uses ::before so no DOM changes are needed. Hidden by default; only shown
-   when --st-label and --st-icon are defined (i.e. a known station is open).
-   Not shown in body.plain (page view has its own headers). */
-    dialog#panel[data-station] .body.page::before {
-      content: var(--st-icon, "") "  " var(--st-label, "");
-      display: block;
-      /* Readable Minecraft-style placard */
-      margin: -4px -4px 18px;
-      padding: 10px 16px 10px 14px;
-      background: rgba(22, 19, 14, 0.9);
-      border: 2px solid #000;
-      border-top: none;
-      box-shadow:
-        inset 2px 2px 0 rgba(255, 255, 255, 0.12),
-        inset -2px -2px 0 rgba(0, 0, 0, 0.55),
-        0 3px 0 rgba(0, 0, 0, 0.35);
-      /* Readable pixelated label text */
-      font-family: 'Silkscreen', 'Press Start 2P', 'Minecraft', monospace, sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.5;
-      letter-spacing: 0.4px;
-      color: rgba(240, 234, 220, 0.95);
-      text-shadow: 1px 1px 0 #000, 2px 2px 0 rgba(0, 0, 0, 0.4);
-      /* Left accent bar matching the station color */
-      border-left: 6px solid var(--st-color, #888);
-      /* Fade in with the panel */
-      animation: st-placard-in 0.28s ease-out backwards;
-      animation-delay: 0.1s;
-    }
-
-    @keyframes st-placard-in {
-      from {
-        opacity: 0;
-        transform: translateY(-6px);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      dialog#panel[data-station] .body.page::before {
-        animation: none;
-      }
-    }
-
-    /* Mobile: scale down gracefully on small screens */
-    @media (max-width: 720px),
-    (max-height: 520px) {
-      dialog#panel[data-station] .body.page::before {
-        font-size: 11px;
-        padding: 8px 12px 8px 10px;
-        margin-bottom: 14px;
-      }
-    }
-  </style>
-  <script type="importmap">{"imports":{
-  "three":"./vendor/three/three.module.min.js",
-  "three/addons/":"./vendor/three/addons/",
-  "@engine/":"./engine/",
-  "@world/":"./world/",
-  "@config":"./home.config.js"
-}}</script>
-  <script>
-    if (!document.documentElement.classList.contains('pv-boot')) {
-      // 3D world: fetch the engine as early as the parser would have found it.
-      for (const href of ['engine/main.js', 'site/site.js']) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }));
-    }
-  </script>
-  <link rel="stylesheet" href="site/site.css">
-  <link rel="stylesheet" href="site/pv/pv.css">
-  <link rel="stylesheet" href="site/achievement.css">
+  <noscript>
+    <link rel="stylesheet" href="engine/style.css">
+    <link rel="stylesheet" href="site/site.css">
+    <link rel="stylesheet" href="site/register.css">
+  </noscript>
 </head>
 
 <body>
@@ -818,14 +445,6 @@
         document.body.classList.add('plain', 'pv-on');
         const landing = document.getElementById('pvTemplate').content.cloneNode(true);
         document.getElementById('appShift').prepend(landing);
-        // Let the blocking stylesheets finish before sharing bandwidth with page modules.
-        for (const href of ['site/page.js', 'site/pv/build.js', 'site/pv/data.js', 'site/pv/fx.js',
-          'site/pv/scroll.js', 'site/pv/hero.js', 'site/pv/logo.js', 'site/pv/sections.js', 'site/pv/embers.js',
-          'site/pv/mascot.js', 'site/pv/end/EndDimensionScene.js', 'vendor/three/three.module.min.js',
-          'vendor/three/three.core.min.js', 'engine/config.js', 'home.config.js', 'site/register.js',
-          'site/achievement.js', 'site/pv/contact-fx.js', 'site/pv/CherryPetals.js']) {
-          document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }));
-        }
       }
     </script>
 
@@ -1453,11 +1072,12 @@
     if (document.documentElement.classList.contains('pv-boot')) {
       const loader = document.getElementById('loading');
       try {
-        const { initPageView } = await import('./site/page.js');
+        const [{ initPageView }] = await Promise.all([import('./site/page.js'), siteStyles]);
         await initPageView();
       } catch (err) {
         // Keep the hero links and expose the original cards if a module fails.
         console.error('Page view:', err);
+        await worldStyles();
         document.documentElement.classList.remove('pv-loading');
         loader?.remove();
         document.body.classList.add('pv-fallback');
@@ -1466,6 +1086,7 @@
         document.querySelector('#register form')?.replaceWith(apply.cloneNode(true));
       }
     } else if (location.protocol !== 'file:') {
+      await siteStyles;
       try { await import('./engine/main.js'); } catch (err) { console.error('3D engine failed to load:', err); }
       await import('./site/site.js');
     }

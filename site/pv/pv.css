@@ -1,6 +1,12 @@
 /* Page view. The landing template renders first, then site/pv/ builds the
    other sections. The 3D world never sets body.pv-on. */
 
+html.pv-boot, html.pv-boot body { height: 100%; }
+html.pv-boot body { overflow: auto; -webkit-tap-highlight-color: transparent; }
+:where(html.pv-boot) button { font: inherit; color: inherit; }
+:where(html.pv-boot) a { color: inherit; }
+html.pv-boot [hidden] { display: none !important; }
+
 body.pv-on {
   --bg: #181b17;
   --bg2: #20241e;
@@ -71,19 +77,6 @@ html.pv-page::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 210, 245, .48);
 }
 
-html.pv-boot,
-html.pv-boot body {
-  background: #091524;
-}
-
-html.pv-boot body:not(.pv-on) :is(#siteBar, #hero, #pages, #world, #hud, #startupNotice, #agentChat) {
-  display: none !important;
-}
-
-html.pv-boot:not(.pv-loading) body:not(.pv-on) #loading {
-  display: none !important;
-}
-
 body.pv-on.pv-fallback #pages {
   display: block !important;
   color: #20252b;
@@ -100,201 +93,6 @@ body.pv-on :is(#siteBar, #hero, #pages, #siteTags, #siteHint, #world, #hud, #cor
 
 html:not(.pv-loading) body.pv-on #loading:not(.done) {
   display: none !important;
-}
-
-/* End-to-end preloader gate for page view: stays above everything until all modules, imagery, fonts, and skins finish loading. */
-html.pv-loading,
-html.pv-loading body {
-  overflow: hidden !important;
-  height: 100dvh;
-}
-
-html.pv-loading #pv {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-html.pv-loading .pv-intro {
-  animation-play-state: paused !important;
-}
-
-/* Initial 3D visit. Later portal previews use a separate engine-created loader. */
-html:not(.pv-boot) #appShift > #loading {
-  z-index: 60;
-  gap: clamp(12px, 2.5svh, 22px);
-  padding-bottom: 4svh;
-  background: radial-gradient(ellipse at 50% 45%, #153956, #0b2036 46%, #071322 90%);
-  color: #edf8ff;
-  font-family: 'Pixelify Sans', ui-monospace, monospace;
-}
-
-html:not(.pv-boot) #loading .pv-loading-summit {
-  position: static;
-  translate: none;
-  width: clamp(92px, min(40vw, 29svh), 192px);
-}
-
-html:not(.pv-boot) #loading .loading-meta b {
-  font-size: clamp(30px, min(9vw, 8svh), 48px);
-  text-shadow: 0 3px #326086, 0 5px #061527;
-}
-
-html:not(.pv-boot) #loading .loading-pct {
-  display: none;
-}
-
-html:not(.pv-boot) #appShift > #loading .bar {
-  position: relative;
-  display: block;
-  width: min(300px, 70vw);
-  height: 10px;
-  margin-top: 6px;
-  background: #233e56;
-  box-shadow: 0 0 0 3px #071726, 0 0 0 4px #426585;
-}
-
-html:not(.pv-boot) #appShift > #loading .bar i {
-  background: linear-gradient(#dbf7ff 20%, #8cdaff 20% 75%, #4898c7 75%);
-  box-shadow: none;
-}
-
-html:not(.pv-boot) #appShift > #loading .bar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), #071726 calc(5% - 2px) 5%);
-}
-
-html:not(.pv-boot) #appShift > #loading .bar[aria-valuenow]::after {
-  content: attr(aria-valuenow) "%";
-  position: absolute;
-  inset: 24px 0 auto;
-  text-align: center;
-  font-size: 17px;
-  color: #addffa;
-}
-
-html.pv-boot #loading {
-  --gutter: clamp(20px, 4.5vw, 88px);
-  z-index: 9999;
-  display: flex !important;
-  justify-content: flex-end;
-  gap: clamp(14px, 2.6svh, 32px);
-  padding: var(--gutter);
-  padding-bottom: max(env(safe-area-inset-bottom), clamp(24px, 6svh, 74px));
-  background: #091525;
-  color: #ecf7ff;
-  font-family: 'Pixelify Sans', ui-monospace, monospace;
-  transition: transform .54s cubic-bezier(.76, 0, .24, 1);
-}
-
-html.pv-boot #loading.done {
-  opacity: 1;
-  transform: translateY(-100%);
-  pointer-events: none;
-}
-
-.pv-loading-summit {
-  position: absolute;
-  left: 50%;
-  top: 48%;
-  translate: -50% -50%;
-  width: clamp(116px, min(17vw, 30svh), 230px);
-  height: auto;
-  transition: transform .27s ease-in, opacity .22s ease-in;
-}
-
-.pv-loading-star {
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: pv-summit-pulse 1.7s ease-in-out infinite;
-}
-
-@keyframes pv-summit-pulse {
-  50% { transform: scale(.72); opacity: .55; }
-}
-
-#loading.done .pv-loading-summit {
-  opacity: 0;
-  transform: scale(.88);
-}
-
-html.pv-boot #loading .loading-meta {
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-}
-
-.loading-meta b {
-  font-size: clamp(20px, 2.2vw, 36px);
-  line-height: 1;
-}
-
-.loading-pct {
-  display: flex;
-  align-items: flex-end;
-  font-size: clamp(52px, min(10vw, 17svh), 170px);
-  font-weight: 600;
-  line-height: 1;
-  height: 1em;
-  margin-block: -.14em;
-  overflow: hidden;
-}
-
-.loading-pct::after {
-  content: "%";
-  align-self: flex-start;
-  margin: .4em 0 0 .14em;
-  font-size: .36em;
-  color: #82d5ff;
-}
-
-/* A one-digit window over each strip. Line height is also the roll distance. */
-.loading-pct span {
-  height: 1em;
-  width: .64em;
-  white-space: pre;
-  text-align: center;
-}
-
-html.pv-boot #loading .bar {
-  width: 100%;
-  height: 2px;
-  flex: none;
-  background: #233a50;
-  box-shadow: none;
-}
-
-html.pv-boot #loading .bar i {
-  width: 100%;
-  background: #8fdbff;
-  box-shadow: none;
-  transform-origin: left;
-  transform: scaleX(.1);
-  transition: none;
-}
-
-#appShift > #loading .loading-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #appShift > #loading,
-  #appShift > #loading .bar i,
-  .pv-loading-summit {
-    transition: none;
-  }
-
-  .pv-loading-star {
-    animation: none;
-  }
 }
 
 body.pv-on :is(#agentChat, #agentChatPanel) {
@@ -3610,12 +3408,12 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 /* Also centres the panel when the runner is disabled for reduced motion. */
-#pv:not(:has(> .pv-mascot)) .pv-about-grid {
+#pv.no-mascot .pv-about-grid {
   grid-template-columns: minmax(0, 640px);
   justify-content: center;
 }
 
-#pv:not(:has(> .pv-mascot)) .pv-about-stage {
+#pv.no-mascot .pv-about-stage {
   display: none;
 }
 

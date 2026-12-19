@@ -1,0 +1,47 @@
+/* ---- Team Composition: pick 2-4 players (replaces the plain team size box) ---- */
+.team-comp { border: 1px solid #6b3a14; border-radius: 18px; padding: 18px; background: rgba(20, 16, 14, .75); color: #f3e9df; text-align: center; }
+.team-comp .tc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; text-align: left; }
+.team-comp h3 { margin: 0; font-size: 1.05rem; letter-spacing: .06em; }
+.team-comp .tc-sub { margin: 6px 0 2px; opacity: .75; font-size: .85rem; letter-spacing: .08em; }
+.team-comp .tc-hint { margin: 0; font-size: .85rem; opacity: .8; }
+.team-comp .tc-pill { border: 1px solid #f08a24; color: #f08a24; border-radius: 8px; padding: 6px 10px; font-size: .72rem; white-space: nowrap; }
+.team-comp .tc-cards { display: flex; gap: 12px; justify-content: center; margin: 18px 0 14px; flex-wrap: wrap; }
+.team-comp .tc-card { position: relative; width: 110px; padding: 10px 6px 8px; border-radius: 12px; border: 1px solid #444; background: #1b1917; color: #aaa; filter: grayscale(1); opacity: .6; transition: .2s; }
+.team-comp .tc-card img { width: 60px; height: 75px; object-fit: contain; display: block; margin: 0 auto 6px; image-rendering: pixelated; }
+.team-comp .tc-card b { font-size: .7rem; letter-spacing: .08em; }
+.team-comp .tc-check { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 5px; background: #f08a24; color: #1b1917; font-size: .8rem; line-height: 20px; display: none; }
+.team-comp .tc-card.is-on { border: 2px solid #f08a24; color: #fff; filter: none; opacity: 1; box-shadow: 0 0 14px rgba(240, 138, 36, .55); }
+.team-comp .tc-card.is-on .tc-check { display: block; }
+.team-comp .tc-stepper { display: inline-flex; align-items: center; }
+.team-comp .tc-stepper button { width: 44px; height: 32px; border: 1px solid #f08a24; background: #2a1d12; color: #fff; font-size: 1.1rem; }
+.team-comp .tc-minus { border-radius: 8px 0 0 8px; }
+.team-comp .tc-plus { border-radius: 0 8px 8px 0; }
+.team-comp .tc-stepper button:disabled { opacity: .35; cursor: not-allowed; }
+.team-comp .tc-count { min-width: 70px; font-size: 1.3rem; font-weight: 700; }
+.team-comp .tc-limits { margin: 8px 0 0; font-size: .75rem; opacity: .7; letter-spacing: .05em; }
+.team-comp .tc-msg { min-height: 1.2em; margin: 6px 0 0; font-size: .8rem; color: #ff8a6a; }
+@media (max-width: 520px) { .team-comp .tc-head { flex-direction: column; } .team-comp .tc-card { width: 46%; } }
+
+/* ---- Register form layout: team name, email and team composition each get their own full-width row ---- */
+.signup input[name="teamName"],
+.signup input[name="leaderEmail"],
+.signup .team-comp {
+  grid-column: 1 / -1 !important;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  align-self: stretch;
+  margin: 0;
+}
+.signup input[name="teamName"],
+.signup input[name="leaderEmail"] { height: auto; min-height: 48px; }
+.signup .team-comp { padding: 22px 24px; }
+.signup .team-comp .tc-head { align-items: center; }
+.signup .team-comp .tc-cards { flex-wrap: nowrap; gap: 14px; margin: 20px 0 16px; }
+.signup .team-comp .tc-card { flex: 0 1 120px; width: auto; min-width: 0; }
+@media (max-width: 520px) {
+  .signup .team-comp { padding: 16px; }
+  .signup .team-comp .tc-cards { flex-wrap: wrap; }
+  .signup .team-comp .tc-card { flex: 0 0 calc(50% - 7px); }
+}

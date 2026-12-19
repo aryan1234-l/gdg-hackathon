@@ -47,7 +47,7 @@ export function initHero(root) {
 // The pictures the winter scene shows on this screen. Wide screens get the
 // depth planes; tablet and phone shapes get one picture painted for that frame,
 // by the same queries as .pv-scene in pv.css and the boot script in index.html.
-export function sceneArt() {
+function sceneArt() {
   const frame = matchMedia('(max-aspect-ratio: 13/15)').matches ? 'mobile'
     : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'tab' : '';
   const art = frame ? [`assets/new-bg-${frame}.webp`]
@@ -115,7 +115,6 @@ function initDepth(hero) {
   };
   let dirty = true;
   new ResizeObserver(size).observe(hero);
-  size();
 
   // Target pose (tx, ty) in -1…1 and the eased pose (x, y).
   let tx = 0, ty = 0, x = 0, y = 0;
@@ -268,16 +267,21 @@ function initSnow(hero) {
     if (flakes.length > targetCount) flakes.length = targetCount;
   }
 
-  resize();
   const ro = new ResizeObserver(resize);
   ro.observe(bg);
 
   // The secret ending (ending.js) holds the snow still while it plays.
   let still = false;
   (window.__pv ??= {}).snow = { pause(on) { still = !!on; if (!still) kick(); } };
-  let elapsed = 0;
+  let elapsed = 0, snowTime = 0;
   const stop = onFrame(dt => {
     if (still || document.hidden || state.y > h + 80) return false;
+    // Avoid repainting a full-screen canvas at display refresh rate for
+    // drifting snow on phones. Scroll and gust physics keep real time.
+    snowTime += dt;
+    if ((mobile || lite) && Math.abs(state.vy) < 1 && snowTime < 1 / 30 - .001) return true;
+    dt = snowTime;
+    snowTime = 0;
     elapsed += dt;
     // Smooth, organic mountain wind gusts blowing left-to-right with gentle swirl.
     const gust = 46 + Math.sin(elapsed * 0.42) * 26 + Math.sin(elapsed * 1.12) * 11;
@@ -753,8 +757,8 @@ function initParallax(hero) {
   media.append(dim);
   // The lift is 8vh, written in px from the cached viewport height so the
   // settled snow can apply the very same transform to falling flakes.
-  let shown = -1, k = 0, heroH = hero.offsetHeight, vh = innerHeight;
-  addEventListener('resize', () => { heroH = hero.offsetHeight; vh = innerHeight; });
+  let shown = -1, k = 0, heroH = innerHeight;
+  new ResizeObserver(() => { heroH = hero.offsetHeight; }).observe(hero);
   onFrame(dt => {
     if (state.y > heroH * 1.2 && shown > 0.99) return false;
     const target = Math.min(1, Math.max(0, state.y / Math.max(1, heroH)));
@@ -762,7 +766,7 @@ function initParallax(hero) {
     if (Math.abs(k - shown) <= 0.0005 || k > 1.01) return Math.abs(target - k) > 0.001;
     shown = k;
     pose.s = 1 - k * 0.14;
-    pose.ty = k * -0.08 * vh;
+    pose.ty = k * -0.08 * state.vh;
     pose.alpha = Math.max(0, 1 - k * 1.45);
     dim.style.opacity = (k * 0.18).toFixed(3);
     inner.style.transform = `translate3d(0, ${pose.ty.toFixed(2)}px, 0) scale(${pose.s})`;

@@ -1,3 +1,544 @@
+/* Minecraft GUI Panel Card Background */
+dialog#panel {
+  width: min(780px, calc(100vw - 40px));
+}
+
+dialog#panel::backdrop {
+  background: rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(2px);
+}
+
+#panel .body.page {
+  background: var(--gui, #c4c2bc);
+  border: 8px solid transparent;
+  border-image: var(--mc-frame) 4 fill / 8px;
+  padding: 24px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #89877f transparent;
+  scrollbar-width: thin;
+  max-height: min(580px, calc(100dvh - 160px));
+  box-shadow: 0 0 0 2px var(--line, #111), 0 12px 36px rgba(0, 0, 0, 0.45);
+  color: var(--ink);
+}
+
+@media (max-width: 720px),
+(max-height: 520px) {
+  #panel .body.page {
+    padding: 16px 14px;
+    max-height: calc(100dvh - 120px);
+  }
+}
+
+/* Card inner components */
+.hack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.hack-stat {
+  padding: 12px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 4px;
+  text-align: center;
+}
+
+/* Team roles and travel notes */
+.crew,
+.travel {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.crew-role,
+.travel-item {
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 4px;
+}
+
+.page .crew-label {
+  margin: 0 0 4px;
+  font: 700 12px/1.3 var(--text);
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: #2e7d32;
+}
+
+body.night .page .crew-label {
+  color: #4cd137;
+}
+
+.page .crew-team {
+  margin: 4px 0 0;
+  font: 400 11px/1.3 var(--text);
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  color: #666;
+}
+
+.crew-role h3,
+.travel-item h3 {
+  margin: 0;
+}
+
+.travel-item h3 {
+  margin-bottom: 4px;
+}
+
+.page .travel-item p {
+  margin: 0;
+}
+
+.venue-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.page .venue-address p {
+  margin: 0;
+}
+
+body.night .hack-stat .val {
+  color: #4cd137;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.hack-stat .lbl {
+  font: 500 12px/1.2 var(--text);
+  color: var(--ink-soft);
+}
+
+.track-card {
+  margin-bottom: 14px;
+  padding: 14px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 4px;
+}
+
+.track-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #2f5b46;
+  color: #fff;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+.schedule-item {
+  display: grid;
+  grid-template-columns: 85px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.schedule-time {
+  font-weight: 700;
+  font-size: 14px;
+  color: #2e7d32;
+}
+
+body.night .schedule-time {
+  color: #4cd137;
+}
+
+.prize-tier {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-left: 5px solid #f1c40f;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 0 4px 4px 0;
+}
+
+.prize-tier.gold {
+  border-left-color: #f1c40f;
+}
+
+.prize-tier.silver {
+  border-left-color: #95a5a6;
+}
+
+.prize-tier.bronze {
+  border-left-color: #e67e22;
+}
+
+.prize-amount {
+  float: right;
+  font-weight: 700;
+  font-size: 19px;
+  color: #2e7d32;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+body.night .prize-amount {
+  color: #4cd137;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+#panel :is(.page-card-header, .faq-card-header) {
+  display: none !important;
+}
+
+.faq-box {
+  margin: 0;
+  position: relative;
+}
+
+.faq-box details {
+  display: block;
+}
+
+.faq-box summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 6px 8px 6px 16px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  outline: none;
+  background: linear-gradient(180deg, #dfdcd5 0%, #cbc6bc 100%);
+  border: 2px solid #25221d;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #7b766c;
+  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.faq-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-box summary:hover {
+  background: linear-gradient(180deg, #e8e5de 0%, #d4cfc5 100%);
+}
+
+.faq-box summary:active {
+  transform: translateY(1px);
+}
+
+.faq-q-text {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #27231e;
+  padding-right: 12px;
+}
+
+.faq-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(180deg, #59554e 0%, #46423b 100%);
+  border: 2px solid #211e19;
+  box-shadow: inset 1px 1px 0 #807c73, inset -1px -1px 0 #282520;
+  color: #f1ede4;
+  font-family: var(--text);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+  text-shadow: 1px 1px 0 #1b1814;
+  transition: background 0.15s ease;
+}
+
+.faq-toggle::before {
+  content: "+";
+  display: block;
+  margin-top: -2px;
+}
+
+.faq-box details[open] .faq-toggle::before {
+  content: "−";
+}
+
+.faq-box details[open] .faq-toggle {
+  background: linear-gradient(180deg, #4d5c48 0%, #364432 100%);
+}
+
+/* Golden Highlight State (Featured & Active/Hover) */
+.faq-box.is-featured summary,
+.faq-box summary:focus-visible {
+  background: linear-gradient(180deg, #eedfb9 0%, #dac89d 100%);
+  border-color: #b58d24;
+  box-shadow: inset 2px 2px 0 #fbeeaf, inset -2px -2px 0 #8c6913;
+}
+
+.faq-box.is-featured summary .faq-toggle,
+.faq-box summary:focus-visible .faq-toggle {
+  border-color: #8c6913;
+  background: linear-gradient(180deg, #6c5a32 0%, #544422 100%);
+  box-shadow: inset 1px 1px 0 #9e854e, inset -1px -1px 0 #332711;
+  color: #fff2c4;
+}
+
+/* Corner selection brackets for Minecraft UI */
+.faq-box.is-featured summary::after,
+.faq-box summary:hover::after,
+.faq-box summary:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background:
+    linear-gradient(#d4af37, #d4af37) top left / 4px 4px no-repeat,
+    linear-gradient(#d4af37, #d4af37) top right / 4px 4px no-repeat,
+    linear-gradient(#d4af37, #d4af37) bottom left / 4px 4px no-repeat,
+    linear-gradient(#d4af37, #d4af37) bottom right / 4px 4px no-repeat;
+}
+
+/* Answer well */
+.faq-answer {
+  background: #bebaa0;
+  background: color-mix(in srgb, var(--gui, #c4c2bc) 88%, #000);
+  border: 2px solid #25221d;
+  border-top: none;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.28), inset -2px -2px 0 rgba(255, 255, 255, 0.25);
+  padding: 14px 16px;
+  animation: pv-rise 0.22s ease-out;
+}
+
+.faq-answer p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #27231e;
+}
+
+/* Hide external portals, language switch, BetterMapIt, and Homecraft map badges */
+#portalButton,
+#portalReturn,
+.hc-controls,
+.hc-control,
+.lang-switch,
+button.lang-switch,
+#panel .lang-switch {
+  display: none !important;
+}
+
+#minimap .badge,
+#minimap .badge.credit,
+#minimap .badge.made,
+.badge.credit,
+.badge.made,
+a.badge {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+Station Identity Cues — 3D panel only
+Adds a narrow accent strip and a compact location placard to each opened
+card. Scoped entirely to dialog#panel so the page-view (body.plain) is
+never affected. No engine files modified.
+
+Architecture:
+• dialog#panel[data-station] receives a CSS custom-property set for each
+ station: --st-color (accent hue), --st-icon (emoji/char), --st-label
+ (location copy). These are purely decorative tokens.
+• #panel .body.page gains a top colored strip via box-shadow and a
+ ::before placard via CSS content. No new DOM elements needed.
+• @media prefers-reduced-motion: the placard stays; only the fade-in
+ animation is suppressed.
+========================================================================== */
+
+/* --- Per-station tokens --- */
+dialog#panel[data-station="welcome"] {
+  --st-color: #6fa544;
+  --st-icon: "🏠";
+  --st-label: "Spawn Point · Welcome Board";
+}
+
+dialog#panel[data-station="tracks"] {
+  --st-color: #0984e3;
+  --st-icon: "⚔";
+  --st-label: "Quest Board · Challenge Tracks";
+}
+
+dialog#panel[data-station="schedule"] {
+  --st-color: #dc2626;
+  --st-icon: "⏱";
+  --st-label: "Redstone Clock · 24-Hour Timeline";
+}
+
+dialog#panel[data-station="prizes"] {
+  --st-color: #d4af37;
+  --st-icon: "🏆";
+  --st-label: "Loot Chest · Prizes & Swag";
+}
+
+dialog#panel[data-station="sponsors"] {
+  --st-color: #8e44ad;
+  --st-icon: "🏪";
+  --st-label: "Trading Hall · Partners";
+}
+
+dialog#panel[data-station="team"] {
+  --st-color: #e74c3c;
+  --st-icon: "📋";
+  --st-label: "Notice Board · Organising Crew";
+}
+
+dialog#panel[data-station="faq"] {
+  --st-color: #2f5b46;
+  --st-icon: "📖";
+  --st-label: "Guidebook · FAQ & Rules";
+}
+
+dialog#panel[data-station="venue"] {
+  --st-color: #3498db;
+  --st-icon: "🗺";
+  --st-label: "Map Table · Venue & Travel";
+}
+
+dialog#panel[data-station="register"] {
+  --st-color: #3c8527;
+  --st-icon: "🔮";
+  --st-label: "Sign-up Portal · Register";
+}
+
+dialog#panel[data-station="mailbox"] {
+  --st-color: #7b6f5a;
+  --st-icon: "✉";
+  --st-label: "Mailbox · Contact & Inquiries";
+}
+
+dialog#panel[data-station="tracks"] {
+  --st-color: #0984e3;
+  --st-icon: "⚔";
+  --st-label: "Quest Board · Challenge Tracks";
+}
+
+dialog#panel[data-station="schedule"] {
+  --st-color: #dc2626;
+  --st-icon: "⏱";
+  --st-label: "Redstone Clock · 36-Hour Timeline";
+}
+
+dialog#panel[data-station="prizes"] {
+  --st-color: #d4af37;
+  --st-icon: "🏆";
+  --st-label: "Loot Chest · Prizes & Swag";
+}
+
+dialog#panel[data-station="sponsors"] {
+  --st-color: #8e44ad;
+  --st-icon: "🏪";
+  --st-label: "Trading Hall · Partners";
+}
+
+dialog#panel[data-station="team"] {
+  --st-color: #e74c3c;
+  --st-icon: "📋";
+  --st-label: "Notice Board · Organising Crew";
+}
+
+dialog#panel[data-station="faq"] {
+  --st-color: #2f5b46;
+  --st-icon: "📖";
+  --st-label: "Guidebook · FAQ & Rules";
+}
+
+dialog#panel[data-station="venue"] {
+  --st-color: #3498db;
+  --st-icon: "🗺";
+  --st-label: "Map Table · Venue & Travel";
+}
+
+dialog#panel[data-station="register"] {
+  --st-color: #3c8527;
+  --st-icon: "🔮";
+  --st-label: "Sign-up Portal · Register";
+}
+
+dialog#panel[data-station="mailbox"] {
+  --st-color: #7b6f5a;
+  --st-icon: "✉";
+  --st-label: "Mailbox · Contact & Inquiries";
+}
+
+/* --- Accent strip on the panel body --- */
+/* A 4px colored top border drawn with box-shadow so it sits inside the
+existing border-image frame without shifting layout. Only appears when a
+station token is set. Layered under the frame bevel. */
+dialog#panel[data-station] .body.page {
+  box-shadow:
+    0 0 0 2px var(--line, #111),
+    0 12px 36px rgba(0, 0, 0, 0.45),
+    inset 0 4px 0 0 var(--st-color, transparent);
+}
+
+/* --- Location placard --- */
+/* A compact "you are here" strip at the very top of the scrollable content.
+Uses ::before so no DOM changes are needed. Hidden by default; only shown
+when --st-label and --st-icon are defined (i.e. a known station is open).
+Not shown in body.plain (page view has its own headers). */
+dialog#panel[data-station] .body.page::before {
+  content: var(--st-icon, "") "  " var(--st-label, "");
+  display: block;
+  /* Readable Minecraft-style placard */
+  margin: -4px -4px 18px;
+  padding: 10px 16px 10px 14px;
+  background: rgba(22, 19, 14, 0.9);
+  border: 2px solid #000;
+  border-top: none;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.12),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.55),
+    0 3px 0 rgba(0, 0, 0, 0.35);
+  /* Readable pixelated label text */
+  font-family: 'Silkscreen', 'Press Start 2P', 'Minecraft', monospace, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.4px;
+  color: rgba(240, 234, 220, 0.95);
+  text-shadow: 1px 1px 0 #000, 2px 2px 0 rgba(0, 0, 0, 0.4);
+  /* Left accent bar matching the station color */
+  border-left: 6px solid var(--st-color, #888);
+  /* Fade in with the panel */
+  animation: st-placard-in 0.28s ease-out backwards;
+  animation-delay: 0.1s;
+}
+
+@keyframes st-placard-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog#panel[data-station] .body.page::before {
+    animation: none;
+  }
+}
+
+/* Mobile: scale down gracefully on small screens */
+@media (max-width: 720px),
+(max-height: 520px) {
+  dialog#panel[data-station] .body.page::before {
+    font-size: 11px;
+    padding: 8px 12px 8px 10px;
+    margin-bottom: 14px;
+  }
+}
+
 /* The website layer over the 3D island: a top bar with plain links, a landing
    hero, name tags over every station, a first-visit hint and Prev/Next inside
    each card. It reuses the engine's tokens (engine/style.css) so it reads as
@@ -409,54 +950,6 @@ body:not(.pv-on) .signup select { cursor: auto; }
 body:not(.pv-on) .signup textarea { min-height: 120px; resize: none; }
 body:not(.pv-on) .signup :is(input, select, textarea)::placeholder { color: var(--field-hint); }
 body:not(.pv-on) .signup :is(input, select, textarea):focus { outline: none; box-shadow: 0 0 0 2px var(--ink); }
-
-/* ---- Team Composition: pick 2-4 players (replaces the plain team size box) ---- */
-.team-comp { border: 1px solid #6b3a14; border-radius: 18px; padding: 18px; background: rgba(20, 16, 14, .75); color: #f3e9df; text-align: center; }
-.team-comp .tc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; text-align: left; }
-.team-comp h3 { margin: 0; font-size: 1.05rem; letter-spacing: .06em; }
-.team-comp .tc-sub { margin: 6px 0 2px; opacity: .75; font-size: .85rem; letter-spacing: .08em; }
-.team-comp .tc-hint { margin: 0; font-size: .85rem; opacity: .8; }
-.team-comp .tc-pill { border: 1px solid #f08a24; color: #f08a24; border-radius: 8px; padding: 6px 10px; font-size: .72rem; white-space: nowrap; }
-.team-comp .tc-cards { display: flex; gap: 12px; justify-content: center; margin: 18px 0 14px; flex-wrap: wrap; }
-.team-comp .tc-card { position: relative; width: 110px; padding: 10px 6px 8px; border-radius: 12px; border: 1px solid #444; background: #1b1917; color: #aaa; filter: grayscale(1); opacity: .6; transition: .2s; }
-.team-comp .tc-card img { width: 60px; height: 75px; object-fit: contain; display: block; margin: 0 auto 6px; image-rendering: pixelated; }
-.team-comp .tc-card b { font-size: .7rem; letter-spacing: .08em; }
-.team-comp .tc-check { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 5px; background: #f08a24; color: #1b1917; font-size: .8rem; line-height: 20px; display: none; }
-.team-comp .tc-card.is-on { border: 2px solid #f08a24; color: #fff; filter: none; opacity: 1; box-shadow: 0 0 14px rgba(240, 138, 36, .55); }
-.team-comp .tc-card.is-on .tc-check { display: block; }
-.team-comp .tc-stepper { display: inline-flex; align-items: center; }
-.team-comp .tc-stepper button { width: 44px; height: 32px; border: 1px solid #f08a24; background: #2a1d12; color: #fff; font-size: 1.1rem; }
-.team-comp .tc-minus { border-radius: 8px 0 0 8px; }
-.team-comp .tc-plus { border-radius: 0 8px 8px 0; }
-.team-comp .tc-stepper button:disabled { opacity: .35; cursor: not-allowed; }
-.team-comp .tc-count { min-width: 70px; font-size: 1.3rem; font-weight: 700; }
-.team-comp .tc-limits { margin: 8px 0 0; font-size: .75rem; opacity: .7; letter-spacing: .05em; }
-.team-comp .tc-msg { min-height: 1.2em; margin: 6px 0 0; font-size: .8rem; color: #ff8a6a; }
-@media (max-width: 520px) { .team-comp .tc-head { flex-direction: column; } .team-comp .tc-card { width: 46%; } }
-
-/* ---- Register form layout: team name, email and team composition each get their own full-width row ---- */
-.signup input[name="teamName"],
-.signup input[name="leaderEmail"],
-.signup .team-comp {
-  grid-column: 1 / -1 !important;
-  flex: 1 1 100% !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box;
-  align-self: stretch;
-  margin: 0;
-}
-.signup input[name="teamName"],
-.signup input[name="leaderEmail"] { height: auto; min-height: 48px; }
-.signup .team-comp { padding: 22px 24px; }
-.signup .team-comp .tc-head { align-items: center; }
-.signup .team-comp .tc-cards { flex-wrap: nowrap; gap: 14px; margin: 20px 0 16px; }
-.signup .team-comp .tc-card { flex: 0 1 120px; width: auto; min-width: 0; }
-@media (max-width: 520px) {
-  .signup .team-comp { padding: 16px; }
-  .signup .team-comp .tc-cards { flex-wrap: wrap; }
-  .signup .team-comp .tc-card { flex: 0 0 calc(50% - 7px); }
-}
 
 /* ---- Sponsors station: Devfolio plate + tier-coloured medal icons, matching the pv tier palette ---- */
 .devfolio-tile {

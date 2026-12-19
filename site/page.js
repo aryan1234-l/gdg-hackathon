@@ -2,12 +2,12 @@
 // start). site/pv/ builds a separate single-page site from the cards in
 // #pages; the 3D view's markup is left as it is. See site/pv/build.js.
 import { config } from '@engine/config.js';
-import { build } from './pv/build.js';
+import { buildLanding, buildSections } from './pv/build.js';
 import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
-import { measure, kick, reduced, resetGovernor } from './pv/scroll.js';
+import { measure, reduced, resetGovernor } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
 function createLoader() {
@@ -60,84 +60,79 @@ function createLoader() {
   };
 }
 
+// Let the browser paint the loader between DOM creation, layout and WebGL setup.
+const yieldTask = () => window.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0));
+
 async function finishLoader(setLoader) {
   const loader = document.getElementById('loading');
   setLoader(1, 'Opening PeakHacks…');
-  measure();
-  kick();
-  dispatchEvent(new Event('resize'));
-  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  await new Promise(requestAnimationFrame);
   resetGovernor(1800);
-  if (loader) loader.classList.add('done');
+  loader?.classList.add('done');
   document.documentElement.classList.remove('pv-loading');
+  measure();
   if (loader) setTimeout(() => loader.remove(), reduced ? 0 : 560);
+}
+
+async function prepareRunner(root) {
+  if (reduced) return;
+  try {
+    const [m] = await Promise.all([
+      import('./pv/mascot.js'),
+      import('@engine/world/avatar.js').then(({ preloadSkin }) => preloadSkin(config.skin)),
+    ]);
+    // Context creation can block the main thread on a cold GPU. Give the
+    // hero a paint opportunity first, with a deadline for busy devices.
+    if (window.requestIdleCallback) await new Promise(resolve => requestIdleCallback(resolve, { timeout: 350 }));
+    else await yieldTask();
+    const api = await m.initMascot(root, { skin: config.skin });
+    (window.__pv ??= {}).mascot = api;
+    if (!api) root.classList.add('no-mascot');
+    await api?.ready;
+  } catch (err) {
+    root.classList.add('no-mascot');
+    console.warn('Page view runner:', err);
+  }
 }
 
 export async function initPageView() {
   const setLoader = createLoader();
   initRegistration();
-  if (document.getElementById('pvBar')) {
-    await finishLoader(setLoader);
-    return;
-  }
-  setLoader(0.16, 'Building sections…');
-  const { root } = build({ mail: config.mailbox?.email || '' });
+  if (document.getElementById('pvBar')) return finishLoader(setLoader);
+  setLoader(0.2, 'Building sections…');
   document.body.classList.add('pv-on');
-  // pv.css styles <html> by this class; html:has(body.pv-on) made every DOM
-  // change (even a counter's text) re-check the root's style.
   document.documentElement.classList.add('pv-page');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#08111b');
+  const root = buildLanding();
+  if (reduced) root.classList.add('no-mascot');
+  const hero = initHero(root);
+  const title = root.querySelector('.pv-wordmark-img');
+  const artwork = Promise.allSettled([hero.ready, title.decode(), document.fonts.ready]);
+  setLoader(0.55, 'Loading artwork & skins…');
+
+  // Paint the first viewport before laying out the longer, offscreen sections.
+  const intro = artwork.then(() => finishLoader(setLoader));
+  await yieldTask();
+  buildSections(root, config.mailbox?.email || '');
+  const runner = prepareRunner(root);
   split(root);
   reveal(root);
   tilt(root);
   magnetic(root);
   glow(root);
   ripple(root);
-  const heroRes = initHero(root);
-  const sectionsRes = initSections(root, { skin: config.skin });
+  await yieldTask();
+
+  const sections = initSections(root, { skin: config.skin });
   initEmbers(root);
-  measure(); kick();
-  // Section positions are measured once and reused while scrolling. Re-measure
-  // when the page view changes height (web fonts arriving, images, the past-events
-  // rail sizing itself) and once the fonts are in: <html> keeps a fixed height,
-  // so a watcher on it alone never fires. The resize event also refreshes the
-  // modules that cache sizes.
-  new ResizeObserver(() => { measure(); kick(); }).observe(root);
+  new ResizeObserver(measure).observe(root);
 
-  setLoader(0.24, 'Loading artwork & skins…');
-
-  const skins = import('@engine/world/avatar.js')
-    .then(async ({ preloadSkin }) => {
-      const urls = new Set([config.skin, 'assets/me.png'].filter(Boolean));
-      await Promise.all([...urls].map(preloadSkin));
-    })
-    .catch(err => console.warn('Page view skin:', err));
-
-  const runner = reduced
-    ? Promise.resolve(null)
-    : Promise.all([
-        import('./pv/mascot.js'),
-        Promise.race([skins, new Promise(resolve => setTimeout(resolve, 4000))]),
-      ])
-        .then(async ([m]) => {
-          const api = await m.initMascot(root, { skin: config.skin });
-          (window.__pv ??= {}).mascot = api;
-          if (api?.ready) await Promise.race([api.ready, new Promise(resolve => setTimeout(resolve, 10000))]);
-          return api;
-        })
-        .catch(err => console.warn('Page view runner:', err));
-
-  const warmup = Promise.all([
-    heroRes?.ready,
-    sectionsRes?.ready ? Promise.race([sectionsRes.ready, new Promise(resolve => setTimeout(resolve, 12000))]) : null,
-  ]).catch(err => console.warn('Page view scene warmup:', err));
-
-  await preloadPageAssets(root, skins, runner, warmup, setLoader);
-  await finishLoader(setLoader);
+  // The full-screen intro waits for the first viewport. The navigation line
+  // tracks the rest of the same preload, including both page-view renderers.
+  await preloadPageAssets(root, [runner, sections.ready, intro]);
 }
 
-// Preload and decode every visual asset, font, skin, and 3D scene before opening the site.
-async function preloadPageAssets(root, skins, runner, warmup, setLoader) {
+async function preloadPageAssets(root, assets) {
   const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
   const backgrounds = [
     `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
@@ -146,54 +141,25 @@ async function preloadPageAssets(root, skins, runner, warmup, setLoader) {
     'assets/legacy-bg.webp',
     'assets/tracks-autumn-bg.webp',
     'assets/end-nebula-bg.jpg',
-    'assets/cursor/sword.png',
   ];
   const images = new Map();
-  const extraUrls = new Set(backgrounds);
   for (const img of root.querySelectorAll('img[src]')) {
-    const raw = img.getAttribute('src');
-    if (!raw) continue;
-    // Switch lazy images to eager so every crest, sponsor logo, and team photo decodes before site reveal.
+    if (img.classList.contains('pv-wordmark-img')) continue;
     if (img.loading === 'lazy') img.loading = 'eager';
-    const url = new URL(raw, document.baseURI).href;
-    if (!images.has(url)) images.set(url, img);
+    images.set(img.currentSrc || img.src, img);
   }
-  for (const src of extraUrls) {
-    const url = new URL(src, document.baseURI).href;
-    if (images.has(url)) continue;
+  for (const src of backgrounds) {
     const img = new Image();
     img.decoding = 'async';
-    img.src = url;
-    images.set(url, img);
+    img.fetchPriority = 'low';
+    img.src = src;
+    images.set(img.src, img);
   }
-
-  const waitImg = img => new Promise(resolve => {
-    const finish = () => (img.decode ? img.decode().catch(() => {}).then(resolve) : resolve());
-    if (img.complete && img.naturalWidth > 0) return finish();
-    if (img.complete) return resolve();
-    img.addEventListener('load', finish, { once: true });
-    img.addEventListener('error', resolve, { once: true });
-  });
-
-  // External Google Fonts must never soft-lock offline visitors indefinitely.
-  const fonts = document.fonts?.ready
-    ? Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 6000))])
-    : Promise.resolve();
+  for (const img of images.values()) assets.push(img.decode());
 
   const bar = root.querySelector('.pv-progress');
-  const assets = [skins, runner, warmup, fonts, ...Array.from(images.values(), waitImg)];
   let done = 0;
-  const bump = () => {
-    done++;
-    const f = done / assets.length;
-    bar?.style.setProperty('--loaded', String(f));
-    const status = done < assets.length * 0.65
-      ? 'Loading artwork & logos…'
-      : done < assets.length - 1
-        ? 'Warming 3D scenes & shaders…'
-        : 'Finalizing experience…';
-    setLoader(0.24 + f * 0.72, status);
-  };
+  const bump = () => bar?.style.setProperty('--loaded', String(++done / assets.length));
   await Promise.all(assets.map(asset => Promise.resolve(asset).then(bump, bump)));
   bar?.classList.add('is-loaded');
 }
