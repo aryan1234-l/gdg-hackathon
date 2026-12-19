@@ -20,9 +20,6 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const angle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
-// Runs fn when the browser has a moment to spare (soon, without requestIdleCallback).
-const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => fn(), { timeout: 2500 });
-
 const FOV = 26, DIST = 16, AV_H = 1.8;
 const YAW = { front: 0, left: -0.95, right: 0.95, 'side-left': -Math.PI / 2, 'side-right': Math.PI / 2 };
 
@@ -138,23 +135,29 @@ export async function initMascot(root, { skin = '' } = {}) {
   scene.add(trophy);
   async function loadTrophy() {
     try {
-      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-      const { scene: model } = await new GLTFLoader().loadAsync('assets/models/gdg_labyrinth_trophy.glb');
+      // tools/pack-trophy.mjs merges the station model into one draw call.
+      const response = await fetch('assets/models/trophy.bin');
+      if (!response.ok) throw new Error('Trophy HTTP ' + response.status);
+      const bytes = await response.arrayBuffer();
+      const count = new DataView(bytes).getUint32(0, true);
+      const xyz = new Int16Array(bytes, 4, count * 3);
+      const rgb = new Uint8Array(bytes, bytes.byteLength - count * 3);
+      const firstIndex = xyz.byteOffset + xyz.byteLength;
+      const indices = new Uint16Array(bytes, firstIndex, (rgb.byteOffset - firstIndex) / 2);
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(rgb, 3, true));
+      geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+      geometry.computeVertexNormals();
+      const model = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }));
       model.rotation.x = -Math.PI / 2;
       const box = new THREE.Box3().setFromObject(model);
       const center = box.getCenter(new THREE.Vector3());
       model.position.set(-center.x, -box.min.y, -center.z);
-      model.traverse(mesh => {
-        if (!mesh.isMesh) return;
-        // The exported trophy contains positions only. Rebuild normals once for the scene lights.
-        if (!mesh.geometry.hasAttribute('normal')) mesh.geometry.computeVertexNormals();
-        mesh.material = new THREE.MeshLambertMaterial({ color: mesh.material.color, side: mesh.material.side });
-      });
       const holder = new THREE.Group();
       holder.scale.setScalar(1 / (box.max.y - box.min.y));
       holder.add(model);
       trophy.add(holder);
-      warm();
     } catch (err) {
       console.warn('Trophy did not load', err);
     }
@@ -252,8 +255,11 @@ export async function initMascot(root, { skin = '' } = {}) {
     }
   }
   const act = [];
+  let previousY = NaN;
   function layout() {
     const y = state.y;
+    if (!slotsDirty && y === previousY && y === 0) return;
+    previousY = y;
     if (slotsDirty) measureSlots(y);
     const middle = y + vh * 0.5;
     inJournal = middle >= journalTop && middle < journalBottom;
@@ -565,14 +571,18 @@ export async function initMascot(root, { skin = '' } = {}) {
     for (const o of hidden) o.visible = false;
     renderer.clear();
   }
-  warm();
-  const ready = loadTrophy();
+  const ready = loadTrophy().then(warm);
 
   // ---------- Frame ----------
   let lastVis = true, shaken = false;
-  let drawHeight = 1;
+  let drawHeight = 1, idleTime = 0;
   const pm = new THREE.Matrix4(), pq = new THREE.Quaternion(), ps = new THREE.Vector3(), pe = new THREE.Euler();
   onFrame(dt => {
+    // At rest only the breathing pose changes. Keep full cadence on scroll.
+    idleTime += dt;
+    if (state.y === 0 && Math.abs(state.vy) < 1 && idleTime < 1 / 30 - .001) return lastVis;
+    dt = idleTime;
+    idleTime = 0;
     t += dt;
     const { A, B, travel } = direct(dt);
 
