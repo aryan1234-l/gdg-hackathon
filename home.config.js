@@ -3,6 +3,7 @@ export default {
   // 64×64 PNG, 4px arms, ≤ 18000 bytes. docs/avatar.md
   skin: 'assets/me.png',
   languages: ['en'],
+  start: { weather: 'snow' },
   weather: {
     city: 'Hamirpur',
     cityEn: 'Hamirpur',
