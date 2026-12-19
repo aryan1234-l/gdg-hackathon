@@ -1367,7 +1367,7 @@ function voidHTML() {
     </div>
     <div class="pv-foot">
       <div class="pv-wrap pv-foot-grid">
-        <p class="pv-foot-brand"><img src="assets/favicon.png" alt="" width="28" height="28"><b>PeakHacks</b><span>Organised by ${GDG_MARK}Google Developer Groups on Campus, NIT Hamirpur.</span></p>
+        <p class="pv-foot-brand"><img src="assets/ui/peakhacks-crest.webp" alt="" width="28" height="28"><b>PeakHacks</b><span>Organised by ${GDG_MARK}Google Developer Groups on Campus, NIT Hamirpur.</span></p>
         <nav class="pv-foot-links" aria-label="Footer">${SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${esc(s.label)}</a>`).join('')}<a href="${esc(threeDHref())}" data-3d>3D world</a></nav>
         <button class="pv-top" type="button" data-to="top"><span>Back to top</span><b aria-hidden="true">↑</b></button>
       </div>

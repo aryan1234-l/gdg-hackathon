@@ -8875,7 +8875,7 @@ html.pv-lite .pv-boss-souls {
 
 .pv-foot-brand img {
   grid-row: span 2;
-  image-rendering: pixelated;
+  object-fit: contain;
 }
 
 .pv-foot-brand b {

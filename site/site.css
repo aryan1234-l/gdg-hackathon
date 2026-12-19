@@ -41,7 +41,7 @@ summary, .mc-button, [data-go], .tag, .site-logo, .faq-box h3,
   box-shadow: 0 2px 0 #000, inset 0 -2px 0 rgba(255, 255, 255, .08);
 }
 .site-logo { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font: 700 18px/1 var(--text); letter-spacing: .5px; text-shadow: 2px 2px 0 #000; flex: none; }
-.site-logo img { width: 28px; height: 28px; image-rendering: pixelated; }
+.site-logo img { width: 32px; height: 32px; object-fit: contain; }
 .site-nav { display: flex; gap: 2px; margin: 0 auto; min-width: 0; }
 .site-nav a {
   display: block; padding: 8px 10px; color: #e8e6df; text-decoration: none; white-space: nowrap;

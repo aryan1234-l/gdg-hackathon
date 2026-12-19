@@ -2,7 +2,7 @@
   "version": 1,
   "name": "PeakHacks",
   "url": "",
-  "logo": "assets/favicon.png",
+  "logo": "assets/ui/peakhacks-crest.webp",
   "intro": "PeakHacks hackathon Organised by GDG NIT Hamirpur.",
   "author": "Prashant",
   "lang": ["en"],
