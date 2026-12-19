@@ -1405,8 +1405,7 @@ function barHTML() {
       <nav aria-label="Menu">${SECTIONS.map((s, i) => `<a href="#${s.id}" data-to="${s.id}" style="--i:${i}"><span>${pad(i + 1)}</span><b>${esc(s.label)}</b></a>`).join('')}</nav>
       <a class="pv-menu-3d" href="${esc(threeDHref())}" data-3d style="--i:${SECTIONS.length}"><span>Explore our world in 3D</span><b aria-hidden="true">◈</b></a>
     </div>
-  </div>
-  <div class="pv-progress" aria-hidden="true"><i></i></div>`;
+  </div>`;
 }
 
 export function buildLanding() {

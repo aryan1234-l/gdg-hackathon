@@ -29,6 +29,18 @@ if command -v npx >/dev/null; then
     xargs -0 npx --yes esbuild@0.25.10 --minify --charset=utf8 --format=esm \
       --target=chrome89,edge89,firefox108,safari16.4,ios16.4 \
       --outdir=. --outbase=. --allow-overwrite --log-level=warning)
+  # Collapse the page and footer dependency chains for HTTP/1.1 hosting.
+  # Keep shared modules, vendor libraries and import.meta.url entry points
+  # at their original URLs, including the worker's non-import-map Three.js.
+  for entry in site/page.js site/pv/end/EndWorld.js; do
+    (cd "$out" && npx --yes esbuild@0.25.10 "$entry" --outfile="$entry" \
+      --bundle --packages=external --format=esm --minify --charset=utf8 \
+      '--external:./vendor/*' --external:./site/register.js --external:./site/achievement.js \
+      --external:./site/pv/scroll.js --external:./site/pv/ending.js --external:./site/pv/end/EndDimensionScene.js \
+      --target=chrome89,edge89,firefox108,safari16.4,ios16.4 \
+      --allow-overwrite --log-level=warning)
+  done
+  sed '/\/\/ Unbundled page modules/,/\/\/ End unbundled page modules/d' "$root/index.html" > "$out/index.html"
   (cd "$out" && find . -name '*.css' ! -name '*.min.css' -print0 |
     xargs -0 npx --yes esbuild@0.25.10 --minify --charset=utf8 \
       --target=chrome89,edge89,safari16 \

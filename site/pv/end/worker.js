@@ -37,6 +37,7 @@ self.onmessage = ({ data: { type, value } }) => {
       world = createEndWorld(value.canvas, {
         ...value.options,
         onReady: () => postMessage({ type: 'ready' }),
+        onError: err => postMessage({ type: 'error', value: String(err?.message || err) }),
         onStats: stats => postMessage({ type: 'stats', value: stats }),
       });
     } catch (err) {

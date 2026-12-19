@@ -145,7 +145,9 @@ export function initJournal(root) {
     const pinTop = parseFloat(getComputedStyle(section).getPropertyValue('--bar')) + 35;
     const stageHeight = stage.offsetHeight;
     const pin = stageHeight + pinTop + 6 <= innerHeight;
-    const step = clamp(innerHeight * .47, 225, 480);
+    // The stage uses svh. Keep its travel stable as mobile browser chrome
+    // collapses, so it doesn't shift every section below the journal.
+    const step = clamp((stageHeight + pinTop) * .47, 225, 480);
     const travel = Math.round(step * (stops.length - 1));
     stage.classList.toggle('is-pinned', pin);
     stage.style.top = pin ? `${pinTop}px` : '';
@@ -279,6 +281,9 @@ export function initJournal(root) {
     delete stage.dataset.drag;
   }
 
+  let resolveReady;
+  const initialized = new Promise(resolve => { resolveReady = resolve; });
+
   function ready({ object }) {
     removeEventListener('resize', reserve);
     book = object;
@@ -309,6 +314,7 @@ export function initJournal(root) {
     stage.addEventListener('pointerup', release);
     stage.addEventListener('pointercancel', release);
     stage.addEventListener('lostpointercapture', release);
+    resolveReady();
   }
 
   // Reserve the scroll distance before navigation measures its destinations.
@@ -319,17 +325,13 @@ export function initJournal(root) {
   }
   reserve();
   addEventListener('resize', reserve);
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    mountBook().catch(error => {
-      removeEventListener('resize', reserve);
-      track.hidden = true;
-      fallback.hidden = false;
-      console.warn('Expedition journal:', error);
-    });
-  }, { rootMargin: '420px 0px' });
-  observer.observe(section);
+  // Wait for PageFlip's onInit, including the final page count and pinned height.
+  return mountBook().catch(error => {
+    removeEventListener('resize', reserve);
+    track.hidden = true;
+    fallback.hidden = false;
+    console.warn('Expedition journal:', error);
+  });
 
   async function mountBook() {
     const { createElement, createRoot, HTMLFlipBook } = await import('../../vendor/journal/pageflip.min.js');
@@ -354,5 +356,6 @@ export function initJournal(root) {
         queueLayout();
       },
     }, pages));
+    return initialized;
   }
 }

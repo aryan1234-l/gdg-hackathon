@@ -12,7 +12,7 @@
 // same read after a style write forces a synchronous layout.
 // whenQuiet(fn): fn() in an idle period once the page has stopped scrolling.
 
-const state = { y: 0, vy: 0, vh: innerHeight, vw: innerWidth, dir: 0, docH: 1 };
+const state = { y: 0, vy: 0, vh: innerHeight, vw: innerWidth, dir: 0 };
 const tracks = [];
 const frames = new Set(), reads = new Set();
 let last = performance.now(), lastY = scrollY, running = false, idle = 0;
@@ -30,7 +30,6 @@ function measure() {
 function measureTracks() {
   needsMeasure = false;
   state.vh = innerHeight; state.vw = innerWidth;
-  state.docH = Math.max(1, document.documentElement.scrollHeight - state.vh);
   for (const t of tracks) {
     const r = t.el.getBoundingClientRect();
     t.top = r.top + scrollY; t.h = r.height;
@@ -100,7 +99,9 @@ function tick(now) {
   state.vy += ((dy / Math.max(dt, 0.001)) - state.vy) * Math.min(1, dt * 10);
   if (Math.abs(dy) > 0.5) state.dir = Math.sign(dy);
   for (const r of reads) r(state);
-  const k = reduced ? 1 : 1 - Math.exp(-dt * 9);
+  // A jump to an anchor or a fast swipe should display the destination's
+  // actual pose immediately instead of replaying the skipped distance.
+  const k = reduced || Math.abs(dy) >= state.vh ? 1 : 1 - Math.exp(-dt * 9);
   let busy = Math.abs(state.vy) > 2;
   for (const t of tracks) {
     const raw = t.viewport

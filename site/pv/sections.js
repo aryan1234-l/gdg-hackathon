@@ -1,6 +1,6 @@
 // Scroll choreography for each page-view section, and the signals the mascot
 // reads (the past-events rail speed and the void's progress).
-import { track, onFrame, onRead, onLite, state, reduced, goTo, measure, whenQuiet } from './scroll.js';
+import { track, onFrame, onRead, onLite, state, reduced, goTo, measure } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAbout } from './about.js';
@@ -27,13 +27,12 @@ function widthOf(el) {
 
 export const signals = { railV: 0, voidP: 0, voidRaw: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false, endReady: false, portalHanded: false };
 
-// ---------- Bar, menu, progress, in-page links ----------
+// ---------- Bar, menu, in-page links ----------
 function bar(root) {
   const el = $('#pvBar', root), nav = $('.pv-nav', el), ink = $('.pv-nav-ink', el);
-  const progress = $('.pv-progress i', root);
   const menu = $('#pvMenu', root), burger = $('.pv-burger', el);
   const awardsPin = $('.pv-awards-pin', root);
-  let top = true, hidden = false, wantHide = false, shownP = -1;
+  let top = true, hidden = false, wantHide = false;
   let awardsTop = 0, awardsBottom = 0;
   const measureAwards = () => {
     if (!awardsPin) return;
@@ -60,8 +59,6 @@ function bar(root) {
     const atTop = state.y < 40;
     if (atTop !== top) { top = atTop; el.classList.toggle('is-top', top); }
     if (wantHide !== hidden) { hidden = wantHide; el.classList.toggle('is-hidden', hidden); }
-    const p = clamp(state.y / state.docH);
-    if (Math.abs(p - shownP) > 0.0005) { shownP = p; progress.style.transform = `scaleX(${p.toFixed(4)})`; }
   });
 
   // Active section: the one that holds the middle of the screen (cached link metrics prevent IO reflow).
@@ -174,10 +171,10 @@ function bar(root) {
     const id = location.hash.slice(1);
     if (!id) return;
     const target = document.getElementById(ALIASES[id] || id);
-    if (target && target.closest('#pv')) setTimeout(() => goTo(target, { instant: true }), 60);
+    if (target && target.closest('#pv')) goTo(target, { instant: true });
   };
-  land();
   addEventListener('hashchange', land);
+  return land;
 }
 
 // ---------- Prizes: scroll-unlocked podium, XP bar & Loot Chest ----------
@@ -468,6 +465,7 @@ function crew(root) {
 function past(root) {
   const sec = $('.pv-past', root);
   if (!sec) return;
+  const stage = $('.pv-past-stage', sec);
   const rail = $('.pv-past-rail', sec), list = $('.pv-past-track', sec), count = $('.pv-past-count b', sec);
   const cards = $$('.pv-event', sec);
   const pips = $$('.pv-past-pips i', sec);
@@ -503,6 +501,7 @@ function past(root) {
     const room = ledge.getBoundingClientRect().top - rail.getBoundingClientRect().bottom - 12;
     const cap = state.vw < 760 ? 114 : 158;
     const native = flat() || reduced;
+    const stageHeight = stage.offsetHeight;
     dist = native ? 0 : Math.max(0, list.scrollWidth - rail.clientWidth);
     if (!native) {
       const lr = list.getBoundingClientRect();
@@ -510,12 +509,12 @@ function past(root) {
       centres = cards.map(c => { const r = c.getBoundingClientRect(); return r.left - lr.left + r.width / 2; });
     }
     runSlot?.style.setProperty('--run-h', `${Math.round(clamp(room, 72, cap))}px`);
-    sec.style.height = native ? '' : `${state.vh + dist * 1.15}px`;
+    sec.style.height = native ? '' : `${stageHeight + dist * 1.15}px`;
     if (native) { list.style.transform = ''; tx = 0; unturn(); syncActive(0); }
     measure();
   };
-  addEventListener('resize', size);
   const railSize = new ResizeObserver(size);
+  railSize.observe(stage);
   railSize.observe(rail);
   railSize.observe(list);
   track(sec, p => {
@@ -862,9 +861,11 @@ function pauseOffscreen(root) {
 
 export function initSections(root, opts = {}) {
   pauseOffscreen(root);
-  initAbout(root);
-  bar(root); initJournal(root); partners(root); awards(root); crew(root); past(root); legacy(root); marquees(root); quests(root); contact(root);
+  const land = bar(root);
+  const journal = initJournal(root);
+  const about = initAbout(root);
+  partners(root); awards(root); crew(root); past(root); legacy(root); marquees(root); quests(root); contact(root);
   const voidReady = voidFooter(root, opts);
   drift(root);
-  return { ready: voidReady };
+  return { land, ready: Promise.all([journal, about, voidReady]) };
 }

@@ -258,7 +258,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   let previousY = NaN;
   function layout() {
     const y = state.y;
-    if (!slotsDirty && y === previousY && y === 0) return;
+    if (!slotsDirty && y === previousY) return;
     previousY = y;
     if (slotsDirty) measureSlots(y);
     const middle = y + vh * 0.5;

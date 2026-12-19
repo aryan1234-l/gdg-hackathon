@@ -1,5 +1,5 @@
-// The intro waits for the hero. The progress line tracks the page's remaining
-// artwork and 3D warm-up without delaying the first interaction.
+// The full-screen loader waits for the complete page, including assets below
+// the fold and both page-view renderers. The standalone island stays lazy.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -17,7 +17,12 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     const requests = [];
     page.on('request', request => requests.push(new URL(request.url()).pathname));
-    let releaseModules, releaseArt;
+    let releaseModules, releaseArt, releaseSection;
+    const section = new Promise(resolve => { releaseSection = resolve; });
+    await page.route('**/assets/tracks-autumn-bg.webp', async route => {
+      await section;
+      await route.continue();
+    });
     const modules = new Promise(resolve => { releaseModules = resolve; });
     const art = new Promise(resolve => { releaseArt = resolve; });
     await page.route('**/site/page.js', async route => {
@@ -30,7 +35,7 @@ try {
     });
     try {
       const entry = new URL(url);
-      if (width < 500) entry.searchParams.set('plain', '');
+      if (width >= 500) entry.searchParams.set('plain', '');
       await page.goto(entry.href, { waitUntil: 'domcontentloaded' });
       assert.equal(new URL(page.url()).searchParams.has('plain'), false);
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('pv-loading')), true);
@@ -42,7 +47,17 @@ try {
       // Still gated on loading screen while hero artwork is in flight.
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('pv-loading')), true);
       assert.equal(await page.locator('#loading').isVisible(), true);
+      releaseArt();
+      await page.waitForFunction(() => document.querySelector('.pv-wordmark.has-art')
+        && document.querySelector('.pv-journal-frame')?.getAttribute('role') === 'group'
+        && window.__pv?.mascot && window.__pv?.endScene);
+      // A restored scroll offset or gesture while the final asset is pending
+      // must not open a fresh visit in About.
+      await page.evaluate(() => scrollTo(0, innerHeight));
+      assert.equal(await page.locator('.pv-hero').isVisible(), false);
+      assert.equal(await page.locator('#loading').isVisible(), true);
     } finally {
+      releaseSection();
       releaseModules();
       releaseArt();
     }
@@ -51,14 +66,18 @@ try {
     await page.waitForFunction(() => window.__pv?.mascot);
     await page.waitForFunction(() => window.__pv?.endScene);
     assert.ok(requests.some(path => path.includes('/pv/end/')), 'End Dimension scene preloaded during loading screen');
-    await page.waitForSelector('.pv-progress.is-loaded', { state: 'attached' });
+    assert.equal(await page.locator('.pv-progress').count(), 0);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    assert.equal(await page.locator('.pv-hero').evaluate(el => el.getBoundingClientRect().top), 0);
+    assert.ok(await page.locator('#about').evaluate(el => el.getBoundingClientRect().top >= innerHeight - 1));
+    assert.equal(await page.locator('.pv-end-canvas').evaluate(el => el.style.opacity), '');
+    assert.equal(await page.locator('.pv-journal-position').textContent(), 'Front cover');
     assert.ok(requests.includes('/assets/models/trophy.bin'));
     assert.ok(requests.includes('/vendor/journal/pageflip.min.js'));
     assert.ok(!requests.some(path => path.startsWith('/world/') || [
       '/engine/main.js', '/engine/style.css', '/site/site.js', '/site/site.css',
       '/vendor/three/addons/loaders/GLTFLoader.js',
     ].includes(path)), 'World resources must stay out of page view');
-    assert.equal(await page.locator('.pv-progress').evaluate(el => el.style.getPropertyValue('--loaded')), '1');
 
     const hero = page.locator('.pv-hero');
     await hero.locator('[data-3d]').click({ trial: true, timeout: 5000 });

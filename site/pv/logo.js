@@ -296,7 +296,6 @@ export function initLogo(hero) {
   function wake() {
     if (alive) return;
     alive = true;
-    cancelQuiet();
     const make = (cls, parent, html = '') => {
       const el = document.createElement('span');
       el.className = cls;
@@ -322,11 +321,11 @@ export function initLogo(hero) {
     spark.style.backgroundImage = `${pixelArt(SPARK, { a: 'rgba(103,232,249,.45)', b: '#67e8f9', c: '#cffafe', w: '#fff' })}, radial-gradient(closest-side, rgba(103,232,249,.5), transparent)`;
     if (fine) h1.style.cursor = `${pickaxeArt(2)} 6 6, pointer`;
     h1.classList.add('pv-alive');
-    if (img.complete && img.naturalWidth) img.decode().catch(() => {}).then(cutLetters);
-    else img.addEventListener('load', () => img.decode().catch(() => {}).then(cutLetters), { once: true });
+    img.decode().then(cutLetters, () => {
+      if (img.naturalWidth) cutLetters();
+      else readyResolve(null); // Keep the SVG title when artwork is unavailable.
+    });
   }
-  // Start once the intro has played and the page is still, or on first contact.
-  const cancelQuiet = whenQuiet(wake, { after: performance.now() + 1200 });
 
   // ---------- Sparkle: the hidden clue ----------
   let sparkTimer = 0, onScreen = true;
@@ -486,12 +485,18 @@ export function initLogo(hero) {
     h1.addEventListener(type, e => { if (e.pointerType === 'touch') hover(-1); }, { passive: true });
   }
 
-  // Hold to mine (mine.js): loaded once the letters are cut and the page is quiet.
+  // Prepare mining with the lettering behind the loader.
   let mine = null;
   function loadMine() {
     mine ??= import('./mine.js').then(m => m.initMine(api, hero)).catch(() => { mine = null; });
   }
-  api.ready.then(() => whenQuiet(loadMine));
+  wake();
+  api.interactive = api.ready.then(logo => {
+    if (logo) {
+      loadMine();
+      return mine;
+    }
+  });
 
   // ---------- Particles: one canvas over the wordmark, drawn while any live ----------
   const pool = [];

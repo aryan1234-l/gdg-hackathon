@@ -26,7 +26,7 @@ import { createAdaptiveQualityManager } from './AdaptiveQualityManager.js';
 // frames are drawn. Throws if WebGL is unavailable.
 export function createEndWorld(canvas, {
   skinUrl = 'assets/me.png', skinBitmap = null, nebulaUrl = 'assets/end-nebula-bg.jpg', width = 1, height = 1, dpr = 1, reduced = false,
-  idle = () => new Promise(resolve => setTimeout(resolve, 0)), onReady, onStats,
+  idle = () => new Promise(resolve => setTimeout(resolve, 0)), onReady, onStats, onError,
 } = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -330,7 +330,7 @@ export function createEndWorld(canvas, {
     ready = true;
     onReady?.();
     onStats?.(stats());
-  })();
+  })().catch(onError);
 
   return {
     // The canvas's CSS size changed.

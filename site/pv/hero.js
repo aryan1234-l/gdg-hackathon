@@ -40,8 +40,8 @@ export function initHero(root) {
   initParallax(hero);
   initDepth(hero);
   initSnow(hero);
-  initLogo(hero);
-  return { ready };
+  const logo = initLogo(hero);
+  return { ready: Promise.all([ready, logo?.interactive]) };
 }
 
 // The pictures the winter scene shows on this screen. Wide screens get the

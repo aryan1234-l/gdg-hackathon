@@ -8,18 +8,11 @@ export function initAbout(root) {
   const grid = section.querySelector('.pv-about-grid');
   const panel = section.querySelector('.pv-about-panel');
   const desktop = matchMedia('(min-width: 900px) and (min-height: 560px) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    loadEntrance().catch(err => console.warn('About scroll entrance:', err));
-  }, { rootMargin: '20% 0px' });
-
   function watch() {
-    if (desktop.matches) observer.observe(section);
-    else observer.disconnect();
+    if (desktop.matches) return loadEntrance().catch(err => console.warn('About scroll entrance:', err));
   }
   desktop.addEventListener('change', watch);
-  watch();
+  return watch();
 
   async function loadEntrance() {
     desktop.removeEventListener('change', watch);

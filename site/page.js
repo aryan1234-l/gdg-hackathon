@@ -36,12 +36,14 @@ function createLoader() {
   }
   draw();
 
+  let onComplete;
   function advance(now) {
     const duration = target === 100 ? 140 : 320;
     const t = Math.min(1, Math.max(0, now - start) / duration);
     value = target - (target - from) * (1 - t) ** 3;
     draw();
     frame = t < 1 ? requestAnimationFrame(advance) : 0;
+    if (!frame && target === 100) onComplete?.();
   }
 
   return (fraction, label) => {
@@ -57,20 +59,29 @@ function createLoader() {
     start = performance.now();
     from = value;
     if (!frame) frame = requestAnimationFrame(advance);
+    if (target === 100) return new Promise(resolve => { onComplete = resolve; });
   };
 }
 
 // Let the browser paint the loader between DOM creation, layout and WebGL setup.
 const yieldTask = () => window.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0));
 
-async function finishLoader(setLoader) {
-  const loader = document.getElementById('loading');
-  setLoader(1, 'Opening PeakHacks…');
+async function finishLoader(setLoader, land) {
+  const loader = document.querySelector('html.pv-boot #loading');
+  await document.fonts.ready;
+  await setLoader(1, 'Opening PeakHacks…');
   await new Promise(requestAnimationFrame);
   resetGovernor(1800);
-  loader?.classList.add('done');
   document.documentElement.classList.remove('pv-loading');
+  // Restore the intended position only after fonts and pinned stages have
+  // settled. Never reset a visitor returning via browser history.
+  if (location.hash) land?.();
+  else if (loader && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+    document.body.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
   measure();
+  loader?.classList.add('done');
   if (loader) setTimeout(() => loader.remove(), reduced ? 0 : 560);
 }
 
@@ -81,10 +92,7 @@ async function prepareRunner(root) {
       import('./pv/mascot.js'),
       import('@engine/world/avatar.js').then(({ preloadSkin }) => preloadSkin(config.skin)),
     ]);
-    // Context creation can block the main thread on a cold GPU. Give the
-    // hero a paint opportunity first, with a deadline for busy devices.
-    if (window.requestIdleCallback) await new Promise(resolve => requestIdleCallback(resolve, { timeout: 350 }));
-    else await yieldTask();
+    await yieldTask();
     const api = await m.initMascot(root, { skin: config.skin });
     (window.__pv ??= {}).mascot = api;
     if (!api) root.classList.add('no-mascot');
@@ -106,15 +114,11 @@ export async function initPageView() {
   const root = buildLanding();
   if (reduced) root.classList.add('no-mascot');
   const hero = initHero(root);
-  const title = root.querySelector('.pv-wordmark-img');
-  const artwork = Promise.allSettled([hero.ready, title.decode(), document.fonts.ready]);
-  setLoader(0.55, 'Loading artwork & skins…');
-
-  // Paint the first viewport before laying out the longer, offscreen sections.
-  const intro = artwork.then(() => finishLoader(setLoader));
+  setLoader(0.32, 'Loading artwork & skins…');
   await yieldTask();
   buildSections(root, config.mailbox?.email || '');
   const runner = prepareRunner(root);
+  const artwork = preloadPageAssets(root, setLoader);
   split(root);
   reveal(root);
   tilt(root);
@@ -127,12 +131,17 @@ export async function initPageView() {
   initEmbers(root);
   new ResizeObserver(measure).observe(root);
 
-  // The full-screen intro waits for the first viewport. The navigation line
-  // tracks the rest of the same preload, including both page-view renderers.
-  await preloadPageAssets(root, [runner, sections.ready, intro]);
+  // The loader is the only progress indicator. Keep both renderers, the
+  // interactive book and image decoding in the same startup transaction.
+  await Promise.all([hero.ready, artwork]);
+  setLoader(0.88, 'Preparing the expedition…');
+  await runner;
+  setLoader(0.94, 'Preparing the expedition…');
+  await sections.ready;
+  await finishLoader(setLoader, sections.land);
 }
 
-async function preloadPageAssets(root, assets) {
+async function preloadPageAssets(root, setLoader) {
   const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
   const backgrounds = [
     `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
@@ -141,25 +150,32 @@ async function preloadPageAssets(root, assets) {
     'assets/legacy-bg.webp',
     'assets/tracks-autumn-bg.webp',
     'assets/end-nebula-bg.jpg',
+    'assets/hero-winter/far.webp',
+    'assets/about-ledge.svg',
+    'assets/about-snow.svg',
+    'assets/journal-grain.svg',
+    'assets/expedition-ridge.svg',
+    'assets/ui/deepslate-tile.webp',
   ];
-  const images = new Map();
-  for (const img of root.querySelectorAll('img[src]')) {
-    if (img.classList.contains('pv-wordmark-img')) continue;
+  const images = [...root.querySelectorAll('img[src]')];
+  for (const img of images) {
     if (img.loading === 'lazy') img.loading = 'eager';
-    images.set(img.currentSrc || img.src, img);
   }
   for (const src of backgrounds) {
     const img = new Image();
     img.decoding = 'async';
-    img.fetchPriority = 'low';
     img.src = src;
-    images.set(img.src, img);
+    images.push(img);
   }
-  for (const img of images.values()) assets.push(img.decode());
-
-  const bar = root.querySelector('.pv-progress');
   let done = 0;
-  const bump = () => bar?.style.setProperty('--loaded', String(++done / assets.length));
-  await Promise.all(assets.map(asset => Promise.resolve(asset).then(bump, bump)));
-  bar?.classList.add('is-loaded');
+  await Promise.all(images.map(async img => {
+    // Wait for the selected <picture> source, including after a resize.
+    try { await img.decode(); } catch {
+      if (!img.complete) await new Promise(resolve => {
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      });
+    }
+    setLoader(.32 + .52 * ++done / images.length, 'Loading artwork & skins…');
+  }));
 }

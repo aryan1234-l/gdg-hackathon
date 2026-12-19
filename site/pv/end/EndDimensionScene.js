@@ -58,19 +58,26 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png', onReady:
   };
 
   const onPage = async (skinBitmap = null) => {
-    const { createEndWorld } = await import('./EndWorld.js');
-    if (disposed) {
-      skinBitmap?.close?.();
-      return;
-    }
-    let world;
-    try {
-      world = createEndWorld(canvas, { ...options, skinBitmap, idle: idleFrame, onReady, onStats });
-    } catch (err) {
-      skinBitmap?.close?.();
+    // Failed imports and asynchronous shader errors must also settle the
+    // loading gate. The section has a static nebula background as fallback.
+    const onError = err => {
       console.warn('End Dimension WebGL unavailable:', err);
+      scene?.dispose();
+      scene = null;
       canvas.remove();
       notifyReady?.();
+    };
+    let world;
+    try {
+      const { createEndWorld } = await import('./EndWorld.js');
+      if (disposed) {
+        skinBitmap?.close?.();
+        return;
+      }
+      world = createEndWorld(canvas, { ...options, skinBitmap, idle: idleFrame, onReady, onStats, onError });
+    } catch (err) {
+      skinBitmap?.close?.();
+      onError(err);
       return;
     }
     let visible = false, hidden = false;

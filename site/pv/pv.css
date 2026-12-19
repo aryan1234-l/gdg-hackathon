@@ -858,11 +858,9 @@ body.pv-on [data-split].in .pv-ch {
 /* ---------- Top bar ----------
    A soft pill that sits back from the page: translucent fill, hairline rim,
    text-only links. Each section sets one biome on the bar (sections.js), and
-   the biome sets four colours that the bar, the menu and the progress line
-   share. Hover and the active pill move only transforms and opacity. */
+   the biome sets four colours that the bar and menu share. Hover and the active pill move only transforms and opacity. */
 .pv-bar,
-.pv-bar ~ .pv-menu,
-.pv-bar ~ .pv-progress {
+.pv-bar ~ .pv-menu {
   --acc: #7dd3fc;
   --acc2: #38bdf8;
   --ink: #e0f2fe;
@@ -870,8 +868,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="aurora"],
-.pv-bar[data-biome="aurora"] ~ .pv-menu,
-.pv-bar[data-biome="aurora"] ~ .pv-progress {
+.pv-bar[data-biome="aurora"] ~ .pv-menu {
   --acc: #5eead4;
   --acc2: #38bdf8;
   --ink: #ccfbf1;
@@ -879,8 +876,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="cherry"],
-.pv-bar[data-biome="cherry"] ~ .pv-menu,
-.pv-bar[data-biome="cherry"] ~ .pv-progress {
+.pv-bar[data-biome="cherry"] ~ .pv-menu {
   --acc: #f9a8d4;
   --acc2: #f472b6;
   --ink: #ffe4f0;
@@ -888,8 +884,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="vault"],
-.pv-bar[data-biome="vault"] ~ .pv-menu,
-.pv-bar[data-biome="vault"] ~ .pv-progress {
+.pv-bar[data-biome="vault"] ~ .pv-menu {
   --acc: #fcd34d;
   --acc2: #f59e0b;
   --ink: #fef9c3;
@@ -897,8 +892,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="iron"],
-.pv-bar[data-biome="iron"] ~ .pv-menu,
-.pv-bar[data-biome="iron"] ~ .pv-progress {
+.pv-bar[data-biome="iron"] ~ .pv-menu {
   --acc: #cbd5e1;
   --acc2: #60a5fa;
   --ink: #f1f5f9;
@@ -906,8 +900,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="amethyst"],
-.pv-bar[data-biome="amethyst"] ~ .pv-menu,
-.pv-bar[data-biome="amethyst"] ~ .pv-progress {
+.pv-bar[data-biome="amethyst"] ~ .pv-menu {
   --acc: #d8b4fe;
   --acc2: #c084fc;
   --ink: #f3e8ff;
@@ -915,8 +908,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="moss"],
-.pv-bar[data-biome="moss"] ~ .pv-menu,
-.pv-bar[data-biome="moss"] ~ .pv-progress {
+.pv-bar[data-biome="moss"] ~ .pv-menu {
   --acc: #86efac;
   --acc2: #22c55e;
   --ink: #dcfce7;
@@ -924,8 +916,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="forge"],
-.pv-bar[data-biome="forge"] ~ .pv-menu,
-.pv-bar[data-biome="forge"] ~ .pv-progress {
+.pv-bar[data-biome="forge"] ~ .pv-menu {
   --acc: #fdba74;
   --acc2: #f97316;
   --ink: #ffedd5;
@@ -933,8 +924,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="nether"],
-.pv-bar[data-biome="nether"] ~ .pv-menu,
-.pv-bar[data-biome="nether"] ~ .pv-progress {
+.pv-bar[data-biome="nether"] ~ .pv-menu {
   --acc: #f0abfc;
   --acc2: #f59e0b;
   --ink: #fae8ff;
@@ -942,8 +932,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="end"],
-.pv-bar[data-biome="end"] ~ .pv-menu,
-.pv-bar[data-biome="end"] ~ .pv-progress {
+.pv-bar[data-biome="end"] ~ .pv-menu {
   --acc: #c4b5fd;
   --acc2: #5eead4;
   --ink: #ede9fe;
@@ -1259,42 +1248,6 @@ html.pv-lite .pv-bar:not(.is-top) {
 .pv-burger[aria-expanded="true"] i:last-child {
   top: 20px;
   transform: rotate(-45deg);
-}
-
-.pv-progress {
-  position: fixed;
-  z-index: 61;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  pointer-events: none;
-}
-
-/* At the top, report background loading without covering the page.
-   Once the visitor scrolls, the same track shows reading progress. */
-.pv-bar.is-top~.pv-progress::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform-origin: left;
-  transform: scaleX(var(--loaded, 0));
-  background: linear-gradient(90deg, var(--acc), var(--acc2));
-  opacity: .7;
-  transition: transform .2s, opacity .3s;
-}
-
-.pv-progress.is-loaded::before {
-  opacity: 0;
-}
-
-.pv-progress i {
-  display: block;
-  height: 100%;
-  transform-origin: left;
-  transform: scaleX(0);
-  background: linear-gradient(90deg, var(--acc), var(--acc2));
-  opacity: .85;
 }
 
 /* Menu for narrow screens: a card under the bar over a dimmed page. */
@@ -8349,11 +8302,15 @@ html.pv-lite .pv-boss-souls {
 
 @media (hover: none) and (max-width: 760px) {
 
-  .pv-off *:not(.pv-slot),
-  .pv-off *:not(.pv-slot)::before,
-  .pv-off *:not(.pv-slot)::after {
-    transform: none !important;
-    will-change: auto !important;
+  /* Keep the measured geometry and page turns intact when sections re-enter. */
+  body.pv-on [data-r].in {
+    animation-duration: .42s;
+    animation-delay: min(calc(var(--i, 0) * 32ms), 96ms);
+  }
+
+  body.pv-on [data-split].in .pv-ch {
+    animation-duration: .4s;
+    animation-delay: min(calc(var(--c) * 12ms), 150ms);
   }
 }
 
@@ -9279,7 +9236,7 @@ html.pv-lite .pv-boss-souls {
   }
 
   .pv-hero {
-    min-height: clamp(540px, 84svh, 740px);
+    min-height: max(540px, 100svh);
     padding-top: calc(var(--bar) + 26px);
     padding-bottom: 58px;
     display: flex;

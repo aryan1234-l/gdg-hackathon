@@ -75,16 +75,18 @@ export function reveal(root) {
     for (const el of els) { el.classList.add('in'); if (el.matches('[data-count]')) el.textContent = el.textContent; }
     return;
   }
+  const mobile = matchMedia('(hover: none) and (max-width: 760px)').matches;
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const el = e.target;
       el.classList.add('in');
       if (el.matches('[data-count]')) countUp(el, { onDone: () => el.classList.add('counted') });
-      if (el.matches('[data-scramble]')) scramble(el);
+      if (!mobile && el.matches('[data-scramble]')) scramble(el);
       io.unobserve(el);
     }
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+  }, mobile ? { rootMargin: '180px 0px', threshold: 0 }
+    : { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
   for (const el of els) io.observe(el);
 }
 
