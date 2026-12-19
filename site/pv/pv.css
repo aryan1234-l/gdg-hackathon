@@ -6222,7 +6222,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   display: none;
 }
 
-/* ---------- Team (Stronghold Guild Hall) ---------- */
+/* ---------- Team (Stronghold Guild Hall & Powered-Rail Roster) ---------- */
 .pv-crew {
   overflow-x: clip;
   padding: clamp(92px, 14vh, 150px) 0 clamp(96px, 14vh, 150px);
@@ -6340,86 +6340,86 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 .pv-crew-head .pv-sub {
-  max-width: 100%;
-  text-wrap: balance;
   color: #e8e9f5;
   text-shadow: 0 2px 8px rgba(0, 0, 0, .92);
 }
 
-/* The two center cards straddle the midpoint. The mascot balances the odd card. */
-.pv-crew-fan {
-  --step: min(9.35vw, 202px);
+.pv-film {
   position: relative;
   z-index: 2;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #777ab0 transparent;
-  user-select: none;
-}
-
-.pv-crew-row {
-  display: flex;
-  align-items: flex-start;
-  width: max-content;
-  margin-inline: auto;
-  padding: 52px calc(var(--step) * .32) calc(var(--step) * .94);
+  margin-top: clamp(220px, 32vh, 300px);
 }
 
 .pv-slot-crew {
-  order: -100;
-  width: var(--step);
-  height: calc(var(--step) * 1.05);
-  align-self: flex-end;
+  position: absolute;
+  right: clamp(24px, 14vw, 220px);
+  bottom: calc(100% - 4px);
+  width: 200px;
+  height: clamp(145px, 22vh, 215px);
+  z-index: 3;
 }
 
-.pv-player {
-  --tilt: calc(var(--side) * var(--tier) * 3.5deg);
-  --drop: calc(var(--step) * var(--tier) * (var(--tier) + 1) * .032);
-  order: calc(var(--side) * (var(--tier) + 1));
-  rotate: var(--tilt);
-  translate: 0 var(--drop);
+/* Minecraft Powered-Rail Minecart Gallery Track */
+.pv-film-strip {
   position: relative;
-  margin: 0 4px;
-  width: calc(var(--step) - 8px);
-  text-align: center;
-  transition: translate .35s var(--ease), rotate .35s var(--ease), scale .35s var(--ease);
+  overflow: hidden;
+  padding: 36px 0 32px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .02) 0 2px, transparent 2px 32px),
+    linear-gradient(180deg, rgba(16, 19, 26, .92), rgba(22, 25, 34, .95) 50%, rgba(14, 17, 24, .92));
+  border-block: 3px solid #2d3340;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08), inset 0 -2px 0 rgba(0, 0, 0, .65), 0 18px 42px -12px rgba(0, 0, 0, .85);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pv-player:hover {
-    z-index: 3;
-    translate: 0 calc(var(--drop) - 16px);
-    rotate: 0deg;
-    scale: 1.08;
-  }
+.pv-film-strip.is-drag {
+  cursor: grabbing;
 }
 
-@media (max-width: 1279px) {
-  .pv-crew-fan {
-    --step: clamp(142px, 42vw, 184px);
-    cursor: grab;
-  }
+/* Oak Rail Sleepers + Iron Rails + Pulsing Redstone Nodes */
+.pv-film-strip::before,
+.pv-film-strip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background:
+    linear-gradient(180deg, transparent 2px, #94a3b8 2px 4px, transparent 4px 10px, #94a3b8 10px 12px, transparent 12px),
+    repeating-linear-gradient(90deg, transparent 0 18px, #dc2626 18px 24px, transparent 24px 56px),
+    repeating-linear-gradient(90deg, #5c3a1e 0 10px, transparent 10px 28px);
+}
 
-  .pv-crew-fan:active {
-    cursor: grabbing;
-  }
+.pv-film-strip::before {
+  top: 6px;
+}
 
-  .pv-slot-crew {
-    display: none;
-  }
+.pv-film-strip::after {
+  bottom: 6px;
+}
+
+.pv-film-track {
+  display: flex;
+  gap: 22px;
+  width: max-content;
+  padding: 6px 12px 4px;
+  will-change: transform;
 }
 
 /* Hierarchical Minecraft Mob Themes (no mob names shown in UI) */
 .pv-player[data-rank="r1"] {
-  --t-surface: #241c12;
-  --t-surface2: #3d2c19;
-  --t-border: #dfab43;
-  --t-hi: #ffe799;
-  --t-lo: #855121;
-  --t-accent: #fff2b2;
-  --t-role: #ffdf87;
-  --t-drip: repeating-linear-gradient(90deg, #d59636 0 12px, #f5ce70 12px 20px, transparent 20px 28px);
+  --t-surface: #1b1029;
+  --t-surface2: #241538;
+  --t-border: #7e22ce;
+  --t-hi: #e879f9;
+  --t-lo: #3b0764;
+  --t-accent: #f5d0fe;
+  --t-role: #fef08a;
+  --t-drip: repeating-linear-gradient(90deg, #9333ea 0 12px, #d946ef 12px 20px, transparent 20px 28px);
 }
 
 .pv-player[data-rank="r2"] {
@@ -6440,7 +6440,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   --t-hi: #e2e8f0;
   --t-lo: #334155;
   --t-accent: #f1f5f9;
-  --t-role: #cddff7;
+  --t-role: #fca5a5;
   --t-drip: repeating-linear-gradient(90deg, #4ade80 0 8px, transparent 8px 18px, #ef4444 18px 24px, transparent 24px 32px);
 }
 
@@ -6488,6 +6488,20 @@ html.pv-lite .pv-bar:not(.is-top) {
   --t-drip: repeating-linear-gradient(90deg, #9333ea 0 12px, #d946ef 12px 20px, transparent 20px 28px);
 }
 
+/* Role borders are independent of the original card art and crest. */
+.pv-player[data-role="Lead"],
+.pv-player[data-role="Student Coordinator"] {
+  --t-border: #dfab43;
+  --t-hi: #ffe799;
+  --t-lo: #855121;
+}
+
+.pv-player[data-role="Co-Lead"] {
+  --t-border: #94a3b8;
+  --t-hi: #e2e8f0;
+  --t-lo: #334155;
+}
+
 .pv-player-crest .pv-crew-crest-img {
   display: block;
   width: 100%;
@@ -6499,7 +6513,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 .pv-player[data-rank="wither"] .pv-player-crest {
-  width: 56%;
+  width: 112px;
   margin-bottom: -7px;
   filter: drop-shadow(0 3px 0 #090b10) drop-shadow(0 0 6px rgba(192, 132, 252, .45));
 }
@@ -6541,9 +6555,9 @@ html.pv-lite .pv-bar:not(.is-top) {
   top: -22px;
   left: 50%;
   z-index: 2;
-  width: min(100%, 160px);
+  width: 160px;
   height: 84px;
-  translate: -50% 0;
+  margin-left: -80px;
   pointer-events: none;
   background: radial-gradient(closest-side, rgba(192, 132, 252, .6), rgba(147, 51, 234, .22) 55%, transparent);
   opacity: .4;
@@ -6568,6 +6582,18 @@ html.pv-lite .pv-bar:not(.is-top) {
   height: 2px;
   background: #f5f3ff;
   box-shadow: 4px 0 #f5f3ff;
+}
+
+.pv-player[data-rank="wither"] .pv-player-tag {
+  background: rgba(12, 8, 20, .92);
+  border-color: #7e22ce;
+  color: #e9d5ff;
+}
+
+.pv-player[data-rank="wither"] .pv-player-tag i {
+  background: #c084fc;
+  box-shadow: 0 0 6px #c084fc;
+  animation: pv-boss-blink 1.6s steps(1, end) infinite;
 }
 
 .pv-player[data-rank="wither"] .pv-player-portrait {
@@ -6681,6 +6707,10 @@ html.pv-lite .pv-bar:not(.is-top) {
   to { opacity: 1; }
 }
 
+@keyframes pv-boss-blink {
+  50% { opacity: .25; }
+}
+
 @keyframes pv-boss-shine {
   0%, 55% { transform: translateX(-120%); }
   100% { transform: translateX(450%); }
@@ -6694,7 +6724,8 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 html.pv-lite .pv-boss-aura,
 html.pv-lite .pv-boss-halo,
-html.pv-lite .pv-boss-bar i {
+html.pv-lite .pv-boss-bar i,
+html.pv-lite .pv-player[data-rank="wither"] .pv-player-tag i {
   animation: none;
 }
 
@@ -6710,7 +6741,8 @@ html.pv-lite .pv-boss-souls {
 @media (prefers-reduced-motion: reduce) {
   .pv-boss-aura,
   .pv-boss-halo,
-  .pv-boss-bar i {
+  .pv-boss-bar i,
+  .pv-player[data-rank="wither"] .pv-player-tag i {
     animation: none;
   }
 
@@ -6732,10 +6764,20 @@ html.pv-lite .pv-boss-souls {
     url("../../assets/ui/deepslate-tile.webp") center / 92px 92px;
 }
 
+.pv-player {
+  position: relative;
+  margin: 0;
+  width: 222px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
 .pv-player-crest {
   position: relative;
   z-index: 3;
-  width: 52%;
+  width: 92px;
   margin: 0 auto -6px;
   pointer-events: none;
   filter: drop-shadow(0 3px 0 #090b10);
@@ -6751,7 +6793,7 @@ html.pv-lite .pv-boss-souls {
 .pv-player-frame {
   position: relative;
   z-index: 2;
-  padding: 10px 6px 9px;
+  padding: 12px 10px 12px;
   border-radius: 2px;
   background:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 14px),
@@ -6786,6 +6828,41 @@ html.pv-lite .pv-boss-souls {
   border-color: var(--t-hi);
 }
 
+.pv-player-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 3px 7px;
+  border-radius: 2px;
+  background: #0b0d12;
+  border: 1px solid var(--t-border);
+  font: 600 9px/1 var(--f-label);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--t-accent);
+}
+
+.pv-player-tag i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: #4ade80;
+  box-shadow: 0 0 6px #4ade80;
+}
+
+.pv-player.is-tba .pv-player-tag {
+  color: #94a3b8;
+  border-color: #334155;
+}
+
+.pv-player.is-tba .pv-player-tag i {
+  background: #f59e0b;
+  box-shadow: 0 0 6px #f59e0b;
+}
+
+/* Oak Item-Frame Portrait Window */
 .pv-player-portrait {
   position: relative;
   overflow: hidden;
@@ -6831,23 +6908,25 @@ html.pv-lite .pv-boss-souls {
 }
 
 .pv-player figcaption {
-  padding-top: 10px;
-  display: grid;
-  gap: 5px;
-  text-wrap: balance;
+  padding: 11px 4px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .pv-player figcaption b {
-  font: 700 clamp(12px, .94vw, 16px)/1.22 var(--f-body);
-  min-height: 2lh;
-  align-content: center;
-  color: #fff;
+  font: 700 13px/1.25 var(--f-body);
+  letter-spacing: -.01em;
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pv-player figcaption span {
-  font: 600 clamp(10px, .74vw, 12px)/1.25 var(--f-label);
-  min-height: 2lh;
-  align-content: center;
+  font: 600 10px/1.3 var(--f-label);
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--t-role);
 }
@@ -8545,6 +8624,7 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-boss-halo,
 .pv-off .pv-boss-bar i,
 .pv-off .pv-boss-souls i,
+.pv-off .pv-player[data-rank="wither"] .pv-player-tag i,
 .pv-off .pv-quest-icon,
 .pv-off .pv-quest-orb::before,
 .pv-off .pv-partners-cherry-glow,
@@ -9445,6 +9525,7 @@ html.pv-lite .pv-boss-souls {
     background: linear-gradient(var(--grove-dusk), transparent);
   }
 
+  .pv-film-strip,
   .pv-crew-wrap-bg,
   .pv-past-bg,
   .pv-awards-wrap-bg,
@@ -9971,6 +10052,37 @@ html.pv-lite .pv-boss-souls {
     padding: 15px 15px 14px;
   }
 
+  .pv-film {
+    margin-top: clamp(200px, 28vh, 250px);
+  }
+
+  .pv-slot-crew {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: 120px;
+    height: clamp(118px, 16vh, 148px);
+  }
+
+  .pv-player {
+    width: 172px;
+  }
+
+  .pv-player-crest {
+    width: 74px;
+    margin-bottom: -5px;
+  }
+
+  .pv-player[data-rank="wither"] .pv-player-crest {
+    width: 88px;
+    margin-bottom: -6px;
+  }
+
+  .pv-boss-halo {
+    width: 124px;
+    margin-left: -62px;
+  }
+
   .pv-boss-bar {
     height: 7px;
     margin-top: 8px;
@@ -10168,6 +10280,17 @@ html.pv-lite .pv-boss-souls {
 }
 
 /* ---------- Motion enhancements ---------- */
+/* Team: the strip curves like a drum (sections.js sets each card's transform). */
+.pv-player {
+  transform: perspective(1100px);
+  transition: border-color .3s, box-shadow .3s, translate .45s var(--ease), scale .45s var(--ease);
+}
+
+.pv-player:hover {
+  translate: 0 -10px;
+  scale: 1.04;
+}
+
 /* Sponsors: logo marks bob; a glint sweeps each card now and then. */
 .pv-logo-mark {
   animation: pv-bob 4.5s ease-in-out infinite;

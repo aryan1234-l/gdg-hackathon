@@ -388,40 +388,80 @@ function awards(root) {
   }
 }
 
-// ---------- Team: fixed fan, horizontally scrollable on narrow screens ----------
+// ---------- Team: film strip that drifts, speeds up with scrolling, and drags ----------
 function crew(root) {
   const sec = $('.pv-crew', root);
-  if (!sec) return;
-  initCrewFx(sec);
-  const media = $('.pv-crew-media', sec);
-  if (!reduced && media) {
-    track(sec, p => media.style.setProperty('--crew-p', p.toFixed(4)), { viewport: true });
+  if (sec) {
+    initCrewFx(sec);
+    const media = $('.pv-crew-media', sec);
+    if (!reduced && media) {
+      track(sec, p => media.style.setProperty('--crew-p', p.toFixed(4)), { viewport: true });
+    }
   }
-  for (const c of $$('canvas[data-face]', sec)) {
+  const strip = $('.pv-film-strip', root), trackEl = $('.pv-film-track', root);
+  if (!strip) return;
+  for (const c of $$('canvas[data-face]', strip)) {
     portrait(c, c.dataset.face);
+    const img = new Image(); // no width/height attributes: the card's CSS sizes it
+    img.alt = ''; img.decoding = 'async'; img.src = c.toDataURL();
+    c.replaceWith(img); // an image needs no layer of its own; a canvas does
   }
-
-  const fan = $('.pv-crew-fan', sec);
-  const [lead, student] = $$('.pv-player', fan);
-  if (!student) return;
-  // Measure the seam between the two upright cards, even with an odd roster.
-  function centerPair() {
-    const center = (lead.offsetLeft + lead.offsetWidth + student.offsetLeft) / 2;
-    fan.scrollLeft = center - fan.clientWidth / 2;
-    fan.tabIndex = fan.scrollWidth > fan.clientWidth ? 0 : -1;
-  }
-  new ResizeObserver(centerPair).observe(fan);
-
-  // Touch and trackpad use native horizontal scrolling. Mouse users can drag.
-  let start;
-  fan.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse' || e.button !== 0 || fan.scrollWidth <= fan.clientWidth) return;
-    start = fan.scrollLeft + e.clientX;
-    fan.setPointerCapture(e.pointerId);
+  let x = null, drag = null, vx = 0, skew = 0, visible = false;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(strip);
+  const trackW = widthOf(trackEl);
+  const third = () => trackW() / 3;
+  // Cards curve round like a rolling drum: each turns and recedes by its
+  // distance from the middle of the strip (positions cached, no layout reads).
+  const cards = $$('.pv-player', trackEl);
+  const lead = cards.findIndex(card => card.dataset.role === 'Lead');
+  let offs = [], half = 1;
+  const clampedCard = cards.map(() => false);
+  const cache = () => { offs = cards.map(c => c.offsetLeft + c.offsetWidth / 2); half = strip.clientWidth / 2; };
+  cache();
+  addEventListener('resize', cache);
+  addEventListener('load', cache);
+  const curve = () => {
+    if (reduced || state.vw <= 760) {
+      if (clampedCard.some(Boolean)) {
+        for (let i = 0; i < cards.length; i++) { cards[i].style.transform = ''; clampedCard[i] = false; }
+      }
+      return;
+    }
+    for (let i = 0; i < cards.length; i++) {
+      const rawD = (x + offs[i] - half) / half;
+      const d = clamp(rawD, -1.4, 1.4);
+      const isEdge = Math.abs(rawD) >= 1.4;
+      if (isEdge && clampedCard[i]) continue;
+      clampedCard[i] = isEdge;
+      cards[i].style.transform = `perspective(1100px) translateZ(${(-Math.abs(d) * 70).toFixed(1)}px) rotateY(${(-d * 26).toFixed(2)}deg)`;
+    }
+  };
+  onFrame(dt => {
+    if (!visible || document.hidden) return false;
+    // Start between the Lead and Student Coordinator, then let the strip drift as usual.
+    if (x === null) x = lead >= 0 && lead + 1 < offs.length ? half - (offs[lead] + offs[lead + 1]) / 2 : 0;
+    const boost = clamp(state.vy / 1800, -2.5, 2.5);
+    if (!drag) {
+      vx += ((reduced ? 0 : -38 - Math.abs(boost) * 260) - vx) * Math.min(1, dt * 4);
+      x += vx * dt;
+    }
+    const w = third();
+    if (w > 0) { while (x <= -w) x += w; while (x > 0) x -= w; }
+    skew += ((reduced ? 0 : -boost * 6) - skew) * Math.min(1, dt * 6);
+    trackEl.style.transform = `translate3d(${x}px,0,0) skewX(${skew.toFixed(2)}deg)`;
+    curve();
+    signals.railV = drag ? 0 : vx;
+    return true;
   });
-  fan.addEventListener('pointermove', e => {
-    if (fan.hasPointerCapture(e.pointerId) && e.pointerType === 'mouse') fan.scrollLeft = start - e.clientX;
+  strip.addEventListener('pointerdown', e => {
+    drag = { x0: e.clientX, start: x, t: performance.now() };
+    strip.setPointerCapture(e.pointerId);
+    strip.classList.add('is-drag');
   });
+  strip.addEventListener('pointermove', e => { if (drag) x = drag.start + (e.clientX - drag.x0); });
+  const end = () => { if (!drag) return; drag = null; strip.classList.remove('is-drag'); };
+  strip.addEventListener('pointerup', end);
+  strip.addEventListener('pointercancel', end);
 }
 
 // ---------- Past events: vertical scroll drives a horizontal rail (wide screens) ----------
