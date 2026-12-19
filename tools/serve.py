@@ -6,7 +6,7 @@
 #   With no port, the OS picks a free one and the browser opens that address.
 #   --lan also lets phones on the same Wi-Fi open it (and anyone else on that network, while it runs).
 #   The chosen address is printed, and written to tools/.serve-url for the checks.
-import functools, http.server, os, pathlib, shutil, signal, socket, subprocess, sys, threading, webbrowser
+import functools, gzip, http.server, os, pathlib, shutil, signal, socket, subprocess, sys, threading, webbrowser
 
 args = [a for a in sys.argv[1:] if a != '--lan']
 lan = '--lan' in sys.argv[1:]
@@ -16,8 +16,19 @@ url_file = root / 'tools' / '.serve-url'
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     left = None  # bytes still to send for a range reply
+    compress = False
+
+    def send_header(self, keyword, value):
+        # Keep SimpleHTTPRequestHandler's directory, MIME and 304 handling.
+        # HTTP/1.0 closes the stream after the compressed body.
+        if keyword == 'Content-Length' and self.compress:
+            return
+        super().send_header(keyword, value)
 
     def end_headers(self):
+        if self.compress:
+            self.send_header('Content-Encoding', 'gzip')
+        self.send_header('Vary', 'Accept-Encoding')
         self.send_header('Cache-Control', 'no-cache')
         if self.path.split('?', 1)[0] in ['/homecraft.json', '/examples/terry-home/homecraft.json']:
             self.send_header('Access-Control-Allow-Origin', '*')
@@ -26,6 +37,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def send_head(self):
         spec = self.headers.get('Range', '')
         path = self.translate_path(self.path)
+        # Match the production build for text. Never compress byte ranges.
+        self.compress = False
+        if not spec and 'gzip' in self.headers.get('Accept-Encoding', '').lower().replace(' ', '').split(','):
+            target = os.path.join(path, 'index.html') if path.endswith('/') else path
+            self.compress = target.endswith(('.html', '.css', '.js', '.svg', '.json')) and os.path.isfile(target)
         if not spec.startswith('bytes=') or not os.path.isfile(path):
             return super().send_head()
         first, _, last = spec[6:].split(',')[0].strip().partition('-')
@@ -58,6 +74,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return f
 
     def copyfile(self, source, outputfile):
+        if self.compress:
+            with gzip.GzipFile(fileobj=outputfile, mode='wb', compresslevel=5, mtime=0) as stream:
+                shutil.copyfileobj(source, stream)
+            return
         if self.left is None:
             return super().copyfile(source, outputfile)
         while self.left > 0:
