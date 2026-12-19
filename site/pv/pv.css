@@ -7,6 +7,14 @@ body.pv-on {
   --bg3: #292d26;
   --winter-night: #0b1a29;
   --grove-dusk: #241729;
+  --vault-edge: #17141c;
+  --hall-edge: #0f141b;
+  --maze-edge: #100c1c;
+  --cavern-edge: #10151e;
+  --trail-edge: #101c1d;
+  --stats-edge: #191b17;
+  --contact-edge: #19121d;
+  --portal-edge: #07050c;
   --card: rgba(30, 19, 15, .72);
   --card2: rgba(18, 12, 10, .86);
   --line: rgba(178, 184, 156, .23);
@@ -534,43 +542,46 @@ body.pv-on [data-to] {
 }
 
 .pv-past {
-  background:
-    radial-gradient(64% 46% at 50% 48%, rgba(124, 58, 237, .15), transparent 72%),
-    radial-gradient(50% 40% at 22% 54%, rgba(168, 85, 247, .10), transparent 72%),
-    linear-gradient(180deg, transparent 0%, rgba(18, 9, 32, .52) 20%, rgba(18, 9, 32, .48) 80%, transparent 100%);
+  --entry: var(--maze-edge);
+  --exit: var(--cavern-edge);
 }
 
 .pv-legacy {
   background: var(--bg);
 }
 
-.pv-legacy-wrap-bg {
+/* Adjacent scenes share an opaque edge color. Only the narrow strips
+   behind the content fade, including on long, pinned mobile sections. */
+.pv-scene-fade {
   position: absolute;
   inset: 0;
-  z-index: 0;
   pointer-events: none;
 }
 
-.pv-legacy-wrap-bg::before,
-.pv-legacy-wrap-bg::after {
+.pv-scene-fade::before,
+.pv-scene-fade::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
+  height: min(42%, clamp(112px, 21svh, 230px));
   z-index: 4;
   pointer-events: none;
 }
 
-.pv-legacy-wrap-bg::before {
+.pv-scene-fade::before {
   top: 0;
-  height: 200px;
-  background: linear-gradient(180deg, var(--bg) 0%, rgba(24, 27, 23, .66) 46%, transparent 100%);
+  background: linear-gradient(var(--entry), transparent);
 }
 
-.pv-legacy-wrap-bg::after {
+.pv-scene-fade::after {
   bottom: 0;
-  height: 220px;
-  background: linear-gradient(180deg, transparent 0%, rgba(24, 27, 23, .68) 56%, var(--bg) 100%);
+  background: linear-gradient(transparent, var(--exit));
+}
+
+.pv-legacy-wrap-bg {
+  z-index: 0;
+  --entry: var(--cavern-edge);
+  --exit: var(--trail-edge);
 }
 
 .pv-legacy-bg {
@@ -675,12 +686,21 @@ body.pv-on [data-to] {
 }
 
 .pv-quests {
-  background: none;
+  --entry: var(--trail-edge);
+  --exit: var(--stats-edge);
+}
+
+/* The stage can be shorter than its section on phones and in reduced motion. */
+.pv-past,
+.pv-quests {
+  background: linear-gradient(var(--entry) 12%, var(--exit) 88%);
 }
 
 .pv-numbers {
   z-index: 2;
-  background: radial-gradient(54% 48% at 50% 56%, rgba(214, 189, 134, .08), rgba(147, 51, 234, .05) 54%, transparent 86%);
+  background:
+    radial-gradient(54% 48% at 50% 52%, rgba(214, 189, 134, .08), rgba(147, 51, 234, .05) 54%, transparent 86%),
+    linear-gradient(var(--stats-edge), var(--contact-edge));
 }
 
 .pv-contact {
@@ -698,87 +718,6 @@ body.pv-on [data-to] {
   position: relative;
   padding: clamp(84px, 13vh, 150px) 0;
   overflow-x: clip;
-}
-
-/* A lava seam draws across the top of each section as it enters, with a spark running along it. */
-.pv-sec::before,
-.pv-sec::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.pv-sec::before {
-  left: 50%;
-  width: min(var(--wrap), 92%);
-  height: 1px;
-  transform: translateX(-50%) scaleX(0);
-  background: linear-gradient(90deg, transparent, rgba(255, 138, 61, .55), rgba(255, 200, 97, .7), rgba(255, 138, 61, .55), transparent);
-  transition: transform 1.6s var(--ease);
-}
-
-.pv-sec::after {
-  left: 4%;
-  width: 60px;
-  height: 3px;
-  margin-top: -1px;
-  border-radius: 3px;
-  background: radial-gradient(closest-side, #fff4dc, rgba(255, 138, 61, .8), transparent);
-  opacity: 0;
-}
-
-.pv-sec.in::before {
-  transform: translateX(-50%) scaleX(1);
-}
-
-/* No hard dividers where sections fade smoothly into one another. */
-#about::before,
-#about::after,
-#timeline::before,
-#timeline::after,
-#partners::before,
-#partners::after,
-#awards::before,
-#awards::after,
-#crew::before,
-#crew::after,
-#past::before,
-#past::after,
-#legacy::before,
-#legacy::after,
-#quests::before,
-#quests::after,
-#numbers::before,
-#numbers::after,
-#contact::before,
-#contact::after {
-  content: none;
-}
-
-.pv-sec.in::after {
-  animation: pv-spark 2.2s .3s var(--ease) both;
-}
-
-@keyframes pv-spark {
-  0% {
-    opacity: 0;
-    transform: translateX(0);
-  }
-
-  15% {
-    opacity: 1;
-  }
-
-  85% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateX(84vw);
-  }
 }
 
 .pv-kicker b {
@@ -1671,7 +1610,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   inset: 0 0 -200px;
   z-index: -2;
   pointer-events: none;
-  background: #091524;
+  background: linear-gradient(#091524 calc(100% - 200px), transparent);
 }
 
 .pv-hero-bg {
@@ -4133,13 +4072,10 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 /* ---------- Sponsors (Cherry Grove Biome Stage) ---------- */
 .pv-partners-bg {
-  position: absolute;
-  inset: -110px 0 0;
+  --entry: var(--grove-dusk);
+  --exit: var(--vault-edge);
   z-index: -1;
   overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .42) 12%, rgba(0, 0, 0, .86) 20%, #000 28%, #000 84%, rgba(0, 0, 0, .62) 94%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .42) 12%, rgba(0, 0, 0, .86) 20%, #000 28%, #000 84%, rgba(0, 0, 0, .62) 94%, transparent 100%);
 }
 
 .pv-partners-media {
@@ -4976,25 +4912,10 @@ html.pv-lite .pv-bar:not(.is-top) {
   padding: 0 0 clamp(70px, 10vh, 120px);
 }
 
-/* Extend the cave backdrop into adjacent sections with a smooth vertical mask
-   matching Hero -> About and Timeline so the vault flows seamlessly across the page. */
 .pv-awards-wrap-bg {
-  position: absolute;
-  top: -240px;
-  left: 0;
-  right: 0;
-  bottom: -200px;
+  --entry: var(--vault-edge);
+  --exit: var(--hall-edge);
   z-index: 0;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .18) 3%, rgba(0, 0, 0, .55) 6.5%, rgba(0, 0, 0, .88) 10%, #000 13.5%, #000 84%, rgba(0, 0, 0, .76) 89%, rgba(0, 0, 0, .4) 94%, rgba(0, 0, 0, .12) 97.5%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .18) 3%, rgba(0, 0, 0, .55) 6.5%, rgba(0, 0, 0, .88) 10%, #000 13.5%, #000 84%, rgba(0, 0, 0, .76) 89%, rgba(0, 0, 0, .4) 94%, rgba(0, 0, 0, .12) 97.5%, transparent 100%);
-}
-
-@media (max-width: 760px) {
-  .pv-awards-wrap-bg {
-    top: -150px;
-    bottom: -140px;
-  }
 }
 
 .pv-awards-bg {
@@ -6261,13 +6182,10 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 .pv-crew-wrap-bg {
-  position: absolute;
-  inset: -44px 0;
+  --entry: var(--hall-edge);
+  --exit: var(--maze-edge);
   z-index: -1;
-  pointer-events: none;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .52) 8%, #000 20%, #000 80%, rgba(0, 0, 0, .52) 92%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .52) 8%, #000 20%, #000 80%, rgba(0, 0, 0, .52) 92%, transparent 100%);
 }
 
 .pv-crew-bg {
@@ -6976,8 +6894,6 @@ html.pv-lite .pv-boss-souls {
   background-position: center 62%;
   background-size: cover;
   background-repeat: no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 3%, rgba(0, 0, 0, .45) 15%, #000 28%, #000 72%, rgba(0, 0, 0, .48) 86%, transparent 97%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, transparent 3%, rgba(0, 0, 0, .45) 15%, #000 28%, #000 72%, rgba(0, 0, 0, .48) 86%, transparent 97%, transparent 100%);
 }
 
 .pv-past-bg::after {
@@ -6985,6 +6901,7 @@ html.pv-lite .pv-boss-souls {
   position: absolute;
   inset: 0;
   background:
+    linear-gradient(var(--entry), transparent 23%, transparent 76%, var(--exit)),
     radial-gradient(ellipse 68% 48% at 50% 45%, rgba(18, 8, 34, .24), rgba(14, 7, 26, .42) 74%, rgba(10, 5, 20, .58) 100%),
     linear-gradient(180deg, transparent 0%, rgba(16, 8, 28, .3) 22%, rgba(16, 8, 28, .12) 48%, rgba(16, 8, 28, .22) 74%, rgba(14, 8, 24, .36) 88%, transparent 100%);
 }
@@ -7914,13 +7831,10 @@ html.pv-lite .pv-boss-souls {
 }
 
 .pv-contact-bg {
-  position: absolute;
-  inset: -110px 0 0;
+  --entry: var(--contact-edge);
+  --exit: var(--portal-edge);
   z-index: -1;
   overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .25) 18%, rgba(0, 0, 0, .74) 36%, #000 52%, #000 84%, rgba(0, 0, 0, .62) 94%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .25) 18%, rgba(0, 0, 0, .74) 36%, #000 52%, #000 84%, rgba(0, 0, 0, .62) 94%, transparent 100%);
 }
 
 .pv-contact-media {
@@ -8651,27 +8565,33 @@ html.pv-lite .pv-boss-souls {
 /* ---------- The void (End Portal Dimension footer) ---------- */
 .pv-void {
   position: relative;
-  background: #04020a;
-}
-
-/* Smooth Nether -> End dimensional mist dissolve (no hard horizontal seam). */
-.pv-void::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -110px;
-  height: 240px;
-  z-index: 4;
-  pointer-events: none;
-  background:
-    radial-gradient(64% 48% at 50% 42%, rgba(126, 34, 206, .18), rgba(45, 212, 191, .06) 54%, transparent 78%),
-    linear-gradient(180deg, transparent 0%, rgba(4, 2, 10, .72) 38%, rgba(4, 2, 10, .92) 52%, rgba(4, 2, 10, .42) 78%, transparent 100%);
+  background: var(--portal-edge);
 }
 
 .pv-void-pin {
   position: relative;
   height: 175vh;
+}
+
+/* Only shade the ends of the portal canvas as it enters and leaves. */
+.pv-void-pin::before,
+.pv-void-pin::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: clamp(100px, 18svh, 200px);
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(var(--portal-edge), transparent);
+}
+
+.pv-void-pin::before {
+  top: 0;
+}
+
+.pv-void-pin::after {
+  bottom: 0;
+  transform: scaleY(-1);
 }
 
 /* Fallback skybox background behind the Three.js WebGL canvas */
@@ -8777,8 +8697,7 @@ html.pv-lite .pv-boss-souls {
   position: relative;
   z-index: 31;
   padding: 34px 0 calc(28px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(192, 132, 252, .25);
-  background: #07050c;
+  background: var(--portal-edge);
 }
 
 .pv-foot-grid {
@@ -9487,28 +9406,9 @@ html.pv-lite .pv-boss-souls {
     transform: translate3d(0, calc((var(--partners-p, .5) - .5) * -18px), 0);
   }
 
-  /* The full-height mask is disabled on phones. Fade just the top of
-     the grove and keep the opaque image clear of the journal. */
-  .pv-partners-bg {
-    top: 0;
-  }
-
-  .pv-partners-bg::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: clamp(150px, 28svh, 240px);
-    background: linear-gradient(var(--grove-dusk), transparent);
-  }
-
   .pv-film-strip,
-  .pv-crew-wrap-bg,
-  .pv-past-bg,
-  .pv-awards-wrap-bg,
-  .pv-partners-bg,
   .pv-ticker,
-  .pv-marquee,
-  .pv-quests-stage::before {
+  .pv-marquee {
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -10533,7 +10433,7 @@ html.pv-lite body.pv-on [data-r="scale"].in {
 }
 
 
-/* Tracks quest-board autumn biome backdrop: masked at top and bottom so it melts straight into #pv::before and neighboring sections. */
+/* Fade the pinned illustration independently of the scrolling cards. */
 .pv-quests-stage {
   background: none;
   isolation: isolate;
@@ -10546,23 +10446,17 @@ html.pv-lite body.pv-on [data-r="scale"].in {
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(16, 19, 15, .44) 0%, rgba(14, 17, 14, .22) 44%, rgba(14, 18, 15, .42) 100%),
+    linear-gradient(var(--entry), transparent 20%, transparent 74%, var(--exit)),
+    linear-gradient(180deg, rgba(16, 19, 15, .44), rgba(14, 17, 14, .22) 44%, rgba(14, 18, 15, .42)),
     radial-gradient(64% 48% at 24% 20%, rgba(12, 15, 12, .56), transparent 72%),
     url("../../assets/tracks-autumn-bg.jpg") center 46% / cover no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .62) 8%, #000 18%, #000 74%, rgba(0, 0, 0, .5) 89%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .62) 8%, #000 18%, #000 74%, rgba(0, 0, 0, .5) 89%, transparent 100%);
 }
 
 @media (max-width: 760px) {
   .pv-quests-stage::before {
-    background-image:
-      linear-gradient(180deg, rgba(16, 19, 15, .56) 0%, rgba(14, 17, 14, .34) 46%, rgba(14, 18, 15, .54) 100%),
-      radial-gradient(80% 42% at 50% 18%, rgba(12, 15, 12, .54), transparent 76%),
-      url("../../assets/tracks-autumn-bg.jpg");
-    background-position: center, center, 54% center;
+    background-position: center, center, center, 54% center;
   }
 }
-
 
 /* Tracks heading: carved silver stone + glowing emerald "path" matching biome craft art */
 .pv-quests-head .pv-h {

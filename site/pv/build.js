@@ -234,7 +234,7 @@ function partnersHTML(c) {
     .map(name => `<span>${esc(name)}</span><i aria-hidden="true">✦</i>`).join('');
   return `
   <section class="pv-sec pv-partners" id="partners" data-sect="partners" data-in>
-    <div class="pv-partners-bg" aria-hidden="true">
+    <div class="pv-partners-bg pv-scene-fade" aria-hidden="true">
       <div class="pv-partners-media">
         <img class="pv-partners-img" src="assets/cherry-grove.webp" alt="" decoding="async" fetchpriority="low">
       </div>
@@ -560,7 +560,7 @@ function awardsHTML(c) {
   const firstLoot = lootItems[0];
   return `
   <section class="pv-sec pv-awards" id="awards" data-sect="awards">
-    <div class="pv-awards-wrap-bg" aria-hidden="true">
+    <div class="pv-awards-wrap-bg pv-scene-fade" aria-hidden="true">
       <div class="pv-awards-bg">
         <div class="pv-awards-media"></div>
         <div class="pv-awards-glow"></div>
@@ -793,7 +793,7 @@ function crewHTML(c) {
   const set = people.map(card).join('');
   return `
   <section class="pv-sec pv-crew" id="crew" data-sect="crew">
-    <div class="pv-crew-wrap-bg" aria-hidden="true">
+    <div class="pv-crew-wrap-bg pv-scene-fade" aria-hidden="true">
       <div class="pv-crew-bg">
         <div class="pv-crew-media"></div>
         <div class="pv-crew-glow"></div>
@@ -1062,7 +1062,7 @@ function legacyHTML() {
   const rowBClone = BACKERS.slice(half).map(n => chip(n, true)).join('');
   return `
   <section class="pv-sec pv-legacy" id="legacy" data-sect="legacy">
-    <div class="pv-legacy-wrap-bg" aria-hidden="true">
+    <div class="pv-legacy-wrap-bg pv-scene-fade" aria-hidden="true">
       <div class="pv-legacy-bg">
         <div class="pv-legacy-media"></div>
         <div class="pv-legacy-glow"></div>
@@ -1303,7 +1303,7 @@ const NETHER_VINE_SVG = `<svg class="pv-nether-vine" viewBox="0 0 24 20" shape-r
 function contactHTML(c) {
   return `
   <section class="pv-sec pv-contact" id="contact" data-sect="contact">
-    <div class="pv-contact-bg" aria-hidden="true">
+    <div class="pv-contact-bg pv-scene-fade" aria-hidden="true">
       <div class="pv-contact-media">
         <img class="pv-contact-img" src="assets/contact-nether-bg.jpg" alt="" decoding="async" fetchpriority="low">
       </div>
