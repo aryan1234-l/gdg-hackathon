@@ -111,9 +111,60 @@ html.pv-loading .pv-intro {
   animation-play-state: paused !important;
 }
 
-/* The 3D world uses the same loading element with its own progress bar. */
-html:not(.pv-boot) #loading :is(.pv-loading-summit, .loading-meta) {
+/* Initial 3D visit. Later portal previews use a separate engine-created loader. */
+html:not(.pv-boot) #appShift > #loading {
+  z-index: 60;
+  gap: clamp(12px, 2.5svh, 22px);
+  padding-bottom: 4svh;
+  background: radial-gradient(ellipse at 50% 45%, #153956, #0b2036 46%, #071322 90%);
+  color: #edf8ff;
+  font-family: 'Pixelify Sans', ui-monospace, monospace;
+}
+
+html:not(.pv-boot) #loading .pv-loading-summit {
+  position: static;
+  translate: none;
+  width: clamp(92px, min(40vw, 29svh), 192px);
+}
+
+html:not(.pv-boot) #loading .loading-meta b {
+  font-size: clamp(30px, min(9vw, 8svh), 48px);
+  text-shadow: 0 3px #326086, 0 5px #061527;
+}
+
+html:not(.pv-boot) #loading .loading-pct {
   display: none;
+}
+
+html:not(.pv-boot) #appShift > #loading .bar {
+  position: relative;
+  display: block;
+  width: min(300px, 70vw);
+  height: 10px;
+  margin-top: 6px;
+  background: #233e56;
+  box-shadow: 0 0 0 3px #071726, 0 0 0 4px #426585;
+}
+
+html:not(.pv-boot) #appShift > #loading .bar i {
+  background: linear-gradient(#dbf7ff 20%, #8cdaff 20% 75%, #4898c7 75%);
+  box-shadow: none;
+}
+
+html:not(.pv-boot) #appShift > #loading .bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), #071726 calc(5% - 2px) 5%);
+}
+
+html:not(.pv-boot) #appShift > #loading .bar[aria-valuenow]::after {
+  content: attr(aria-valuenow) "%";
+  position: absolute;
+  inset: 24px 0 auto;
+  text-align: center;
+  font-size: 17px;
+  color: #addffa;
 }
 
 html.pv-boot #loading {
@@ -217,7 +268,7 @@ html.pv-boot #loading .bar i {
   transition: none;
 }
 
-html.pv-boot #loading .loading-label {
+#appShift > #loading .loading-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -227,7 +278,9 @@ html.pv-boot #loading .loading-label {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.pv-boot #loading {
+  #appShift > #loading,
+  #appShift > #loading .bar i,
+  .pv-loading-summit {
     transition: none;
   }
 
