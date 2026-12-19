@@ -9041,7 +9041,7 @@ html.pv-lite .pv-boss-souls {
 
 .pv-bldg h3 {
   margin: 0 0 6px;
-  font: 700 18.5px/1.25 var(--f-pixel);
+  font: 700 18.5px/1.25 var(--f-display);
   letter-spacing: -.01em;
   color: #ffffff;
 }
