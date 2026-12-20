@@ -1,11 +1,27 @@
 /* Page view. The landing template renders first, then site/pv/ builds the
    other sections. The 3D world never sets body.pv-on. */
 
-html.pv-boot { min-height: 100%; }
-html.pv-boot body { min-height: 100%; -webkit-tap-highlight-color: transparent; }
-:where(html.pv-boot) button { font: inherit; color: inherit; }
-:where(html.pv-boot) a { color: inherit; }
-html.pv-boot [hidden] { display: none !important; }
+html.pv-boot {
+  min-height: 100%;
+}
+
+html.pv-boot body {
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(html.pv-boot) button {
+  font: inherit;
+  color: inherit;
+}
+
+:where(html.pv-boot) a {
+  color: inherit;
+}
+
+html.pv-boot [hidden] {
+  display: none !important;
+}
 
 body.pv-on {
   --bg: #181b17;
@@ -106,9 +122,14 @@ body.pv-on [data-to] {
   cursor: pointer;
 }
 
+html.pv-phone body.pv-on {
+  overflow-x: visible;
+}
+
 #pv {
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
 }
 
 #pv *,
@@ -296,7 +317,7 @@ body.pv-on [data-to] {
   padding-right: 36px;
 }
 
-.pv-sponsor-card > .pv-muted {
+.pv-sponsor-card>.pv-muted {
   margin: 0 0 18px;
   font-size: 14.5px;
   line-height: 1.6;
@@ -860,7 +881,7 @@ body.pv-on [data-split].in .pv-ch {
    text-only links. Each section sets one biome on the bar (sections.js), and
    the biome sets four colours that the bar and menu share. Hover and the active pill move only transforms and opacity. */
 .pv-bar,
-.pv-bar ~ .pv-menu {
+.pv-bar~.pv-menu {
   --acc: #7dd3fc;
   --acc2: #38bdf8;
   --ink: #e0f2fe;
@@ -868,7 +889,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="aurora"],
-.pv-bar[data-biome="aurora"] ~ .pv-menu {
+.pv-bar[data-biome="aurora"]~.pv-menu {
   --acc: #5eead4;
   --acc2: #38bdf8;
   --ink: #ccfbf1;
@@ -876,7 +897,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="cherry"],
-.pv-bar[data-biome="cherry"] ~ .pv-menu {
+.pv-bar[data-biome="cherry"]~.pv-menu {
   --acc: #f9a8d4;
   --acc2: #f472b6;
   --ink: #ffe4f0;
@@ -884,7 +905,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="vault"],
-.pv-bar[data-biome="vault"] ~ .pv-menu {
+.pv-bar[data-biome="vault"]~.pv-menu {
   --acc: #fcd34d;
   --acc2: #f59e0b;
   --ink: #fef9c3;
@@ -892,7 +913,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="iron"],
-.pv-bar[data-biome="iron"] ~ .pv-menu {
+.pv-bar[data-biome="iron"]~.pv-menu {
   --acc: #cbd5e1;
   --acc2: #60a5fa;
   --ink: #f1f5f9;
@@ -900,7 +921,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="amethyst"],
-.pv-bar[data-biome="amethyst"] ~ .pv-menu {
+.pv-bar[data-biome="amethyst"]~.pv-menu {
   --acc: #d8b4fe;
   --acc2: #c084fc;
   --ink: #f3e8ff;
@@ -908,7 +929,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="moss"],
-.pv-bar[data-biome="moss"] ~ .pv-menu {
+.pv-bar[data-biome="moss"]~.pv-menu {
   --acc: #86efac;
   --acc2: #22c55e;
   --ink: #dcfce7;
@@ -916,7 +937,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="forge"],
-.pv-bar[data-biome="forge"] ~ .pv-menu {
+.pv-bar[data-biome="forge"]~.pv-menu {
   --acc: #fdba74;
   --acc2: #f97316;
   --ink: #ffedd5;
@@ -924,7 +945,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="nether"],
-.pv-bar[data-biome="nether"] ~ .pv-menu {
+.pv-bar[data-biome="nether"]~.pv-menu {
   --acc: #f0abfc;
   --acc2: #f59e0b;
   --ink: #fae8ff;
@@ -932,7 +953,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="end"],
-.pv-bar[data-biome="end"] ~ .pv-menu {
+.pv-bar[data-biome="end"]~.pv-menu {
   --acc: #c4b5fd;
   --acc2: #5eead4;
   --ink: #ede9fe;
@@ -1096,6 +1117,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 @media (hover: hover) {
+
   .pv-nav a:hover::before,
   .pv-pill:hover::before {
     transform: translate3d(-50%, -50%, 0) scale(1);
@@ -1490,14 +1512,53 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 /* Where each window sits, which part of its sheet it shows, and the curtain's
    own centre of light that it stretches about; measured when the art was cut. */
-.pv-aur i:nth-child(1) { left: 0; background-position: 0 0; transform-origin: 50% 78.4%; }
-.pv-aur i:nth-child(2) { left: 11.111%; background-position: 14.286% 100%; transform-origin: 50% 13.8%; }
-.pv-aur i:nth-child(3) { left: 22.222%; background-position: 28.571% 0; transform-origin: 50% 22.2%; }
-.pv-aur i:nth-child(4) { left: 33.333%; background-position: 42.857% 100%; transform-origin: 50% 39.7%; }
-.pv-aur i:nth-child(5) { left: 44.444%; background-position: 57.143% 0; transform-origin: 50% 47.7%; }
-.pv-aur i:nth-child(6) { left: 55.556%; background-position: 71.429% 100%; transform-origin: 50% 42.4%; }
-.pv-aur i:nth-child(7) { left: 66.667%; background-position: 85.714% 0; transform-origin: 50% 30.6%; }
-.pv-aur i:nth-child(8) { left: 77.778%; background-position: 100% 100%; transform-origin: 50% 12.8%; }
+.pv-aur i:nth-child(1) {
+  left: 0;
+  background-position: 0 0;
+  transform-origin: 50% 78.4%;
+}
+
+.pv-aur i:nth-child(2) {
+  left: 11.111%;
+  background-position: 14.286% 100%;
+  transform-origin: 50% 13.8%;
+}
+
+.pv-aur i:nth-child(3) {
+  left: 22.222%;
+  background-position: 28.571% 0;
+  transform-origin: 50% 22.2%;
+}
+
+.pv-aur i:nth-child(4) {
+  left: 33.333%;
+  background-position: 42.857% 100%;
+  transform-origin: 50% 39.7%;
+}
+
+.pv-aur i:nth-child(5) {
+  left: 44.444%;
+  background-position: 57.143% 0;
+  transform-origin: 50% 47.7%;
+}
+
+.pv-aur i:nth-child(6) {
+  left: 55.556%;
+  background-position: 71.429% 100%;
+  transform-origin: 50% 42.4%;
+}
+
+.pv-aur i:nth-child(7) {
+  left: 66.667%;
+  background-position: 85.714% 0;
+  transform-origin: 50% 30.6%;
+}
+
+.pv-aur i:nth-child(8) {
+  left: 77.778%;
+  background-position: 100% 100%;
+  transform-origin: 50% 12.8%;
+}
 
 .pv-aur-glow {
   position: absolute;
@@ -1549,13 +1610,33 @@ html.pv-lite .pv-bar:not(.is-top) {
     animation: pv-aur-wave 8.6s ease-in-out infinite, pv-aur-shimmer 5.4s ease-in-out infinite;
   }
 
-  .pv-aur i:nth-child(2) { animation-delay: .55s, .35s; }
-  .pv-aur i:nth-child(3) { animation-delay: 1.1s, .7s; }
-  .pv-aur i:nth-child(4) { animation-delay: 1.65s, 1.05s; }
-  .pv-aur i:nth-child(5) { animation-delay: 2.2s, 1.4s; }
-  .pv-aur i:nth-child(6) { animation-delay: 2.75s, 1.75s; }
-  .pv-aur i:nth-child(7) { animation-delay: 3.3s, 2.1s; }
-  .pv-aur i:nth-child(8) { animation-delay: 3.85s, 2.45s; }
+  .pv-aur i:nth-child(2) {
+    animation-delay: .55s, .35s;
+  }
+
+  .pv-aur i:nth-child(3) {
+    animation-delay: 1.1s, .7s;
+  }
+
+  .pv-aur i:nth-child(4) {
+    animation-delay: 1.65s, 1.05s;
+  }
+
+  .pv-aur i:nth-child(5) {
+    animation-delay: 2.2s, 1.4s;
+  }
+
+  .pv-aur i:nth-child(6) {
+    animation-delay: 2.75s, 1.75s;
+  }
+
+  .pv-aur i:nth-child(7) {
+    animation-delay: 3.3s, 2.1s;
+  }
+
+  .pv-aur i:nth-child(8) {
+    animation-delay: 3.85s, 2.45s;
+  }
 
   .pv-aur-glow {
     animation: pv-aur-glow 6.5s ease-in-out infinite alternate;
@@ -1591,6 +1672,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   }
 
   @media (hover: none) and (prefers-reduced-motion: no-preference) {
+
     .pv-hero:not(.pv-tilt) .pv-p-far,
     .pv-hero:not(.pv-tilt) .pv-fog,
     .pv-hero:not(.pv-tilt) .pv-p-mid,
@@ -1604,6 +1686,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 @supports not (animation-timeline: scroll()) {
   @media (hover: none) and (prefers-reduced-motion: no-preference) {
+
     .pv-hero:not(.pv-tilt) .pv-p-far,
     .pv-hero:not(.pv-tilt) .pv-fog,
     .pv-hero:not(.pv-tilt) .pv-p-mid,
@@ -1614,38 +1697,79 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 @keyframes pv-aur-wave {
-  0%, 100% { transform: none; }
-  28% { transform: translateY(-1.2%) scaleY(1.08) skewX(-2.2deg); }
-  58% { transform: translateY(.5%) scaleY(.95) skewX(1.4deg); }
-  80% { transform: translateY(-.3%) scaleY(1.03) skewX(-.6deg); }
+
+  0%,
+  100% {
+    transform: none;
+  }
+
+  28% {
+    transform: translateY(-1.2%) scaleY(1.08) skewX(-2.2deg);
+  }
+
+  58% {
+    transform: translateY(.5%) scaleY(.95) skewX(1.4deg);
+  }
+
+  80% {
+    transform: translateY(-.3%) scaleY(1.03) skewX(-.6deg);
+  }
 }
 
 @keyframes pv-aur-shimmer {
-  0%, 100% { opacity: 1; }
-  40% { opacity: .7; }
-  70% { opacity: .92; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  40% {
+    opacity: .7;
+  }
+
+  70% {
+    opacity: .92;
+  }
 }
 
 @keyframes pv-aur-sway {
-  to { translate: -1.6% .4%; }
+  to {
+    translate: -1.6% .4%;
+  }
 }
 
 @keyframes pv-aur-glow {
-  to { opacity: 1; }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes pv-fog-drift {
-  to { transform: translate3d(-50%, 0, 0); }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 @keyframes pv-sink {
-  from { translate: 0 0; scale: 1; }
-  to { translate: 0 calc(var(--s) * 100vh); scale: calc(1 + var(--zoom, 0)); }
+  from {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  to {
+    translate: 0 calc(var(--s) * 100vh);
+    scale: calc(1 + var(--zoom, 0));
+  }
 }
 
 @keyframes pv-drift {
-  from { transform: translate3d(calc(var(--d) * .9%), calc(var(--d) * .25%), 0); }
-  to { transform: translate3d(calc(var(--d) * -.9%), calc(var(--d) * -.25%), 0); }
+  from {
+    transform: translate3d(calc(var(--d) * .9%), calc(var(--d) * .25%), 0);
+  }
+
+  to {
+    transform: translate3d(calc(var(--d) * -.9%), calc(var(--d) * -.25%), 0);
+  }
 }
 
 /* Tablet and phone shapes. assets/new-bg-tab.webp (1448:1086) and
@@ -1759,6 +1883,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 @media (max-aspect-ratio: 13/15) {
+
   /* Phone heroes are shorter than the screen: taller than cover, so the river
      and the ice reach the hero's foot (the sides lose a little). */
   .pv-scene {
@@ -1823,6 +1948,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 /* On touch screens the single picture sways with the mist (pv-drift). */
 @supports (animation-timeline: scroll()) {
   @media (max-aspect-ratio: 3/2) and (hover: none) and (prefers-reduced-motion: no-preference) {
+
     .pv-hero:not(.pv-tilt) .pv-p-sky,
     .pv-hero:not(.pv-tilt) .pv-p-aurora {
       animation: pv-sink linear both, pv-drift 16s ease-in-out infinite alternate;
@@ -1834,6 +1960,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 @supports not (animation-timeline: scroll()) {
   @media (max-aspect-ratio: 3/2) and (hover: none) and (prefers-reduced-motion: no-preference) {
+
     .pv-hero:not(.pv-tilt) .pv-p-sky,
     .pv-hero:not(.pv-tilt) .pv-p-aurora {
       animation: pv-drift 16s ease-in-out infinite alternate;
@@ -1842,23 +1969,53 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 @keyframes pv-breathe {
-  from { scale: 1.09; }
-  to { scale: 1.14; }
+  from {
+    scale: 1.09;
+  }
+
+  to {
+    scale: 1.14;
+  }
 }
 
 @keyframes pv-lamp {
-  0% { opacity: .7; }
-  14% { opacity: .9; }
-  22% { opacity: .62; }
-  37% { opacity: .82; }
-  51% { opacity: .74; }
-  63% { opacity: .95; }
-  71% { opacity: .66; }
-  86% { opacity: .84; }
+  0% {
+    opacity: .7;
+  }
+
+  14% {
+    opacity: .9;
+  }
+
+  22% {
+    opacity: .62;
+  }
+
+  37% {
+    opacity: .82;
+  }
+
+  51% {
+    opacity: .74;
+  }
+
+  63% {
+    opacity: .95;
+  }
+
+  71% {
+    opacity: .66;
+  }
+
+  86% {
+    opacity: .84;
+  }
 }
 
 @keyframes pv-fall {
-  to { transform: translate3d(0, 50%, 0); }
+  to {
+    transform: translate3d(0, 50%, 0);
+  }
 }
 
 /* hero.js fades this in gently as the page scrolls away. */
@@ -2124,10 +2281,14 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 /* The same on the base, in the strip where the letters' undersides meet the
    rock. Masked by the artwork's own alpha, so the gaps stay clear sky. */
-.pv-base { --title-art: url("../../assets/hero-title.webp"); }
+.pv-base {
+  --title-art: url("../../assets/hero-title.webp");
+}
 
 @media (max-width: 600px) {
-  .pv-base { --title-art: url("../../assets/hero-title-mobile.webp"); }
+  .pv-base {
+    --title-art: url("../../assets/hero-title-mobile.webp");
+  }
 }
 
 .pv-base::after {
@@ -2142,7 +2303,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 /* Cracks, crack light and the ending's effects stay above the band. */
-#pv .pv-glyph-face > :not(img),
+#pv .pv-glyph-face> :not(img),
 .pv-glyph-face::after {
   z-index: 2;
 }
@@ -2630,6 +2791,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 /* Reduced motion: every stage changes at once. */
 @media (prefers-reduced-motion: reduce) {
+
   .pv-glyph::before,
   .pv-glyph-edge,
   .pv-crack,
@@ -2652,7 +2814,9 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 @keyframes pv-swing {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(36deg);
   }
 
@@ -2737,7 +2901,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   white-space: nowrap;
 }
 
-.pv-hero-facts li + li::after {
+.pv-hero-facts li+li::after {
   content: "";
   position: absolute;
   inset-inline-start: calc(var(--fact-gap) / -2);
@@ -2814,7 +2978,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 /* Pixel colons between the units. */
-.pv-unit + .pv-unit::before {
+.pv-unit+.pv-unit::before {
   content: "";
   position: absolute;
   left: -9px;
@@ -3150,17 +3314,16 @@ html.pv-lite .pv-bar:not(.is-top) {
   content: "";
   position: absolute;
   inset: 0;
-  transform: translateY(-42.31%); /* Feet at y=33 on the 78-unit shelf. */
+  transform: translateY(-42.31%);
+  /* Feet at y=33 on the 78-unit shelf. */
   background: url("../../assets/about-ledge.svg") center / contain no-repeat;
 }
 
 .pv-about-panel {
-  --edge: polygon(
-    12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px,
-    100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%,
-    12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px),
-    0 12px, 6px 12px, 6px 6px, 12px 6px
-  );
+  --edge: polygon(12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px,
+      100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%,
+      12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px),
+      0 12px, 6px 12px, 6px 6px, 12px 6px);
   position: relative;
   isolation: isolate;
   padding: clamp(28px, 3.4vw, 44px);
@@ -3228,7 +3391,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   margin: 0;
 }
 
-.pv-about-byline > span {
+.pv-about-byline>span {
   font: 500 11px/1.3 var(--f-label);
   color: #c9e5f7;
 }
@@ -3370,6 +3533,10 @@ html.pv-lite .pv-bar:not(.is-top) {
   display: none;
 }
 
+.pv-phone #pv.no-mascot .pv-about {
+  padding-top: calc(var(--bar) + 20px);
+}
+
 /* ---------- Expedition journal ---------- */
 .pv-sec.pv-journal {
   --journal-ink: #203b41;
@@ -3377,7 +3544,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   padding-block: 0 clamp(70px, 11svh, 110px);
   /* Match the sky at each end regardless of the number of page turns. */
   background: linear-gradient(var(--winter-night), #182239 34svh,
-    #2b2033 calc(100% - 38svh), var(--grove-dusk));
+      #2b2033 calc(100% - 38svh), var(--grove-dusk));
 }
 
 .pv-journal-heading {
@@ -3393,7 +3560,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   text-wrap: balance;
 }
 
-.pv-journal-heading h2 + p {
+.pv-journal-heading h2+p {
   margin: 9px 0 0;
   color: #b9cdd7;
   font-size: clamp(13px, 1.3vw, 15px);
@@ -3465,7 +3632,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   box-shadow: 0 0 0 3px #0b383d, 0 0 0 5px #041a21;
 }
 
-.pv-journal-binding > span {
+.pv-journal-binding>span {
   position: absolute;
   inset: -3px;
   border-radius: 8px;
@@ -3477,7 +3644,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 /* Top, fore-edge, tail and spine enclose a stack of paper behind the live pages. */
 .pv-journal-binding::before,
 .pv-journal-binding::after,
-.pv-journal-binding > i {
+.pv-journal-binding>i {
   content: "";
   position: absolute;
   background:
@@ -3500,7 +3667,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   top: 100%;
 }
 
-.pv-journal-binding > i {
+.pv-journal-binding>i {
   --lines: 90deg;
   width: var(--depth);
   height: 100%;
@@ -3509,12 +3676,12 @@ html.pv-lite .pv-bar:not(.is-top) {
   transform: rotateY(90deg);
 }
 
-.pv-journal-binding > i + i {
+.pv-journal-binding>i+i {
   left: 100%;
 }
 
-.pv-journal-frame[data-view="front"] .pv-journal-binding > i:first-child,
-.pv-journal-frame[data-view="back"] .pv-journal-binding > i:last-child {
+.pv-journal-frame[data-view="front"] .pv-journal-binding>i:first-child,
+.pv-journal-frame[data-view="back"] .pv-journal-binding>i:last-child {
   background: linear-gradient(90deg, #195462, #062631 85%);
 }
 
@@ -3524,7 +3691,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   width: 50%;
 }
 
-.pv-journal-preview > .pv-journal-leaf,
+.pv-journal-preview>.pv-journal-leaf,
 .pv-journal-frame .stf__parent,
 .pv-journal-frame .stf__wrapper,
 .pv-journal-frame .stf__block {
@@ -3688,7 +3855,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   gap: 3cqi;
 }
 
-.pv-journal-entry + .pv-journal-entry {
+.pv-journal-entry+.pv-journal-entry {
   padding-top: 4cqi;
   border-top: 1px solid #c1ccc6;
 }
@@ -3732,7 +3899,7 @@ html.pv-lite .pv-bar:not(.is-top) {
     padding: 5cqi 5.5cqi 3cqi;
   }
 
-  .pv-journal-entry + .pv-journal-entry {
+  .pv-journal-entry+.pv-journal-entry {
     padding-top: 3cqi;
   }
 }
@@ -4128,10 +4295,25 @@ html.pv-lite .pv-bar:not(.is-top) {
   transition: border-color .25s, transform .25s, box-shadow .25s;
 }
 
-.pv-tier-pill[data-tier="title"] { --t: #c79f73; --t2: #e8461a; }
-.pv-tier-pill[data-tier="diamond"] { --t: #7fe3f0; --t2: #2aa9c2; }
-.pv-tier-pill[data-tier="gold"] { --t: #d6bd86; --t2: #d98b1c; }
-.pv-tier-pill[data-tier="silver"] { --t: #d7dde5; --t2: #8a95a3; }
+.pv-tier-pill[data-tier="title"] {
+  --t: #c79f73;
+  --t2: #e8461a;
+}
+
+.pv-tier-pill[data-tier="diamond"] {
+  --t: #7fe3f0;
+  --t2: #2aa9c2;
+}
+
+.pv-tier-pill[data-tier="gold"] {
+  --t: #d6bd86;
+  --t2: #d98b1c;
+}
+
+.pv-tier-pill[data-tier="silver"] {
+  --t: #d7dde5;
+  --t2: #8a95a3;
+}
 
 .pv-tier-pill:hover {
   border-color: color-mix(in srgb, var(--t) 48%, var(--line2));
@@ -4656,8 +4838,8 @@ html.pv-lite .pv-bar:not(.is-top) {
 }
 
 /* Keep adjacent Sponsors foregrounds cleanly above the extended Prizes backdrop overlap. */
-.pv-partners > .pv-wrap,
-.pv-partners > .pv-ticker {
+.pv-partners>.pv-wrap,
+.pv-partners>.pv-ticker {
   position: relative;
   z-index: 2;
 }
@@ -6385,30 +6567,78 @@ html.pv-lite .pv-bar:not(.is-top) {
   animation: pv-boss-soul 4.2s linear infinite;
 }
 
-.pv-boss-souls i:nth-child(1) { left: -8px; animation-delay: 0s; }
-.pv-boss-souls i:nth-child(2) { right: -8px; animation-delay: -.7s; }
-.pv-boss-souls i:nth-child(3) { left: -4px; bottom: 30%; animation-delay: -1.4s; }
-.pv-boss-souls i:nth-child(4) { right: -5px; bottom: 25%; animation-delay: -2.1s; }
-.pv-boss-souls i:nth-child(5) { left: -10px; bottom: 50%; animation-delay: -2.8s; }
-.pv-boss-souls i:nth-child(6) { right: -9px; bottom: 45%; animation-delay: -3.5s; }
+.pv-boss-souls i:nth-child(1) {
+  left: -8px;
+  animation-delay: 0s;
+}
+
+.pv-boss-souls i:nth-child(2) {
+  right: -8px;
+  animation-delay: -.7s;
+}
+
+.pv-boss-souls i:nth-child(3) {
+  left: -4px;
+  bottom: 30%;
+  animation-delay: -1.4s;
+}
+
+.pv-boss-souls i:nth-child(4) {
+  right: -5px;
+  bottom: 25%;
+  animation-delay: -2.1s;
+}
+
+.pv-boss-souls i:nth-child(5) {
+  left: -10px;
+  bottom: 50%;
+  animation-delay: -2.8s;
+}
+
+.pv-boss-souls i:nth-child(6) {
+  right: -9px;
+  bottom: 45%;
+  animation-delay: -3.5s;
+}
 
 @keyframes pv-boss-aura {
-  to { opacity: 1; }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes pv-boss-blink {
-  50% { opacity: .25; }
+  50% {
+    opacity: .25;
+  }
 }
 
 @keyframes pv-boss-shine {
-  0%, 55% { transform: translateX(-120%); }
-  100% { transform: translateX(450%); }
+
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(450%);
+  }
 }
 
 @keyframes pv-boss-soul {
-  0% { transform: translateY(0); opacity: 0; }
-  12% { opacity: 1; }
-  100% { transform: translateY(-200px); opacity: 0; }
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-200px);
+    opacity: 0;
+  }
 }
 
 html.pv-lite .pv-boss-aura,
@@ -6428,6 +6658,7 @@ html.pv-lite .pv-boss-souls {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .pv-boss-aura,
   .pv-boss-halo,
   .pv-boss-bar i,
@@ -8265,8 +8496,8 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-flake,
 .pv-off .pv-vine,
 .pv-off .pv-glyph-face::after,
-.pv-off .pv-fin-aurora > span,
-.pv-off .pv-fin-portal > span,
+.pv-off .pv-fin-aurora>span,
+.pv-off .pv-fin-portal>span,
 .pv-off .pv-aur,
 .pv-off .pv-aur i,
 .pv-off .pv-aur-glow,
@@ -8350,6 +8581,64 @@ html.pv-lite .pv-boss-souls {
 
 .pv-phone :is(.pv-prize-crest, .pv-pedestal, .pv-prize .pv-pedestal, .pv-pedestal-ore, .pv-bounty-crest, .pv-bounty-ground, .pv-quest-gem) {
   filter: none;
+}
+
+.pv-phone .pv-plane {
+  animation-timeline: auto !important;
+}
+
+.pv-phone .pv-void-pin {
+  height: auto;
+  background: #04020a url("../../assets/end-nebula-bg.jpg") center / cover no-repeat;
+}
+
+.pv-phone .pv-void-stage {
+  display: none;
+}
+
+.pv-phone .pv-void-over {
+  position: relative;
+  inset: auto;
+  padding: clamp(88px, 14svh, 128px) var(--gut) clamp(56px, 9svh, 80px);
+}
+
+.pv-phone .pv-void-over-in {
+  position: relative;
+  top: auto;
+  height: auto;
+  overflow: visible;
+}
+
+.pv-phone .pv-void-copy {
+  position: relative;
+  inset: auto;
+  bottom: auto;
+  height: auto;
+  padding: 0;
+}
+
+.pv-phone .pv-quests:not(.is-fan):not(.is-deck) .pv-quests-stage {
+  padding-top: clamp(56px, 9svh, 88px);
+  padding-bottom: clamp(44px, 7svh, 68px);
+}
+
+.pv-phone .pv-quests:not(.is-fan):not(.is-deck) .pv-quest {
+  height: auto;
+  min-height: 360px;
+}
+
+.pv-phone .pv-quests:not(.is-fan):not(.is-deck) .pv-quest-dots {
+  display: none;
+}
+
+.pv-phone .pv-journal-list-pages {
+  margin-top: 12px;
+  gap: 16px;
+}
+
+.pv-phone .pv-journal-list-pages .pv-journal-leaf {
+  border-radius: 12px;
+  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, .65);
 }
 
 .pv-phone :is(.pv-cherry-petals, .pv-crew-fx, .pv-contact-fx) {
@@ -9372,7 +9661,7 @@ html.pv-lite .pv-boss-souls {
     font-size: 24px;
   }
 
-  .pv-unit + .pv-unit::before {
+  .pv-unit+.pv-unit::before {
     left: -5px;
     width: 3px;
     height: 11px;
@@ -10132,7 +10421,8 @@ body.pv-on .counted {
 /* ---------- Touch screens: reveals without blur ----------
    Animating a blur repaints the element on every frame, which phones feel while scrolling. The same
    reveals run here with movement and fade only. (Later @keyframes of the same name win when this applies.) */
-@media (hover: none), (max-width: 760px) {
+@media (hover: none),
+(max-width: 760px) {
   @keyframes pv-up {
     from {
       opacity: 0;
@@ -10675,6 +10965,7 @@ html.pv-lite body.pv-on [data-r="scale"].in {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .pv-quest-front,
   .pv-quest-go,
   .pv-quest-go b {

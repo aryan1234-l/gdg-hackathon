@@ -503,7 +503,7 @@ function past(root) {
     // runner height or scroll range before these reads forced two layouts.
     const room = ledge.getBoundingClientRect().top - rail.getBoundingClientRect().bottom - 12;
     const cap = state.vw < 760 ? 114 : 158;
-    const native = flat() || reduced;
+    const native = flat() || reduced || phone;
     const stageHeight = stage.offsetHeight;
     dist = native ? 0 : Math.max(0, list.scrollWidth - rail.clientWidth);
     if (!native) {
@@ -571,6 +571,16 @@ function quests(root) {
   addEventListener('resize', () => { wideNow = wide(); flatNow = flat(); });
   const lay = p => {
     signals.questP = p;
+    if (phone) {
+      sec.classList.remove('is-fan', 'is-deck');
+      cards.forEach(c => {
+        c.style.opacity = '';
+        c.style.zIndex = '';
+        c.style.transform = '';
+        c.classList.add('is-flipped');
+      });
+      return;
+    }
     const isWide = wideNow && !reduced;
     // Phones and tablets: a deck. Scrolling deals the cards: the top one turns
     // face up, then is thrown off to the left and the next rises from the stack.
@@ -674,6 +684,14 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   const sec = $('.pv-void', root);
   if (!sec) return Promise.resolve();
   const over = $('.pv-void-over', sec);
+  // On touch phones, keep Plain View completely WebGL-free (static nebula
+  // backdrop + crisp HTML copy). Full 3D lives behind "Explore our world".
+  if (phone) {
+    signals.endReady = true;
+    sec.querySelector('.pv-end-canvas')?.remove();
+    over?.classList.add('is-done');
+    return Promise.resolve();
+  }
   let endScene = null, want = false, shown = false, pendingP = 0, lastActive = null;
 
   // Preload & compile the End Dimension scene upfront during the loading screen

@@ -1,6 +1,16 @@
+import { phone } from './scroll.js';
+
 export function initJournal(root) {
   const section = root.querySelector('.pv-journal');
   const track = section.querySelector('.pv-journal-track');
+  const fallback = section.querySelector('.pv-journal-list-pages');
+  // On touch phones, render the clean parchment schedule cards natively instead
+  // of mounting React/PageFlip inside a tall scroll-pinned 3D stage.
+  if (phone) {
+    track.hidden = true;
+    fallback.hidden = false;
+    return Promise.resolve();
+  }
   const stage = section.querySelector('.pv-journal-stage');
   const frame = section.querySelector('.pv-journal-frame');
   const nav = section.querySelector('.pv-journal-nav');
@@ -8,7 +18,6 @@ export function initJournal(root) {
   const next = nav.querySelector('.pv-journal-next');
   const status = nav.querySelector('.pv-journal-position');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const fallback = section.querySelector('.pv-journal-list-pages');
   const sources = [
     frame.querySelector('.pv-journal-cover'),
     ...fallback.children,

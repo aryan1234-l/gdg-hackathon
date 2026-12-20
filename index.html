@@ -57,10 +57,8 @@
     html.pv-loading #appShift > :not(#pv, #loading) { display: none; }
     html.pv-loading,
     html.pv-loading body {
-      overflow: hidden !important;
       overflow-anchor: none;
       overscroll-behavior: none;
-      height: 100dvh;
     }
 
     html.pv-loading #pv {
@@ -298,21 +296,25 @@
           return link;
         }));
         for (const href of ['site/page.js', 'site/register.js', 'site/achievement.js', 'engine/config.js',
-          'home.config.js', 'site/pv/scroll.js', 'site/pv/end/EndDimensionScene.js']) preload(href);
+          'home.config.js', 'site/pv/scroll.js']) preload(href);
+        const isPhoneBoot = matchMedia('(hover: none) and (max-width: 760px), (hover: none) and (max-height: 500px) and (orientation: landscape)').matches;
+        if (!isPhoneBoot) preload('site/pv/end/EndDimensionScene.js');
         // Unbundled page modules (removed by tools/build.sh).
         for (const name of ['build', 'hero', 'sections', 'logo', 'fx', 'data', 'journal', 'embers',
           'about', 'crew-fx', 'contact-fx', 'CherryPetals']) preload(`site/pv/${name}.js`);
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) preload('site/pv/mascot.js');
+        if (!isPhoneBoot && !matchMedia('(prefers-reduced-motion: reduce)').matches) preload('site/pv/mascot.js');
         // End unbundled page modules.
-        // The journal and both page-view renderers are prepared behind the loader.
-        for (const href of ['vendor/journal/pageflip.min.js', 'vendor/three/three.module.min.js', 'vendor/three/three.core.min.js']) {
-          document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href, fetchPriority: 'low' }));
-        }
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          preload('engine/world/avatar.js');
-          document.head.append(Object.assign(document.createElement('link'), {
-            rel: 'preload', as: 'fetch', fetchPriority: 'low', crossOrigin: 'anonymous', href: 'assets/models/trophy.bin',
-          }));
+        // The journal and both page-view renderers are prepared behind the loader on desktop.
+        if (!isPhoneBoot) {
+          for (const href of ['vendor/journal/pageflip.min.js', 'vendor/three/three.module.min.js', 'vendor/three/three.core.min.js']) {
+            document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href, fetchPriority: 'low' }));
+          }
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            preload('engine/world/avatar.js');
+            document.head.append(Object.assign(document.createElement('link'), {
+              rel: 'preload', as: 'fetch', fetchPriority: 'low', crossOrigin: 'anonymous', href: 'assets/models/trophy.bin',
+            }));
+          }
         }
         return Promise.all([styles, form]);
       }

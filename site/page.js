@@ -97,7 +97,7 @@ async function finishLoader(setLoader, land) {
 }
 
 async function prepareRunner(root) {
-  if (reduced) return;
+  if (reduced || phone) return;
   try {
     const [m] = await Promise.all([
       import('./pv/mascot.js'),
@@ -123,7 +123,7 @@ export async function initPageView() {
   document.documentElement.classList.add('pv-page');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#08111b');
   const root = buildLanding();
-  if (reduced) root.classList.add('no-mascot');
+  if (reduced || phone) root.classList.add('no-mascot');
   const hero = initHero(root);
   setLoader(0.32, 'Loading artwork & skins…');
   await yieldTask();
@@ -150,8 +150,8 @@ export async function initPageView() {
   setLoader(0.94, 'Preparing the expedition…');
   await sections.ready;
   if (phone) {
-    // PageFlip, the crew portraits and the interactive title create images
-    // after the initial artwork pass. Decode those nodes before the reveal.
+    // Crew portraits and the interactive title create images after the initial
+    // artwork pass. Decode those nodes before revealing the hero.
     await Promise.allSettled([...root.querySelectorAll('img[src]')].map(img => img.decode()));
   }
   await finishLoader(setLoader, sections.land);

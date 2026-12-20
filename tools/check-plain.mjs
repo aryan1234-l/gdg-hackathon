@@ -48,9 +48,11 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('pv-loading')), true);
       assert.equal(await page.locator('#loading').isVisible(), true);
       releaseArt();
-      await page.waitForFunction(() => document.querySelector('.pv-wordmark.has-art')
-        && document.querySelector('.pv-journal-frame')?.getAttribute('role') === 'group'
-        && window.__pv?.mascot && window.__pv?.endScene);
+      await page.waitForFunction(isMobile => document.querySelector('.pv-wordmark.has-art')
+        && (isMobile
+          ? !document.querySelector('.pv-journal-list-pages')?.hidden
+          : document.querySelector('.pv-journal-frame')?.getAttribute('role') === 'group'
+            && window.__pv?.mascot && window.__pv?.endScene), width < 500);
       // A restored scroll offset or gesture while the final asset is pending
       // must not open a fresh visit in About.
       await page.evaluate(() => scrollTo(0, innerHeight));
@@ -63,17 +65,27 @@ try {
     }
     await page.waitForFunction(() => !document.documentElement.classList.contains('pv-loading'), { timeout: 20000 });
     await page.waitForSelector('.pv-wordmark.has-art');
-    await page.waitForFunction(() => window.__pv?.mascot);
-    await page.waitForFunction(() => window.__pv?.endScene);
-    assert.ok(requests.some(path => path.includes('/pv/end/')), 'End Dimension scene preloaded during loading screen');
+    if (width >= 500) {
+      await page.waitForFunction(() => window.__pv?.mascot);
+      await page.waitForFunction(() => window.__pv?.endScene);
+      assert.ok(requests.some(path => path.includes('/pv/end/')), 'End Dimension scene preloaded during loading screen');
+    } else {
+      assert.equal(await page.locator('.pv-mascot').count(), 0, 'Mobile plain view skips WebGL mascot');
+      assert.equal(await page.locator('.pv-end-canvas').count(), 0, 'Mobile plain view skips WebGL End Dimension');
+    }
     assert.equal(await page.locator('.pv-progress').count(), 0);
     assert.equal(await page.evaluate(() => scrollY), 0);
     assert.equal(await page.locator('.pv-hero').evaluate(el => el.getBoundingClientRect().top), 0);
     assert.ok(await page.locator('#about').evaluate(el => el.getBoundingClientRect().top >= innerHeight - 1));
-    assert.equal(await page.locator('.pv-end-canvas').evaluate(el => el.style.opacity), '');
-    assert.equal(await page.locator('.pv-journal-position').textContent(), 'Front cover');
-    assert.ok(requests.includes('/assets/models/trophy.bin'));
-    assert.ok(requests.includes('/vendor/journal/pageflip.min.js'));
+    if (width >= 500) {
+      assert.equal(await page.locator('.pv-end-canvas').evaluate(el => el.style.opacity), '');
+      assert.equal(await page.locator('.pv-journal-position').textContent(), 'Front cover');
+      assert.ok(requests.includes('/assets/models/trophy.bin'));
+      assert.ok(requests.includes('/vendor/journal/pageflip.min.js'));
+    } else {
+      assert.equal(await page.locator('.pv-journal-list-pages').isVisible(), true);
+      assert.equal(await page.locator('.pv-quest.is-flipped').count(), 4);
+    }
     assert.ok(!requests.some(path => path.startsWith('/world/') || [
       '/engine/main.js', '/engine/style.css', '/site/site.js', '/site/site.css',
       '/vendor/three/addons/loaders/GLTFLoader.js',
@@ -87,7 +99,8 @@ try {
     for (const asset of [
       `awards-${variant}.webp`, `crew-${variant}.webp`, `echoes-${variant}.webp`,
       width < 500 ? 'cherry-mobile.webp' : 'cherry-grove.webp', 'legacy-bg.webp', 'tracks-autumn-bg.webp',
-      width < 500 ? 'contact-mobile.webp' : 'contact-nether-bg.webp', 'end-nebula-bg.jpg', 'me.png',
+      width < 500 ? 'contact-mobile.webp' : 'contact-nether-bg.webp', 'end-nebula-bg.jpg',
+      ...(width >= 500 ? ['me.png'] : []),
     ]) {
       assert.ok(requests.includes('/assets/' + asset), `Missing preload for ${asset}`);
     }
@@ -127,53 +140,57 @@ try {
     await page.locator('.pv-faq summary').first().click();
     assert.equal(await page.locator('.pv-faq details').first().getAttribute('open'), '');
 
-    await page.locator('#timeline').evaluate(el => {
-      scrollTo({ top: el.getBoundingClientRect().top + scrollY - 75, behavior: 'instant' });
-    });
-    await page.waitForFunction(() => document.querySelector('.pv-journal-position')?.textContent === 'Front cover');
-    const scrollJournal = fraction => page.locator('.pv-journal-track').evaluate((track, fraction) => {
-      const stage = track.querySelector('.pv-journal-stage');
-      const start = track.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(stage).top);
-      scrollTo({ top: start + (track.offsetHeight - stage.offsetHeight) * fraction, behavior: 'instant' });
-    }, fraction);
-    await scrollJournal(0);
-    await page.getByRole('button', { name: 'Next page', exact: true }).click();
-    await page.waitForFunction(() => /^Pages? 1\b/.test(document.querySelector('.pv-journal-position').textContent));
-    const entries = await page.locator('.pv-journal-book .pv-journal-entry').evaluateAll(entries => entries.map(el => [
-      el.closest('article').querySelector('h3').textContent,
-      el.querySelector('time').textContent,
-      el.querySelector('h4').textContent,
-      el.querySelector('p').textContent,
-    ]));
-    const schedule = await page.locator('#schedule .schedule-item').evaluateAll(items => {
-      let day;
-      const text = el => el.textContent.replace(/\s+/g, ' ').trim();
-      return items.map(item => {
-        const time = item.querySelector('.schedule-time');
-        if (time.querySelector('br')) day = time.firstChild.textContent.trim();
-        return [day, time.lastChild.textContent.trim(), text(item.querySelector('strong')), text(item.querySelector('.aside'))];
+    if (width >= 500) {
+      await page.locator('#timeline').evaluate(el => {
+        scrollTo({ top: el.getBoundingClientRect().top + scrollY - 75, behavior: 'instant' });
       });
-    });
-    assert.deepEqual(entries, schedule);
-    const journal = page.locator('.pv-journal-frame');
-    const box = await journal.boundingBox();
-    const x = box.x + box.width * .2, y = box.y + box.height * .5;
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + box.width * .35, y, { steps: 3 });
-    assert.equal(await journal.getAttribute('data-turning'), 'true');
-    await page.mouse.up();
-    await page.waitForFunction(() => document.querySelector('.pv-journal-position').textContent === 'Front cover');
+      await page.waitForFunction(() => document.querySelector('.pv-journal-position')?.textContent === 'Front cover');
+      const scrollJournal = fraction => page.locator('.pv-journal-track').evaluate((track, fraction) => {
+        const stage = track.querySelector('.pv-journal-stage');
+        const start = track.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(stage).top);
+        scrollTo({ top: start + (track.offsetHeight - stage.offsetHeight) * fraction, behavior: 'instant' });
+      }, fraction);
+      await scrollJournal(0);
+      await page.getByRole('button', { name: 'Next page', exact: true }).click();
+      await page.waitForFunction(() => /^Pages? 1\b/.test(document.querySelector('.pv-journal-position').textContent));
+      const entries = await page.locator('.pv-journal-book .pv-journal-entry').evaluateAll(entries => entries.map(el => [
+        el.closest('article').querySelector('h3').textContent,
+        el.querySelector('time').textContent,
+        el.querySelector('h4').textContent,
+        el.querySelector('p').textContent,
+      ]));
+      const schedule = await page.locator('#schedule .schedule-item').evaluateAll(items => {
+        let day;
+        const text = el => el.textContent.replace(/\s+/g, ' ').trim();
+        return items.map(item => {
+          const time = item.querySelector('.schedule-time');
+          if (time.querySelector('br')) day = time.firstChild.textContent.trim();
+          return [day, time.lastChild.textContent.trim(), text(item.querySelector('strong')), text(item.querySelector('.aside'))];
+        });
+      });
+      assert.deepEqual(entries, schedule);
+      const journal = page.locator('.pv-journal-frame');
+      const box = await journal.boundingBox();
+      const x = box.x + box.width * .2, y = box.y + box.height * .5;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + box.width * .35, y, { steps: 3 });
+      assert.equal(await journal.getAttribute('data-turning'), 'true');
+      await page.mouse.up();
+      await page.waitForFunction(() => document.querySelector('.pv-journal-position').textContent === 'Front cover');
 
-    await scrollJournal(.63);
-    await page.waitForFunction(() => /^Pages? 3\b/.test(document.querySelector('.pv-journal-position').textContent));
-    const pinned = await journal.boundingBox();
-    assert.ok(pinned.y > 0 && pinned.y + pinned.height <= 800);
-    await scrollJournal(0);
-    await page.waitForFunction(() => document.querySelector('.pv-journal-position').textContent === 'Front cover');
-    await page.locator('.pv-slot-partners').evaluate(el => el.scrollIntoView({ block: 'center' }));
-    await page.waitForFunction(() => window.__pv.mascot.state().visible);
-    assert.equal(await page.locator(width < 500 ? '#quests.is-deck' : '#quests.is-fan').count(), 1);
+      await scrollJournal(.63);
+      await page.waitForFunction(() => /^Pages? 3\b/.test(document.querySelector('.pv-journal-position').textContent));
+      const pinned = await journal.boundingBox();
+      assert.ok(pinned.y > 0 && pinned.y + pinned.height <= 800);
+      await scrollJournal(0);
+      await page.waitForFunction(() => document.querySelector('.pv-journal-position').textContent === 'Front cover');
+      await page.locator('.pv-slot-partners').evaluate(el => el.scrollIntoView({ block: 'center' }));
+      await page.waitForFunction(() => window.__pv.mascot.state().visible);
+      assert.equal(await page.locator('#quests.is-fan').count(), 1);
+    } else {
+      assert.equal(await page.locator('#quests:not(.is-fan):not(.is-deck)').count(), 1);
+    }
     assert.deepEqual(errors, []);
     console.log(`PASS plain view at ${width}px: end-to-end loading gate, responsive sections, runner, expedition journal, tracks and forms`);
     await page.close();
