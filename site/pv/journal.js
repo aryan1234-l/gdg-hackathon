@@ -4,13 +4,6 @@ export function initJournal(root) {
   const section = root.querySelector('.pv-journal');
   const track = section.querySelector('.pv-journal-track');
   const fallback = section.querySelector('.pv-journal-list-pages');
-  // On touch phones, render the clean parchment schedule cards natively instead
-  // of mounting React/PageFlip inside a tall scroll-pinned 3D stage.
-  if (phone) {
-    track.hidden = true;
-    fallback.hidden = false;
-    return Promise.resolve();
-  }
   const stage = section.querySelector('.pv-journal-stage');
   const frame = section.querySelector('.pv-journal-frame');
   const nav = section.querySelector('.pv-journal-nav');
@@ -26,6 +19,69 @@ export function initJournal(root) {
   const portrait = sources.map((_, index) => index);
   const landscape = portrait.filter(index => index === 0 || index % 2 === 1);
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  // On touch phones, show the clean parchment schedule cards immediately (zero
+  // blank frame and zero Hero-blocking delay), then lazily upgrade to a flat,
+  // tap/swipe interactive Expedition Journal when scrolled into view — without
+  // the scroll-pinned 3D perspective stage that dropped frames on mobile Chrome.
+  if (phone) {
+    track.hidden = true;
+    fallback.hidden = false;
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        mountPhoneBook().catch(err => console.warn('Expedition journal (mobile):', err));
+      }, { rootMargin: '350px 0px' });
+      io.observe(section);
+    }
+    return Promise.resolve();
+
+    async function mountPhoneBook() {
+      const { createElement, createRoot, HTMLFlipBook } = await import('../../vendor/journal/pageflip.min.js');
+      let mBook = null;
+      const sync = () => {
+        if (!mBook) return;
+        const cur = mBook.getCurrentPageIndex();
+        const last = sources.length - 1;
+        prev.disabled = cur === 0;
+        next.disabled = cur === last;
+        const pageTotal = sources.length - 2;
+        const label = cur === 0 ? 'Front cover' : cur === last ? 'Back cover' : `Page ${cur} of ${pageTotal}`;
+        if (status.textContent !== label) status.textContent = label;
+        frame.dataset.view = cur === 0 ? 'front' : cur === last ? 'back' : 'open';
+      };
+      const pages = sources.map((source, index) => createElement('article', {
+        key: index,
+        className: source.className,
+        'data-density': source.dataset.density,
+        dangerouslySetInnerHTML: { __html: source.innerHTML },
+      }));
+      const host = frame.querySelector('.pv-journal-mount');
+      createRoot(host).render(createElement(HTMLFlipBook, {
+        className: 'pv-journal-book', width: 320, height: 427,
+        size: 'stretch', minWidth: 260, maxWidth: 480, minHeight: 0, maxHeight: 640,
+        autoSize: false, showCover: true, usePortrait: true, useMouseEvents: true,
+        maxShadowOpacity: 0.25,
+        onInit({ object }) {
+          mBook = object;
+          frame.querySelector('.pv-journal-preview').hidden = true;
+          frame.setAttribute('role', 'group');
+          frame.setAttribute('aria-label', 'Expedition journal');
+          nav.hidden = false;
+          track.hidden = false;
+          fallback.hidden = true;
+          requestAnimationFrame(() => {
+            mBook.update();
+            sync();
+          });
+          prev.addEventListener('click', () => mBook.flipPrev());
+          next.addEventListener('click', () => mBook.flipNext());
+        },
+        onFlip: sync,
+      }, pages));
+    }
+  }
 
   let book, stops, gesture, scrollFrame = 0, layoutFrame = 0;
   let start = 0, distance = 1, sectionStart = 0, sectionEnd = 0, manualOffset = 0;

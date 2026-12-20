@@ -684,19 +684,12 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   const sec = $('.pv-void', root);
   if (!sec) return Promise.resolve();
   const over = $('.pv-void-over', sec);
-  // On touch phones, keep Plain View completely WebGL-free (static nebula
-  // backdrop + crisp HTML copy). Full 3D lives behind "Explore our world".
-  if (phone) {
-    signals.endReady = true;
-    sec.querySelector('.pv-end-canvas')?.remove();
-    over?.classList.add('is-done');
-    return Promise.resolve();
-  }
   let endScene = null, want = false, shown = false, pendingP = 0, lastActive = null;
 
-  // Preload & compile the End Dimension scene upfront during the loading screen
-  // so 1st-visit scrolling to the footer never stalls on WebGL shader compiles.
-  // IntersectionObserver in EndDimensionScene keeps its draw loop paused off-screen.
+  // Preload & compile the End Dimension scene upfront on desktop so scrolling
+  // to the footer never stalls. On touch phones, lazy-load it only when the
+  // visitor approaches #void, releasing any active inline 3D context first so
+  // mobile keeps at most one WebGL2 context alive at a time.
   let resolveReady;
   const ready = new Promise(resolve => { resolveReady = resolve; });
   const doneReady = () => { signals.endReady = true; resolveReady(); };
@@ -706,15 +699,19 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     if (building) return;
     building = true;
     try {
+      if (phone) {
+        const { releaseMobile3D } = await import('./mobile3d.js');
+        releaseMobile3D();
+      }
       const { initEndDimensionScene } = await import('./end/EndDimensionScene.js');
       endScene = initEndDimensionScene(sec, { skinUrl: skin, onReady: doneReady });
       if (endScene) {
         endScene.setProgress(pendingP);
-        const active = signals.portalHanded || reduced;
+        const active = phone || signals.portalHanded || reduced;
         lastActive = active;
         endScene.setPortalActive(active);
         signals.setPortalActive = a => {
-          const next = Boolean(a) || reduced;
+          const next = phone || Boolean(a) || reduced;
           if (next === lastActive) return;
           lastActive = next;
           endScene.setPortalActive(next);
@@ -728,7 +725,20 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
       console.warn('End Dimension unavailable:', err);
     }
   };
-  build();
+  if (phone) {
+    over?.classList.add('is-done');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        build();
+      }, { rootMargin: '400px 0px' });
+      io.observe(sec);
+    }
+    doneReady();
+  } else {
+    build();
+  }
 
   const syncShow = () => {
     const active = signals.portalHanded || reduced;

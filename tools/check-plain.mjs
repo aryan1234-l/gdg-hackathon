@@ -50,7 +50,7 @@ try {
       releaseArt();
       await page.waitForFunction(isMobile => document.querySelector('.pv-wordmark.has-art')
         && (isMobile
-          ? !document.querySelector('.pv-journal-list-pages')?.hidden
+          ? Boolean(document.querySelector('.pv-hero [data-3d]'))
           : document.querySelector('.pv-journal-frame')?.getAttribute('role') === 'group'
             && window.__pv?.mascot && window.__pv?.endScene), width < 500);
       // A restored scroll offset or gesture while the final asset is pending
@@ -70,8 +70,8 @@ try {
       await page.waitForFunction(() => window.__pv?.endScene);
       assert.ok(requests.some(path => path.includes('/pv/end/')), 'End Dimension scene preloaded during loading screen');
     } else {
-      assert.equal(await page.locator('.pv-mascot').count(), 0, 'Mobile plain view skips WebGL mascot');
-      assert.equal(await page.locator('.pv-end-canvas').count(), 0, 'Mobile plain view skips WebGL End Dimension');
+      assert.equal(await page.locator('.pv-mascot').count(), 0, 'Mobile plain view has no fixed WebGL mascot overlay');
+      assert.equal(await page.locator('.pv-end-canvas').count(), 1, 'Mobile keeps End Dimension canvas for lazy mount');
     }
     assert.equal(await page.locator('.pv-progress').count(), 0);
     assert.equal(await page.evaluate(() => scrollY), 0);
@@ -96,26 +96,28 @@ try {
     await hero.locator('.pv-devfolio-fallback').click({ trial: true, timeout: 5000 });
     assert.equal(await hero.getByRole('heading', { name: 'PeakHacks' }).isVisible(), true);
     const variant = width < 500 ? 'mobile' : 'bg';
-    for (const asset of [
-      `awards-${variant}.webp`, `crew-${variant}.webp`, `echoes-${variant}.webp`,
-      width < 500 ? 'cherry-mobile.webp' : 'cherry-grove.webp', 'legacy-bg.webp', 'tracks-autumn-bg.webp',
-      width < 500 ? 'contact-mobile.webp' : 'contact-nether-bg.webp', 'end-nebula-bg.jpg',
-      ...(width >= 500 ? ['me.png'] : []),
-    ]) {
-      assert.ok(requests.includes('/assets/' + asset), `Missing preload for ${asset}`);
+    if (width >= 500) {
+      for (const asset of [
+        `awards-${variant}.webp`, `crew-${variant}.webp`, `echoes-${variant}.webp`,
+        'cherry-grove.webp', 'legacy-bg.webp', 'tracks-autumn-bg.webp',
+        'contact-nether-bg.webp', 'end-nebula-bg.jpg', 'me.png',
+      ]) {
+        assert.ok(requests.includes('/assets/' + asset), `Missing preload for ${asset}`);
+      }
     }
-    const domAudit = await page.evaluate(() => {
+    const domAudit = await page.evaluate(isMobile => {
       const vw = innerWidth;
-      const badImgs = [...document.querySelectorAll('#pv img[src]')].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src'));
+      const badImgs = [...document.querySelectorAll('#pv img[src]')]
+        .filter(i => (!isMobile || i.loading !== 'lazy') && (!i.complete || i.naturalWidth === 0))
+        .map(i => i.getAttribute('src'));
       const badSects = [...document.querySelectorAll('[data-sect]')].filter(s => s.scrollWidth > vw + 1).map(s => `${s.id}:${s.scrollWidth}`);
       return { docOverflow: document.documentElement.scrollWidth > vw + 1, badImgs, badSects };
-    });
+    }, width < 500);
     assert.equal(domAudit.docOverflow, false);
     assert.deepEqual(domAudit.badImgs, []);
     assert.deepEqual(domAudit.badSects, []);
 
     if (width < 500) {
-      const initialRequests = requests.length;
       await page.waitForSelector('#loading', { state: 'detached' });
       const hiddenContent = await page.evaluate(() => {
         const selectors = '#pv [data-r], .pv-partners .pv-logo, .pv-awards .pv-prize, .pv-void-copy';
@@ -124,14 +126,19 @@ try {
           .map(el => el.className);
       });
       assert.deepEqual(hiddenContent, [], 'Mobile copy and cards are visible before scrolling');
-      await page.evaluate(async () => {
-        for (const section of document.querySelectorAll('#pv [data-sect]')) {
-          scrollTo({ top: section.getBoundingClientRect().top + scrollY, behavior: 'instant' });
-          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        }
-        scrollTo({ top: 0, behavior: 'instant' });
-      });
-      assert.deepEqual(requests.slice(initialRequests), [], 'Mobile scrolling needs no extra network requests');
+      // Lazy in-flow 3D avatar, trophy, journal and End Dimension mount on approach.
+      await page.locator('#about').scrollIntoViewIfNeeded();
+      await page.waitForSelector('.pv-slot-about .pv-inline-avatar', { timeout: 10000 });
+      assert.equal(await page.locator('.pv-inline-3d').count(), 1, 'At most one inline WebGL canvas active');
+      await page.locator('#timeline').scrollIntoViewIfNeeded();
+      await page.waitForSelector('.pv-journal-frame[role="group"]', { timeout: 10000 });
+      await page.locator('#awards .pv-slot-trophy').scrollIntoViewIfNeeded();
+      await page.waitForSelector('.pv-slot-trophy .pv-inline-trophy', { timeout: 10000 });
+      assert.equal(await page.locator('.pv-inline-3d').count(), 1, 'Trophy replaces avatar context cleanly');
+      await page.locator('#void').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => window.__pv?.endScene, { timeout: 15000 });
+      assert.equal(await page.locator('.pv-inline-3d').count(), 0, 'Inline 3D context released before End Dimension');
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     }
 
     await page.locator('.pv-bar .pv-pill[data-to=contact]').click({ timeout: 5000 });

@@ -123,8 +123,28 @@ export async function initPageView() {
   document.documentElement.classList.add('pv-page');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#08111b');
   const root = buildLanding();
-  if (reduced || phone) root.classList.add('no-mascot');
+  if (reduced) root.classList.add('no-mascot');
   const hero = initHero(root);
+  if (phone) {
+    // Decouple mobile hero reveal from below-the-fold images and all 3D setup:
+    // show the landing title/countdown/CTAs as soon as hero art and fonts load.
+    await hero.ready;
+    await finishLoader(setLoader);
+    await yieldTask();
+    buildSections(root, config.mailbox?.email || '');
+    split(root);
+    reveal(root);
+    ripple(root);
+    const sections = initSections(root, { skin: config.skin });
+    new ResizeObserver(measure).observe(root);
+    if (location.hash) sections.land?.();
+    if (!reduced) {
+      import('./pv/mobile3d.js')
+        .then(({ initMobile3D }) => { (window.__pv ??= {}).mobile3d = initMobile3D(root, { skin: config.skin }); })
+        .catch(err => console.warn('Mobile 3D:', err));
+    }
+    return;
+  }
   setLoader(0.32, 'Loading artwork & skins…');
   await yieldTask();
   buildSections(root, config.mailbox?.email || '');
@@ -149,11 +169,6 @@ export async function initPageView() {
   await runner;
   setLoader(0.94, 'Preparing the expedition…');
   await sections.ready;
-  if (phone) {
-    // Crew portraits and the interactive title create images after the initial
-    // artwork pass. Decode those nodes before revealing the hero.
-    await Promise.allSettled([...root.querySelectorAll('img[src]')].map(img => img.decode()));
-  }
   await finishLoader(setLoader, sections.land);
 }
 
