@@ -101,6 +101,26 @@ try {
     assert.deepEqual(domAudit.badImgs, []);
     assert.deepEqual(domAudit.badSects, []);
 
+    if (width < 500) {
+      const initialRequests = requests.length;
+      await page.waitForSelector('#loading', { state: 'detached' });
+      const hiddenContent = await page.evaluate(() => {
+        const selectors = '#pv [data-r], .pv-partners .pv-logo, .pv-awards .pv-prize, .pv-void-copy';
+        return [...document.querySelectorAll(selectors)]
+          .filter(el => getComputedStyle(el).opacity === '0')
+          .map(el => el.className);
+      });
+      assert.deepEqual(hiddenContent, [], 'Mobile copy and cards are visible before scrolling');
+      await page.evaluate(async () => {
+        for (const section of document.querySelectorAll('#pv [data-sect]')) {
+          scrollTo({ top: section.getBoundingClientRect().top + scrollY, behavior: 'instant' });
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }
+        scrollTo({ top: 0, behavior: 'instant' });
+      });
+      assert.deepEqual(requests.slice(initialRequests), [], 'Mobile scrolling needs no extra network requests');
+    }
+
     await page.locator('.pv-bar .pv-pill[data-to=contact]').click({ timeout: 5000 });
     await page.locator('#pvTabMsg').click();
     await page.locator('#pvPanelMsg textarea').waitFor();

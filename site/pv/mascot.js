@@ -10,7 +10,7 @@
 // The trophy shares the canvas but has its own anchor outside the runner path.
 import * as THREE from 'three';
 import { createAvatar } from '@engine/world/avatar.js';
-import { onFrame, onRead, onLite, state, reduced } from './scroll.js';
+import { onFrame, onRead, onLite, state, phone, reduced } from './scroll.js';
 import { signals } from './sections.js';
 import { aboutEntrance } from './about.js';
 
@@ -346,7 +346,8 @@ export async function initMascot(root, { skin = '' } = {}) {
   let flyAmt = 0, speedAmt = 0, trailT = 0, lastAir = 0;
   const motion = { speed: 0, run: false, fly: -1, lookYaw: 0, lookPitch: 0 };
   let pointer = { x: 0.5, y: 0.5 };
-  addEventListener('pointermove', e => { pointer = { x: e.clientX / vw, y: e.clientY / vh }; }, { passive: true });
+  // Pointer move isn't used on touch phones.
+  if (!phone) addEventListener('pointermove', e => { pointer = { x: e.clientX / vw, y: e.clientY / vh }; }, { passive: true });
 
   // Spring state, in px (x on screen, y in page coordinates, h tall) and world units (z).
   const S = { x: 0, y: 0, z: 0, h: 0, vx: 0, vy: 0, vz: 0, vh: 0, init: false, attach: null, scroll: 0, entering: false };
@@ -578,9 +579,10 @@ export async function initMascot(root, { skin = '' } = {}) {
   let drawHeight = 1, idleTime = 0;
   const pm = new THREE.Matrix4(), pq = new THREE.Quaternion(), ps = new THREE.Vector3(), pe = new THREE.Euler();
   onFrame(dt => {
-    // At rest only the breathing pose changes. Keep full cadence on scroll.
+    // Let phone browsers composite scrolling between avatar and trophy frames.
     idleTime += dt;
-    if (state.y === 0 && Math.abs(state.vy) < 1 && idleTime < 1 / 30 - .001) return lastVis;
+    const capped = phone || (state.y === 0 && Math.abs(state.vy) < 1);
+    if (capped && idleTime < 1 / 30 - .001) return lastVis;
     dt = idleTime;
     idleTime = 0;
     t += dt;
@@ -687,7 +689,30 @@ export async function initMascot(root, { skin = '' } = {}) {
     box.y0 = Math.min(box.y0, sy - dy1 * ppu * f); box.y1 = Math.max(box.y1, sy + dy0 * ppu * f);
   }
   const STEP = 128, PAD = 28;
+  // On phones, keep one fixed viewport-sized buffer (at DPR 1) instead of
+  // repeatedly calling renderer.setSize() mid-scroll, which reallocates the
+  // WebGL2 framebuffer and stalls mobile GPUs for 100ms–1s per resize.
+  function ensurePhoneBuffer() {
+    const sameWidth = win.cw === vw;
+    if (!sameWidth || win.ch < vh) {
+      win.cw = vw;
+      win.ch = sameWidth ? Math.max(win.ch, vh) : vh;
+      win.x = win.y = 0;
+      win.shownX = win.shownY = 0;
+      renderer.setSize(win.cw, win.ch, false);
+      canvas.style.width = `${win.cw}px`;
+      canvas.style.height = `${win.ch}px`;
+      canvas.style.transform = 'translate3d(0px, 0px, 0)';
+    }
+    if (win.ch === vh) camera.clearViewOffset();
+    else camera.setViewOffset(vw, vh, 0, 0, win.cw, win.ch);
+  }
+  if (phone) ensurePhoneBuffer();
   function fit() {
+    if (phone) {
+      ensurePhoneBuffer();
+      return true;
+    }
     box.x0 = box.y0 = Infinity; box.x1 = box.y1 = -Infinity;
     // Runner: arms raised, wings and squash all stay inside these bounds.
     if (runner.visible) {

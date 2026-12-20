@@ -135,6 +135,9 @@ function initDepth(hero) {
   let b0 = null, g0 = 0;
   addEventListener('deviceorientation', e => {
     if (fine.matches || e.beta == null || e.gamma == null) return;
+    // Skip tilt updates when the hero is scrolled out of view so mobile
+    // sensors don't keep the page's rAF loop awake at 60 Hz down the page.
+    if (state.y > vh * 1.15) return;
     const turned = Math.abs((screen.orientation?.angle ?? window.orientation ?? 0) % 180) === 90;
     const side = turned ? e.beta : e.gamma, tip = turned ? e.gamma : e.beta;
     if (b0 === null) { b0 = tip; g0 = side; hero.classList.add('pv-tilt'); }
@@ -146,6 +149,7 @@ function initDepth(hero) {
 
   let shownX = NaN, shownY = NaN, shownS = NaN;
   onFrame(dt => {
+    if (state.y > vh * 1.15 && !dirty) return false;
     // The same range as pv-sink: one screen of scroll, then hold.
     const scroll = CSS_SCROLL ? 0 : Math.min(Math.max(state.y, 0), vh);
     const k = 1 - Math.exp(-dt * 5);
@@ -159,6 +163,7 @@ function initDepth(hero) {
       shownX = x; shownY = y;
       const px = -x * DEPTH_X * sw, py = -y * DEPTH_Y * sh;
       for (let i = 0; i < n; i++) {
+        if (!depth[i]) continue;
         planes[i].style.transform = `translate3d(${(px * depth[i]).toFixed(2)}px, ${(py * depth[i]).toFixed(2)}px, 0)`;
       }
     }

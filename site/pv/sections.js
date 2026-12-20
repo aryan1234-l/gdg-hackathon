@@ -1,6 +1,6 @@
 // Scroll choreography for each page-view section, and the signals the mascot
 // reads (the past-events rail speed and the void's progress).
-import { track, onFrame, onRead, onLite, state, reduced, goTo, measure } from './scroll.js';
+import { track, onFrame, onRead, onLite, state, phone, reduced, goTo, measure } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAbout } from './about.js';
@@ -35,15 +35,17 @@ function bar(root) {
   let top = true, hidden = false, wantHide = false;
   let awardsTop = 0, awardsBottom = 0;
   const measureAwards = () => {
-    if (!awardsPin) return;
+    if (!awardsPin || !wide()) return;
     const r = awardsPin.getBoundingClientRect();
     awardsTop = r.top + scrollY;
     awardsBottom = awardsTop + r.height;
   };
-  measureAwards();
-  addEventListener('resize', measureAwards);
-  document.fonts?.ready.then(measureAwards);
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measureAwards).observe(root);
+  if (!phone) {
+    measureAwards();
+    addEventListener('resize', measureAwards);
+    document.fonts?.ready.then(measureAwards);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measureAwards).observe(root);
+  }
 
   // On laptop/desktop viewports, hide the floating navbar while THE HOARD stage
   // is pinned so the heading and XP bar stay unobstructed, then slide it back down.
@@ -185,7 +187,7 @@ function awards(root) {
   // the stage, an inherited custom property restyled all of their ~560
   // elements on every frame of the scroll.
   const media = $('.pv-awards-media', sec);
-  if (!reduced && media) {
+  if (!phone && !reduced && media) {
     track(sec, p => media.style.setProperty('--awards-p', p.toFixed(4)), { viewport: true });
   }
   const pin = $('.pv-awards-pin', sec);
@@ -212,8 +214,9 @@ function awards(root) {
   const compact = matchMedia('(max-height: 559px), (max-width: 899px) and (max-height: 740px)');
   const labels = order.map(card => card.querySelector('.pv-prize-rank').textContent);
   const shownOrder = order.map(() => false);
+  const staticPodium = () => phone || reduced || compact.matches;
   function renderPodium(progress) {
-    const p = reduced || compact.matches ? 1 : progress;
+    const p = staticPodium() ? 1 : progress;
     signals.awardsP = p;
     const v = p.toFixed(4);
     hint?.style.setProperty('--p', v);
@@ -225,7 +228,7 @@ function awards(root) {
       if (shownOrder[i] !== on) { shownOrder[i] = on; c.classList.toggle('in', on); }
       if (on) revealed += Number(c.dataset.val) || 0;
       const amt = c.querySelector('[data-count]');
-      if (on && amt && !counted.has(c)) {
+      if (!phone && on && amt && !counted.has(c)) {
         counted.add(c);
         countUp(amt, { onDone: () => amt.classList.add('counted') });
       }
@@ -249,10 +252,10 @@ function awards(root) {
       `${labels[place]} unlocked`;
     if (xpStatus && stStr !== lastStatus) { lastStatus = stStr; setText(xpStatus, stStr); }
   }
-  const progress = track(pin, renderPodium);
+  const progress = phone ? null : track(pin, renderPodium);
   function updateLayout() {
-    pin.classList.toggle('is-static', reduced || compact.matches);
-    renderPodium(progress.p);
+    pin.classList.toggle('is-static', staticPodium());
+    renderPodium(progress?.p ?? 1);
   }
   updateLayout();
   compact.addEventListener('change', updateLayout);
@@ -389,9 +392,9 @@ function awards(root) {
 function crew(root) {
   const sec = $('.pv-crew', root);
   if (sec) {
-    initCrewFx(sec);
+    if (!phone) initCrewFx(sec);
     const media = $('.pv-crew-media', sec);
-    if (!reduced && media) {
+    if (!phone && !reduced && media) {
       track(sec, p => media.style.setProperty('--crew-p', p.toFixed(4)), { viewport: true });
     }
   }
@@ -616,10 +619,10 @@ function quests(root) {
 function contact(root) {
   const sec = $('.pv-contact', root);
   if (sec) {
-    initContactFx(sec);
+    if (!phone) initContactFx(sec);
     // On the two backdrop layers that use it, not the section (see awards()).
     const layers = $$('.pv-contact-media, .pv-contact-portal-glow', sec);
-    if (!reduced && layers.length) {
+    if (!phone && !reduced && layers.length) {
       track(sec, p => {
         const v = p.toFixed(4);
         for (const el of layers) el.style.setProperty('--contact-p', v);
@@ -715,10 +718,11 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
       lastActive = active;
       endScene.setPortalActive(active);
     }
-    const show = want && (reduced || !signals.runnerIn);
+    const show = phone || (want && (reduced || !signals.runnerIn));
     if (show !== shown) { shown = show; over?.classList.toggle('is-done', show); }
   };
 
+  if (phone) syncShow();
   onFrame(() => {
     syncShow();
     return false;
@@ -755,7 +759,7 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
 function legacy(root) {
   const sec = $('.pv-legacy', root);
   const media = sec && $('.pv-legacy-media', sec);
-  if (sec && media && !reduced) {
+  if (sec && media && !phone && !reduced) {
     track(sec, p => media.style.setProperty('--legacy-p', p.toFixed(4)), { viewport: true });
   }
 }
@@ -763,7 +767,7 @@ function legacy(root) {
 // ---------- Sponsors: cherry grove backdrop, falling petals & ticker ----------
 function partners(root) {
   const sec = $('.pv-partners', root);
-  if (sec) {
+  if (sec && !phone) {
     const stopPetals = initCherryPetals(sec);
     onLite(() => stopPetals?.());
     const layers = $$('.pv-partners-media, .pv-partners-cherry-glow', sec);

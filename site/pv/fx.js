@@ -1,6 +1,6 @@
 // Reusable page-view effects: reveal on scroll, split headings, text
 // scramble, count-ups, pointer tilt and magnetic buttons.
-import { reduced } from './scroll.js';
+import { phone, reduced } from './scroll.js';
 
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // Sets an element's text by editing its text node in place. textContent
@@ -14,6 +14,7 @@ const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 // Headings: words, then characters, each in a span the CSS can stagger.
 export function split(root) {
+  if (phone) return;
   for (const h of $$('[data-split]', root)) {
     if (h.dataset.splitDone) continue;
     const text = h.textContent.trim();
@@ -67,6 +68,8 @@ export function countUp(el, { duration = 1400, onDone } = {}) {
 // Adds .in when an element scrolls into view, once. Stagger index comes from
 // --i, or from the element's position inside a [data-stagger] parent.
 export function reveal(root) {
+  // Phone content is visible from the first frame, including on fast swipes.
+  if (phone) return;
   for (const parent of $$('[data-stagger]', root)) {
     $$('[data-r]', parent).forEach((el, i) => { if (!el.style.getPropertyValue('--i')) el.style.setProperty('--i', i); });
   }
@@ -75,18 +78,16 @@ export function reveal(root) {
     for (const el of els) { el.classList.add('in'); if (el.matches('[data-count]')) el.textContent = el.textContent; }
     return;
   }
-  const mobile = matchMedia('(hover: none) and (max-width: 760px)').matches;
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const el = e.target;
       el.classList.add('in');
       if (el.matches('[data-count]')) countUp(el, { onDone: () => el.classList.add('counted') });
-      if (!mobile && el.matches('[data-scramble]')) scramble(el);
+      if (el.matches('[data-scramble]')) scramble(el);
       io.unobserve(el);
     }
-  }, mobile ? { rootMargin: '180px 0px', threshold: 0 }
-    : { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
   for (const el of els) io.observe(el);
 }
 

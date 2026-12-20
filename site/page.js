@@ -7,7 +7,7 @@ import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
-import { measure, reduced, resetGovernor } from './pv/scroll.js';
+import { measure, phone, reduced, resetGovernor } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
 function createLoader() {
@@ -75,10 +75,21 @@ async function finishLoader(setLoader, land) {
   document.documentElement.classList.remove('pv-loading');
   // Restore the intended position only after fonts and pinned stages have
   // settled. Never reset a visitor returning via browser history.
-  if (location.hash) land?.();
-  else if (loader && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+  const navType = performance.getEntriesByType('navigation')[0]?.type;
+  const resetTop = () => {
+    document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  if (location.hash) land?.();
+  else if (loader && navType !== 'back_forward') {
+    resetTop();
+    // Mobile browsers can apply deferred scroll restoration or dynamic-toolbar
+    // reflow one frame after overflow:hidden is lifted.
+    requestAnimationFrame(() => { if (!location.hash && window.scrollY > 0) resetTop(); });
+    addEventListener('pageshow', e => {
+      if (!e.persisted && !location.hash && window.scrollY > 0) resetTop();
+    }, { once: true });
   }
   measure();
   loader?.classList.add('done');
@@ -138,6 +149,11 @@ export async function initPageView() {
   await runner;
   setLoader(0.94, 'Preparing the expedition…');
   await sections.ready;
+  if (phone) {
+    // PageFlip, the crew portraits and the interactive title create images
+    // after the initial artwork pass. Decode those nodes before the reveal.
+    await Promise.allSettled([...root.querySelectorAll('img[src]')].map(img => img.decode()));
+  }
   await finishLoader(setLoader, sections.land);
 }
 

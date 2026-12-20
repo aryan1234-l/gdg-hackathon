@@ -18,6 +18,7 @@ const frames = new Set(), reads = new Set();
 let last = performance.now(), lastY = scrollY, running = false, idle = 0;
 
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const phone = matchMedia('(hover: none) and (max-width: 760px), (hover: none) and (max-height: 500px) and (orientation: landscape)').matches;
 export { state };
 
 let needsMeasure = true;
@@ -85,8 +86,10 @@ function goLite() {
   for (const f of liteFns) f();
   liteFns.clear();
 }
-// ?lite forces it, to see the page as a slow device gets it.
-if (new URLSearchParams(location.search).has('lite')) goLite();
+// Phones start with the lighter effects so rendering quality doesn't change
+// in the middle of a swipe. ?lite previews this rendering tier on desktop.
+if (phone) document.documentElement.classList.add('pv-phone');
+if (phone || new URLSearchParams(location.search).has('lite')) goLite();
 
 function tick(now) {
   govern(now, now - last);

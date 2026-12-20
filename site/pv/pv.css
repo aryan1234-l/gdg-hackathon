@@ -1,8 +1,8 @@
 /* Page view. The landing template renders first, then site/pv/ builds the
    other sections. The 3D world never sets body.pv-on. */
 
-html.pv-boot, html.pv-boot body { height: 100%; }
-html.pv-boot body { overflow: auto; -webkit-tap-highlight-color: transparent; }
+html.pv-boot { min-height: 100%; }
+html.pv-boot body { min-height: 100%; -webkit-tap-highlight-color: transparent; }
 :where(html.pv-boot) button { font: inherit; color: inherit; }
 :where(html.pv-boot) a { color: inherit; }
 html.pv-boot [hidden] { display: none !important; }
@@ -8276,8 +8276,12 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-fall i,
 .pv-off .pv-cue i,
 .pv-off .pv-logo-mark,
+.pv-off .pv-medal::after,
 .pv-off .pv-streak,
 .pv-off .pv-biome-pulse,
+.pv-off .pv-awards-glow,
+.pv-off .pv-legacy-glow,
+.pv-off .pv-legacy-fireflies i,
 .pv-off .pv-crew-glow,
 .pv-off .pv-player-mystery,
 .pv-off .pv-boss-aura,
@@ -8286,6 +8290,7 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-boss-souls i,
 .pv-off .pv-player[data-rank="wither"] .pv-player-tag i,
 .pv-off .pv-quest-icon,
+.pv-off .pv-quest-gem,
 .pv-off .pv-quest-orb::before,
 .pv-off .pv-partners-cherry-glow,
 .pv-off .pv-partners-sunset-glow,
@@ -8296,22 +8301,59 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-bldg-smoke,
 .pv-off .pv-bldg-forge,
 .pv-off .pv-bldg-torch,
-.pv-off .pv-bldg-lantern {
+.pv-off .pv-bldg-lantern,
+.pv-off .pv-event-boss::after,
+.pv-off .pv-tabs-ink {
   animation-play-state: paused !important;
 }
 
-@media (hover: none) and (max-width: 760px) {
+/* Keep phone sections readable as soon as they enter the viewport. */
+.pv-phone #pv [data-r]:not(.in) {
+  opacity: 1;
+}
 
-  /* Keep the measured geometry and page turns intact when sections re-enter. */
-  body.pv-on [data-r].in {
-    animation-duration: .42s;
-    animation-delay: min(calc(var(--i, 0) * 32ms), 96ms);
-  }
+.pv-phone .pv-partners :is(.pv-logo, .pv-logo-join),
+.pv-phone .pv-void-over.is-done .pv-void-copy {
+  opacity: 1;
+  transform: none;
+  animation: none;
+  transition: none;
+}
 
-  body.pv-on [data-split].in .pv-ch {
-    animation-duration: .4s;
-    animation-delay: min(calc(var(--c) * 12ms), 150ms);
-  }
+.pv-phone .pv-stats i,
+.pv-phone .pv-legacy-bars i {
+  transform: none;
+}
+
+.pv-phone :is(.pv-partners-media, .pv-awards-media, .pv-crew-media, .pv-contact-media, .pv-legacy-media, .pv-past-bg) {
+  filter: none;
+  will-change: auto;
+}
+
+.pv-phone :is(.pv-bldg-sky, .pv-bldg-num, .pv-bldg-sign, .pv-hero-pile) {
+  will-change: auto;
+}
+
+.pv-phone :is(.pv-plane.pv-p-far, .pv-plane.pv-p-mid, .pv-plane.pv-p-near) {
+  will-change: auto;
+  animation: none !important;
+}
+
+.pv-phone .pv-wordmark .pv-base {
+  filter: none;
+}
+
+.pv-phone .pv-wordmark .pv-wordmark-img,
+.pv-phone #pv .pv-glyph-face img {
+  filter: none;
+}
+
+.pv-phone :is(.pv-prize-crest, .pv-pedestal, .pv-prize .pv-pedestal, .pv-pedestal-ore, .pv-bounty-crest, .pv-bounty-ground, .pv-quest-gem) {
+  filter: none;
+}
+
+.pv-phone :is(.pv-cherry-petals, .pv-crew-fx, .pv-contact-fx) {
+  display: none;
 }
 
 /* The card tilt follows a mouse; on touch screens cards stay flat (a 3D transform gives each its own layer). */

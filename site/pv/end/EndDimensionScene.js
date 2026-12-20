@@ -6,7 +6,7 @@
 // the canvas and passes the worker its size, the scroll progress, the pointer,
 // visibility and lite mode. Where a worker cannot draw WebGL (Safari before
 // 17), the same scene runs on the page.
-import { onFrame, onLite, reduced } from '../scroll.js';
+import { onFrame, onLite, phone, reduced } from '../scroll.js';
 
 const idleFrame = () => new Promise(resolve => (window.requestIdleCallback
   ? requestIdleCallback(resolve, { timeout: 300 })
@@ -196,7 +196,7 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png', onReady:
     if (!at.visible || reduced || at.w < 760) return;
     scene?.setPointer((e.clientX / Math.max(1, innerWidth) - 0.5) * 2, (e.clientY / Math.max(1, innerHeight) - 0.5) * 2);
   };
-  addEventListener('pointermove', onPointerMove, { passive: true });
+  if (!phone) addEventListener('pointermove', onPointerMove, { passive: true });
 
   onLite(() => {
     at.lite = true;

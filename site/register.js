@@ -126,7 +126,9 @@ export function initRegistration() {
     preloadAchievement(getRegistrationSource(form));
   };
   document.addEventListener('focusin', warmUp);
-  document.addEventListener('pointerenter', warmUp, true);
+  if (!matchMedia('(hover: none)').matches) {
+    document.addEventListener('pointerenter', warmUp, true);
+  }
 
   document.addEventListener('submit', async e => {
     const form = e.target;
