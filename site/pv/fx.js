@@ -56,10 +56,15 @@ export function countUp(el, { duration = 1400, onDone } = {}) {
   const indian = /\d,\d{2},\d{3}/.test(digits);
   const fmt = n => !digits.includes(',') ? String(n) : n.toLocaleString(indian ? 'en-IN' : 'en-US');
   const start = performance.now();
+  const minRatio = phone ? 0.65 : 0;
+  let lastPaint = 0;
   const step = now => {
     const t = Math.min(1, (now - start) / duration);
+    if (phone && t < 1 && now - lastPaint < 42) { requestAnimationFrame(step); return; }
+    lastPaint = now;
     const e = 1 - Math.pow(1 - t, 4);
-    setText(el, pre + fmt(Math.round(target * e)) + post);
+    const val = Math.round(target * (minRatio + (1 - minRatio) * e));
+    setText(el, pre + fmt(val) + post);
     if (t < 1) requestAnimationFrame(step); else onDone?.();
   };
   requestAnimationFrame(step);
@@ -68,8 +73,6 @@ export function countUp(el, { duration = 1400, onDone } = {}) {
 // Adds .in when an element scrolls into view, once. Stagger index comes from
 // --i, or from the element's position inside a [data-stagger] parent.
 export function reveal(root) {
-  // Phone content is visible from the first frame, including on fast swipes.
-  if (phone) return;
   for (const parent of $$('[data-stagger]', root)) {
     $$('[data-r]', parent).forEach((el, i) => { if (!el.style.getPropertyValue('--i')) el.style.setProperty('--i', i); });
   }
@@ -83,11 +86,11 @@ export function reveal(root) {
       if (!e.isIntersecting) continue;
       const el = e.target;
       el.classList.add('in');
-      if (el.matches('[data-count]')) countUp(el, { onDone: () => el.classList.add('counted') });
+      if (el.matches('[data-count]')) countUp(el, { duration: phone ? 900 : 1400, onDone: () => el.classList.add('counted') });
       if (el.matches('[data-scramble]')) scramble(el);
       io.unobserve(el);
     }
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+  }, { rootMargin: phone ? '60px 0px -4% 0px' : '0px 0px -10% 0px', threshold: phone ? 0.05 : 0.12 });
   for (const el of els) io.observe(el);
 }
 

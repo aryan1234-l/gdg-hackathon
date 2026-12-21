@@ -425,6 +425,7 @@ html.pv-phone body.pv-on {
 @media (max-aspect-ratio: 4/5),
 (max-width: 760px) {
   .pv-legacy-media {
+    background-image: url("../../assets/legacy-mobile.webp");
     background-position: center 38%;
   }
 }
@@ -3286,6 +3287,16 @@ html.pv-lite .pv-bar:not(.is-top) {
     #3678a1;
 }
 
+@media (max-aspect-ratio: 4/5),
+(max-width: 760px) {
+  .pv-about-range::before {
+    background-image:
+      linear-gradient(#11244444, #0d234699),
+      url("../../assets/far-mobile.webp"),
+      radial-gradient(ellipse at 80% 44%, #ffa695, transparent 39%);
+  }
+}
+
 .pv-about-grid {
   position: relative;
   display: grid;
@@ -3604,6 +3615,17 @@ html.pv-lite .pv-bar:not(.is-top) {
     radial-gradient(ellipse 78% 44% at 44% 52%, #e8af72, #96615b 44%, #51374e 73%, #20223c);
   opacity: .8;
   mask-image: linear-gradient(transparent, #000 36%, #000 66%, transparent);
+}
+
+@media (max-aspect-ratio: 4/5),
+(max-width: 760px) {
+  .pv-journal-stage::before {
+    background-image:
+      linear-gradient(#151e3544, #ac5e452b 49%, #25172ed0 94%),
+      url("../../assets/far-mobile.webp"),
+      radial-gradient(ellipse 78% 44% at 44% 52%, #e8af72, #96615b 44%, #51374e 73%, #20223c);
+    opacity: .92;
+  }
 }
 
 .pv-journal-frame {
@@ -8544,9 +8566,27 @@ html.pv-lite .pv-boss-souls {
   animation-play-state: paused !important;
 }
 
-/* Keep phone sections readable as soon as they enter the viewport. */
+/* Keep phone sections readable as soon as they enter the viewport, while
+   playing crisp GPU-composited lift & bar animations smoothly on approach. */
+@keyframes pv-phone-rise {
+  from {
+    transform: translate3d(0, 18px, 0) scale(.985);
+  }
+  to {
+    transform: none;
+  }
+}
+
 .pv-phone #pv [data-r]:not(.in) {
   opacity: 1;
+}
+
+.pv-phone .pv-head[data-r].in,
+.pv-phone .pv-kicker[data-r].in,
+.pv-phone .pv-stats li[data-r].in {
+  opacity: 1;
+  animation: pv-phone-rise .42s var(--ease) backwards;
+  animation-delay: min(100ms, calc(var(--i, 0) * 35ms));
 }
 
 .pv-phone .pv-partners :is(.pv-logo, .pv-logo-join),
@@ -8557,9 +8597,16 @@ html.pv-lite .pv-boss-souls {
   transition: none;
 }
 
-.pv-phone .pv-stats i,
-.pv-phone .pv-legacy-bars i {
-  transform: none;
+.pv-phone .pv-stats li:not(.in) i,
+.pv-phone .pv-legacy-bars li:not(.in) i {
+  transform: scaleX(.12);
+  transform-origin: left;
+}
+
+.pv-phone .pv-stats li.in i,
+.pv-phone .pv-legacy-bars li.in i {
+  transition: transform .85s var(--ease);
+  transform: scaleX(1);
 }
 
 .pv-phone :is(.pv-partners-media, .pv-awards-media, .pv-crew-media, .pv-contact-media, .pv-legacy-media, .pv-past-bg) {
@@ -8638,7 +8685,7 @@ html.pv-lite .pv-boss-souls {
   min-height: clamp(540px, 82svh, 740px);
   display: grid;
   align-items: center;
-  background: #04020a url("../../assets/end-nebula-bg.jpg") center / cover no-repeat;
+  background: #04020a url("../../assets/end-nebula-mobile.webp") center / cover no-repeat;
 }
 
 .pv-phone .pv-void-stage {
@@ -8737,6 +8784,12 @@ html.pv-lite .pv-boss-souls {
   box-shadow: 0 8px 18px -12px rgba(0, 0, 0, .6);
 }
 
+.pv-phone .pv-partners-shade {
+  background:
+    radial-gradient(ellipse 78% 64% at 50% 44%, rgba(16, 8, 22, .2), rgba(14, 7, 20, .38) 70%, rgba(10, 6, 17, .64) 100%),
+    linear-gradient(180deg, rgba(14, 8, 20, .42) 0%, rgba(16, 9, 22, .18) 32%, rgba(12, 7, 18, .32) 70%, rgba(10, 12, 14, .82) 96%, transparent 100%);
+}
+
 .pv-phone .pv-sec {
   contain: layout style;
 }
@@ -8786,6 +8839,13 @@ html.pv-lite .pv-boss-souls {
   align-items: center;
   padding-top: calc(var(--bar) + 4vh);
   background: #04020a url("../../assets/end-nebula-bg.jpg") center / cover no-repeat;
+}
+
+@media (max-aspect-ratio: 4/5),
+(max-width: 760px) {
+  .pv-void-stage {
+    background-image: url("../../assets/end-nebula-mobile.webp");
+  }
 }
 
 .pv-end-canvas {
@@ -10607,15 +10667,15 @@ html.pv-lite .pv-contact-head .pv-h {
   }
 }
 
-html.pv-lite body.pv-on [data-r].in {
+html.pv-lite:not(.pv-phone) body.pv-on [data-r].in {
   animation-name: pv-up-lite;
 }
 
-html.pv-lite body.pv-on [data-r="fade"].in {
+html.pv-lite:not(.pv-phone) body.pv-on [data-r="fade"].in {
   animation-name: pv-fade;
 }
 
-html.pv-lite body.pv-on [data-r="scale"].in {
+html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
   animation-name: pv-scale;
 }
 
@@ -10641,6 +10701,11 @@ html.pv-lite body.pv-on [data-r="scale"].in {
 
 @media (max-width: 760px) {
   .pv-quests-stage::before {
+    background-image:
+      linear-gradient(var(--entry), transparent 20%, transparent 74%, var(--exit)),
+      linear-gradient(180deg, rgba(16, 19, 15, .32), rgba(14, 17, 14, .14) 44%, rgba(14, 18, 15, .34)),
+      radial-gradient(64% 48% at 24% 20%, rgba(12, 15, 12, .45), transparent 72%),
+      url("../../assets/tracks-mobile.webp");
     background-position: center, center, center, 54% center;
   }
 }

@@ -7,7 +7,7 @@ import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
-import { measure, phone, reduced, resetGovernor, whenQuiet } from './pv/scroll.js';
+import { measure, phone, reduced, resetGovernor } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
 function createLoader() {
@@ -132,23 +132,28 @@ export async function initPageView() {
   if (reduced) root.classList.add('no-mascot');
   const hero = initHero(root);
   if (phone) {
-    // Decouple mobile hero reveal from below-the-fold images and all 3D setup,
-    // while building static section DOM alongside hero loading so reveal never
-    // triggers a post-load layout burst or misses the initial CTA frame.
-    await hero.ready;
+    setLoader(0.32, 'Loading backgrounds, avatars & 3D…');
+    await yieldTask();
     buildSections(root, config.mailbox?.email || '');
+    const artwork = preloadPageAssets(root, setLoader, { isPhone: true, skin: config.skin });
+    const mobile3d = reduced
+      ? Promise.resolve(null)
+      : import('./pv/mobile3d.js')
+          .then(async ({ initMobile3D }) => {
+            const ctrl = initMobile3D(root, { skin: config.skin });
+            (window.__pv ??= {}).mobile3d = ctrl;
+            await ctrl.ready;
+            return ctrl;
+          })
+          .catch(err => { console.warn('Mobile 3D:', err); return null; });
     split(root);
     reveal(root);
     ripple(root);
     const sections = initSections(root, { skin: config.skin });
     new ResizeObserver(measure).observe(root);
+    await Promise.all([hero.ready, artwork, mobile3d]);
+    setLoader(0.94, 'Preparing the expedition…');
     await finishLoader(setLoader, sections.land);
-    if (!reduced) {
-      import('./pv/mobile3d.js')
-        .then(({ initMobile3D }) => { (window.__pv ??= {}).mobile3d = initMobile3D(root, { skin: config.skin }); })
-        .catch(err => console.warn('Mobile 3D:', err));
-    }
-    whenQuiet(() => warmMobileImages(root), { after: 350, quiet: 220 });
     return;
   }
   setLoader(0.32, 'Loading artwork & skins…');
@@ -178,22 +183,38 @@ export async function initPageView() {
   await finishLoader(setLoader, sections.land);
 }
 
-async function preloadPageAssets(root, setLoader) {
-  const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
-  const backgrounds = [
-    `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
-    `assets/crew-${sectMobile ? 'mobile' : 'bg'}.webp`,
-    `assets/echoes-${sectMobile ? 'mobile' : 'bg'}.webp`,
-    'assets/legacy-bg.webp',
-    'assets/tracks-autumn-bg.webp',
-    'assets/end-nebula-bg.jpg',
-    'assets/hero-winter/far.webp',
-    'assets/about-ledge.svg',
-    'assets/about-snow.svg',
-    'assets/journal-grain.svg',
-    'assets/expedition-ridge.svg',
-    'assets/ui/deepslate-tile.webp',
-  ];
+async function preloadPageAssets(root, setLoader, { isPhone = false, skin = '' } = {}) {
+  const sectMobile = isPhone || matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
+  const backgrounds = isPhone
+    ? [
+        'assets/awards-mobile.webp',
+        'assets/crew-mobile.webp',
+        'assets/echoes-mobile.webp',
+        'assets/legacy-mobile.webp',
+        'assets/tracks-mobile.webp',
+        'assets/end-nebula-mobile.webp',
+        'assets/far-mobile.webp',
+        'assets/about-ledge.svg',
+        'assets/about-snow.svg',
+        'assets/journal-grain.svg',
+        'assets/expedition-ridge.svg',
+        'assets/ui/deepslate-tile.webp',
+        ...(skin ? [skin] : []),
+      ]
+    : [
+        `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
+        `assets/crew-${sectMobile ? 'mobile' : 'bg'}.webp`,
+        `assets/echoes-${sectMobile ? 'mobile' : 'bg'}.webp`,
+        'assets/legacy-bg.webp',
+        'assets/tracks-autumn-bg.webp',
+        'assets/end-nebula-bg.jpg',
+        'assets/hero-winter/far.webp',
+        'assets/about-ledge.svg',
+        'assets/about-snow.svg',
+        'assets/journal-grain.svg',
+        'assets/expedition-ridge.svg',
+        'assets/ui/deepslate-tile.webp',
+      ];
   const images = [...root.querySelectorAll('img[src]')];
   for (const img of images) {
     if (img.loading === 'lazy') img.loading = 'eager';
@@ -215,29 +236,4 @@ async function preloadPageAssets(root, setLoader) {
     }
     setLoader(.32 + .52 * ++done / images.length, 'Loading artwork & skins…');
   }));
-}
-
-async function warmMobileImages(root) {
-  const imgs = [...root.querySelectorAll('img[src]')].filter(i => !i.closest('.pv-hero'));
-  for (const img of imgs) {
-    if (img.loading === 'lazy') img.loading = 'eager';
-  }
-  const extra = [
-    'assets/awards-mobile.webp',
-    'assets/crew-mobile.webp',
-    'assets/echoes-mobile.webp',
-    'assets/legacy-bg.webp',
-    'assets/tracks-autumn-bg.webp',
-    'assets/end-nebula-bg.jpg',
-  ];
-  for (const src of extra) {
-    const img = new Image();
-    img.decoding = 'async';
-    img.src = src;
-    imgs.push(img);
-  }
-  for (const img of imgs) {
-    await new Promise(res => whenQuiet(res, { quiet: 60 }));
-    try { await img.decode(); } catch {}
-  }
 }

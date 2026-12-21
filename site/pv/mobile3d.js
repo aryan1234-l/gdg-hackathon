@@ -3,7 +3,7 @@
 // avatar and #awards trophy) and pre-compiles both scenes in idle time so
 // scrolling between sections never triggers GPU-blocking WebGL2 context
 // creation/destruction or shader compilation mid-swipe.
-import { reduced, state, whenQuiet } from './scroll.js';
+import { reduced, state } from './scroll.js';
 
 let generation = 0;
 let threePromise = null;
@@ -324,7 +324,7 @@ export function releaseMobile3D() {
 }
 
 export function initMobile3D(root, { skin = 'assets/me.png' } = {}) {
-  if (!('IntersectionObserver' in window) || reduced) return { release: releaseMobile3D };
+  if (!('IntersectionObserver' in window) || reduced) return { ready: Promise.resolve(), release: releaseMobile3D };
 
   const slots = [
     { id: 'about', el: root.querySelector('.pv-slot-about') },
@@ -334,28 +334,16 @@ export function initMobile3D(root, { skin = 'assets/me.png' } = {}) {
   slotRegistry = new Map(slots.map(s => [s.id, s.el]));
   visibleSlots = new Map();
 
-  // Fetch small JS/binary payloads right away, and pre-compile the shared
-  // WebGL2 context once the hero intro settles so scrolling into #about or
-  // #partners hits zero shader setup mid-scroll.
-  whenQuiet(() => {
-    loadThree();
-    loadAvatarMod();
-    loadTrophyBytes();
-  }, { after: 250, quiet: 120 });
-
-  whenQuiet(() => {
-    if (shared || buildPromise) return;
-    const aboutEl = slotRegistry.get('about');
-    if (aboutEl?.isConnected) {
-      ensureShared(skin).then(ctrl => {
-        if (ctrl && !currentSlotId && visibleSlots.size === 0) {
-          visibleSlots.set('about', false);
-          ctrl.attach('about', aboutEl);
-          ctrl.pause();
-        }
-      }).catch(() => {});
+  // Pre-compile the shared WebGL2 context (avatar + trophy) during the
+  // loading screen so fast scrolling to About/Prizes has zero shader stall.
+  const aboutEl = slotRegistry.get('about');
+  const ready = ensureShared(skin).then(ctrl => {
+    if (ctrl && aboutEl?.isConnected && !currentSlotId && visibleSlots.size === 0) {
+      visibleSlots.set('about', false);
+      ctrl.attach('about', aboutEl);
+      ctrl.pause();
     }
-  }, { after: 650, quiet: 200 });
+  }).catch(() => {});
 
   for (const s of slots) {
     const io = new IntersectionObserver(async ([entry]) => {
@@ -373,9 +361,9 @@ export function initMobile3D(root, { skin = 'assets/me.png' } = {}) {
         if (other && shared) shared.attach(other.id, other.el);
         else shared?.pause();
       }
-    }, { rootMargin: '160px 0px' });
+    }, { rootMargin: '360px 0px' });
     io.observe(s.el);
   }
 
-  return { release: releaseMobile3D };
+  return { ready, release: releaseMobile3D };
 }

@@ -30,13 +30,13 @@ export function initJournal(root) {
     let modPromise = null, bookPromise = null;
     const warmPhoneBook = () => (modPromise ??= import('../../vendor/journal/pageflip.min.js'));
     const startPhoneBook = () => (bookPromise ??= mountPhoneBook().catch(err => console.warn('Expedition journal (mobile):', err)));
-    whenQuiet(() => warmPhoneBook().catch(() => {}), { after: 1400, quiet: 450 });
+    whenQuiet(() => warmPhoneBook().catch(() => {}), { after: 250, quiet: 120 });
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(([entry]) => {
-        if (!entry?.isIntersecting) return;
+        if (!entry?.isIntersecting || document.documentElement.classList.contains('pv-loading')) return;
         io.disconnect();
-        if (!bookPromise) whenQuiet(() => startPhoneBook(), { quiet: 120 });
-      }, { rootMargin: '350px 0px' });
+        if (!bookPromise) startPhoneBook();
+      }, { rootMargin: '420px 0px' });
       io.observe(section);
     }
     return Promise.resolve();
