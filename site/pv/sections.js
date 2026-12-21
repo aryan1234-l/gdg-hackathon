@@ -1,6 +1,6 @@
 // Scroll choreography for each page-view section, and the signals the mascot
 // reads (the past-events rail speed and the void's progress).
-import { track, onFrame, onRead, onLite, state, phone, reduced, goTo, measure } from './scroll.js';
+import { track, onFrame, onRead, onLite, state, phone, reduced, goTo, measure, whenQuiet } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAbout } from './about.js';
@@ -400,10 +400,17 @@ function crew(root) {
   }
   const strip = $('.pv-film-strip', root), trackEl = $('.pv-film-track', root);
   if (!strip) return;
+  const portraitCache = new Map();
   for (const c of $$('canvas[data-face]', strip)) {
-    portrait(c, c.dataset.face);
+    const face = c.dataset.face || '';
+    let src = portraitCache.get(face);
+    if (!src) {
+      portrait(c, face);
+      src = c.toDataURL();
+      portraitCache.set(face, src);
+    }
     const img = new Image(); // no width/height attributes: the card's CSS sizes it
-    img.alt = ''; img.decoding = 'async'; img.src = c.toDataURL();
+    img.alt = ''; img.decoding = 'async'; img.src = src;
     c.replaceWith(img); // an image needs no layer of its own; a canvas does
   }
   let x = null, drag = null, vx = 0, skew = 0, visible = false;
@@ -567,11 +574,13 @@ function quests(root) {
   const dots = $$('.pv-quest-dots i', sec);
   const n = cards.length;
   // Media queries are evaluated on resize, not on every frame of the scroll.
-  let wideNow = wide(), flatNow = flat();
-  addEventListener('resize', () => { wideNow = wide(); flatNow = flat(); });
+  let wideNow = wide(), flatNow = flat(), phoneDone = false;
+  addEventListener('resize', () => { wideNow = wide(); flatNow = flat(); phoneDone = false; });
   const lay = p => {
     signals.questP = p;
     if (phone) {
+      if (phoneDone) return;
+      phoneDone = true;
       sec.classList.remove('is-fan', 'is-deck');
       cards.forEach(c => {
         c.style.opacity = '';
@@ -731,8 +740,8 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
       const io = new IntersectionObserver(([entry]) => {
         if (!entry?.isIntersecting) return;
         io.disconnect();
-        build();
-      }, { rootMargin: '400px 0px' });
+        whenQuiet(() => build(), { quiet: 60 });
+      }, { rootMargin: '380px 0px' });
       io.observe(sec);
     }
     doneReady();
@@ -882,13 +891,15 @@ function drift(root) {
 
 // Looping decorations pause while their section is off screen (.pv-off in pv.css).
 function pauseOffscreen(root) {
+  const sects = [...root.querySelectorAll('[data-sect]')];
+  for (let i = 1; i < sects.length; i++) sects[i].classList.add('pv-off');
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
       e.target.classList.toggle('pv-off', !e.isIntersecting);
       if (e.isIntersecting) e.target.classList.add('pv-near');
     }
-  }, { rootMargin: '60% 0px' });
-  for (const el of root.querySelectorAll('[data-sect]')) io.observe(el);
+  }, { rootMargin: phone ? '20% 0px' : '45% 0px' });
+  for (const el of sects) io.observe(el);
 }
 
 export function initSections(root, opts = {}) {

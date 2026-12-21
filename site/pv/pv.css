@@ -991,7 +991,7 @@ body.pv-on [data-split].in .pv-ch {
 /* A light blur on large screens only, since the bar is re-blurred on every
    scroll frame. Phones and lite mode get a denser fill in its place. */
 @media (min-width: 761px) {
-  html:not(.pv-lite) .pv-bar {
+  html:not(.pv-lite) .pv-bar:not(.is-top) {
     backdrop-filter: blur(10px) saturate(1.15);
     -webkit-backdrop-filter: blur(10px) saturate(1.15);
   }
@@ -1396,8 +1396,15 @@ html.pv-lite .pv-bar:not(.is-top) {
   overflow: hidden;
   contain: layout paint;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 48%, rgba(0, 0, 0, .82) 64%, rgba(0, 0, 0, .46) 78%, rgba(0, 0, 0, .14) 90%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0, #000 48%, rgba(0, 0, 0, .82) 64%, rgba(0, 0, 0, .46) 78%, rgba(0, 0, 0, .14) 90%, transparent 100%);
+}
+
+.pv-hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 48%, rgba(9, 21, 36, .18) 64%, rgba(9, 21, 36, .54) 78%, rgba(9, 21, 36, .86) 90%, #091524 100%);
 }
 
 .pv-hero-media {
@@ -1583,8 +1590,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 /* The castle plane is cut through trees and terraces on its left, not along an
    edge you can see: the valley mist thins out before it gets there. */
 .pv-fog-valley {
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .35), #000 14%, #000 40%, transparent 52%);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, .35), #000 14%, #000 40%, transparent 52%);
+  clip-path: inset(0 48% 0 0);
 }
 
 .pv-fog-valley i {
@@ -8690,6 +8696,49 @@ html.pv-lite .pv-boss-souls {
 
 .pv-phone :is(.pv-cherry-petals, .pv-crew-fx, .pv-contact-fx) {
   display: none;
+}
+
+/* Prevent tall multi-thousand-pixel backdrop images, offscreen filter passes,
+   and idle compositor promotions from saturating mobile GPU tile memory. */
+.pv-phone .pv-partners-media,
+.pv-phone .pv-contact-media {
+  top: 0;
+  bottom: auto;
+  height: clamp(640px, 108svh, 920px);
+}
+
+.pv-phone .pv-partners-media::after,
+.pv-phone .pv-contact-media::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 36%;
+  pointer-events: none;
+}
+
+.pv-phone .pv-partners-media::after {
+  background: linear-gradient(transparent, var(--vault-edge));
+}
+
+.pv-phone .pv-contact-media::after {
+  background: linear-gradient(transparent, var(--portal-edge));
+}
+
+.pv-phone .pv-awake .pv-glyph {
+  will-change: auto;
+}
+
+.pv-phone :is(.pv-player-crest, .pv-crew-head .pv-h, .pv-awards-head .pv-h, .pv-contact-head .pv-h, .pv-past .pv-h, .pv-quests-head .pv-h, .pv-bldg-svg, .pv-void-copy, .pv-hero-tagline, .pv-hero-facts li, .pv-bounty-status, .pv-xp-lvl, .pv-slot) {
+  filter: none;
+}
+
+.pv-phone :is(.pv-player-frame, .pv-crew-card, .pv-quest, .pv-prize) {
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, .6);
+}
+
+.pv-phone .pv-sec {
+  contain: layout style;
 }
 
 /* The card tilt follows a mouse; on touch screens cards stay flat (a 3D transform gives each its own layer). */

@@ -1,16 +1,21 @@
 // Adaptive, in-flow 3D for touch phones.
-// Unlike the desktop position:fixed mascot overlay (which lags behind native
-// compositor scrolling on real phones and can float over cards), each scene
-// mounts directly inside its own section slot so it scrolls at native 60–120 Hz.
-// At most one WebGL2 context is kept alive at a time to stay inside mobile
-// GPU/memory budgets; scenes pause when offscreen or when the tab is hidden.
-import { reduced } from './scroll.js';
+// Uses ONE shared WebGL2 canvas + renderer across inline mobile slots (#about
+// avatar and #awards trophy) and pre-compiles both scenes in idle time so
+// scrolling between sections never triggers GPU-blocking WebGL2 context
+// creation/destruction or shader compilation mid-swipe.
+import { reduced, state, whenQuiet } from './scroll.js';
 
-let active = null; // { id, dispose }
 let generation = 0;
 let threePromise = null;
 let avatarPromise = null;
 let trophyBytesPromise = null;
+
+// Shared inline WebGL2 state across #about and #awards.
+let shared = null;
+let buildPromise = null;
+let currentSlotId = null;
+let visibleSlots = new Map();
+let slotRegistry = null;
 
 function loadThree() {
   return (threePromise ??= import('three'));
@@ -27,14 +32,6 @@ function loadTrophyBytes() {
   }));
 }
 
-export function releaseMobile3D(exceptId = null) {
-  generation++;
-  if (!active || active.id === exceptId) return;
-  const prev = active;
-  active = null;
-  try { prev.dispose(); } catch {}
-}
-
 function makeRenderer(THREE, canvas) {
   const attrs = { alpha: true, antialias: false, powerPreference: 'low-power', premultipliedAlpha: true };
   const context = canvas.getContext('webgl2', attrs) || canvas.getContext('webgl', attrs);
@@ -46,138 +43,7 @@ function makeRenderer(THREE, canvas) {
   return renderer;
 }
 
-function sizeToSlot(renderer, camera, slot) {
-  const w = Math.max(1, Math.round(slot.clientWidth));
-  const h = Math.max(1, Math.round(slot.clientHeight));
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  return [w, h];
-}
-
-function startLoop(renderFrame, isVisible) {
-  let raf = 0, last = 0, acc = 0, stopped = false;
-  const tick = now => {
-    raf = 0;
-    if (stopped || document.hidden || !isVisible()) return;
-    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0.033;
-    last = now;
-    acc += dt;
-    // Cap mobile 3D animations at ~30 fps while keeping native scroll 60–120 Hz.
-    if (acc >= 1 / 30 - 0.002) {
-      renderFrame(acc);
-      acc = 0;
-    }
-    raf = requestAnimationFrame(tick);
-  };
-  const kick = () => {
-    if (!raf && !stopped && !document.hidden && isVisible()) {
-      last = 0;
-      raf = requestAnimationFrame(tick);
-    }
-  };
-  const stop = () => {
-    if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    last = 0;
-  };
-  return {
-    kick,
-    stop,
-    dispose() { stopped = true; stop(); },
-  };
-}
-
-async function mountAboutAvatar(slot, skin) {
-  const [THREE, { createAvatar }] = await Promise.all([loadThree(), loadAvatarMod()]);
-  if (!slot.isConnected) return null;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'pv-inline-3d pv-inline-avatar';
-  canvas.setAttribute('aria-hidden', 'true');
-  const renderer = makeRenderer(THREE, canvas);
-  if (!renderer) return null;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
-  camera.position.set(0, 1.0, 5.1);
-  camera.lookAt(0, 0.92, 0);
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x77736e, 2.35));
-  const key = new THREE.DirectionalLight(0xffffff, 1.7);
-  key.position.set(2.5, 3.8, 6);
-  scene.add(key);
-
-  const av = createAvatar(skin);
-  av.root.position.set(0, -0.22, 0);
-  scene.add(av.root);
-  slot.append(canvas);
-
-  sizeToSlot(renderer, camera, slot);
-  let visible = true, t = 0, nextWave = 1.6, lost = false;
-  const motion = { speed: 0, run: false, fly: -1, lookYaw: 0, lookPitch: 0 };
-
-  const loop = startLoop(dt => {
-    if (lost) return;
-    t += dt;
-    if (t >= nextWave && !reduced) {
-      av.wave();
-      nextWave = t + 5.5 + Math.random() * 2.5;
-    }
-    av.root.rotation.y = Math.sin(t * 0.7) * 0.14;
-    motion.lookYaw = Math.sin(t * 0.95) * 0.22;
-    motion.lookPitch = Math.sin(t * 0.6) * 0.06;
-    av.update(dt, motion);
-    renderer.render(scene, camera);
-  }, () => visible);
-
-  // Render first frame immediately so there is no pop-in delay.
-  renderer.render(scene, camera);
-  if (!reduced) loop.kick();
-
-  const onTap = () => { av.wave(); loop.kick(); };
-  canvas.addEventListener('pointerdown', onTap, { passive: true });
-  const onLost = e => { e.preventDefault(); lost = true; loop.stop(); };
-  const onRestored = () => { lost = false; renderer.render(scene, camera); if (!reduced) loop.kick(); };
-  canvas.addEventListener('webglcontextlost', onLost);
-  canvas.addEventListener('webglcontextrestored', onRestored);
-
-  const ro = new ResizeObserver(() => {
-    sizeToSlot(renderer, camera, slot);
-    if (!lost) renderer.render(scene, camera);
-  });
-  ro.observe(slot);
-
-  const onVis = () => { if (document.hidden) loop.stop(); else if (!reduced) loop.kick(); };
-  document.addEventListener('visibilitychange', onVis);
-
-  return {
-    setVisible(v) {
-      visible = v;
-      if (v && !reduced) loop.kick(); else loop.stop();
-    },
-    dispose() {
-      loop.dispose();
-      ro.disconnect();
-      document.removeEventListener('visibilitychange', onVis);
-      canvas.removeEventListener('pointerdown', onTap);
-      canvas.removeEventListener('webglcontextlost', onLost);
-      canvas.removeEventListener('webglcontextrestored', onRestored);
-      av.material?.map?.dispose?.();
-      av.material?.dispose?.();
-      renderer.dispose();
-      canvas.remove();
-    },
-  };
-}
-
-async function mountAwardsTrophy(slot) {
-  const [THREE, bytes] = await Promise.all([loadThree(), loadTrophyBytes()]);
-  if (!slot.isConnected) return null;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'pv-inline-3d pv-inline-trophy';
-  canvas.setAttribute('aria-hidden', 'true');
-  const renderer = makeRenderer(THREE, canvas);
-  if (!renderer) return null;
-
+function buildTrophyScene(THREE, bytes) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
   camera.position.set(0, 0.62, 3.35);
@@ -209,106 +75,305 @@ async function mountAwardsTrophy(slot) {
   holder.scale.setScalar(1.05 / (box.max.y - box.min.y));
   holder.add(model);
   scene.add(holder);
-  slot.append(canvas);
-
-  sizeToSlot(renderer, camera, slot);
-  let visible = true, t = 0, lost = false;
-
-  const loop = startLoop(dt => {
-    if (lost) return;
-    t += dt;
-    holder.rotation.y = Math.sin(t * 0.65) * 0.55;
-    holder.position.y = Math.sin(t * 1.45) * 0.03;
-    renderer.render(scene, camera);
-  }, () => visible);
-
-  renderer.render(scene, camera);
-  if (!reduced) loop.kick();
-
-  const onLost = e => { e.preventDefault(); lost = true; loop.stop(); };
-  const onRestored = () => { lost = false; renderer.render(scene, camera); if (!reduced) loop.kick(); };
-  canvas.addEventListener('webglcontextlost', onLost);
-  canvas.addEventListener('webglcontextrestored', onRestored);
-
-  const ro = new ResizeObserver(() => {
-    sizeToSlot(renderer, camera, slot);
-    if (!lost) renderer.render(scene, camera);
-  });
-  ro.observe(slot);
-
-  const onVis = () => { if (document.hidden) loop.stop(); else if (!reduced) loop.kick(); };
-  document.addEventListener('visibilitychange', onVis);
 
   return {
-    setVisible(v) {
-      visible = v;
-      if (v && !reduced) loop.kick(); else loop.stop();
+    scene,
+    camera,
+    update(t) {
+      holder.rotation.y = Math.sin(t * 0.65) * 0.55;
+      holder.position.y = Math.sin(t * 1.45) * 0.03;
     },
     dispose() {
-      loop.dispose();
-      ro.disconnect();
-      document.removeEventListener('visibilitychange', onVis);
-      canvas.removeEventListener('webglcontextlost', onLost);
-      canvas.removeEventListener('webglcontextrestored', onRestored);
       geometry.dispose();
       material.dispose();
-      renderer.dispose();
-      canvas.remove();
     },
   };
 }
 
+function buildAvatarScene(THREE, createAvatar, skin, onLoaded, onTap) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
+  camera.position.set(0, 1.0, 5.1);
+  camera.lookAt(0, 0.92, 0);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x77736e, 2.35));
+  const key = new THREE.DirectionalLight(0xffffff, 1.7);
+  key.position.set(2.5, 3.8, 6);
+  scene.add(key);
+
+  const av = createAvatar(skin, { onFace: onLoaded });
+  av.root.position.set(0, -0.22, 0);
+  scene.add(av.root);
+
+  let nextWave = 1.6;
+  const motion = { speed: 0, run: false, fly: -1, lookYaw: 0, lookPitch: 0 };
+
+  return {
+    scene,
+    camera,
+    wave() { av.wave(); },
+    update(t, dt) {
+      if (t >= nextWave && !reduced) {
+        av.wave();
+        nextWave = t + 5.5 + Math.random() * 2.5;
+      }
+      av.root.rotation.y = Math.sin(t * 0.7) * 0.14;
+      motion.lookYaw = Math.sin(t * 0.95) * 0.22;
+      motion.lookPitch = Math.sin(t * 0.6) * 0.06;
+      av.update(dt, motion);
+    },
+    dispose() {
+      av.material?.map?.dispose?.();
+      av.material?.dispose?.();
+    },
+    onTap,
+  };
+}
+
+async function ensureShared(skin) {
+  if (shared && !shared.lost) return shared;
+  if (buildPromise) return buildPromise;
+
+  const myGen = generation;
+  buildPromise = (async () => {
+    const [THREE, { createAvatar }, bytes] = await Promise.all([
+      loadThree(),
+      loadAvatarMod(),
+      loadTrophyBytes(),
+    ]);
+    if (myGen !== generation) return null;
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'pv-inline-3d pv-inline-avatar';
+    canvas.setAttribute('aria-hidden', 'true');
+    const renderer = makeRenderer(THREE, canvas);
+    if (!renderer) return null;
+
+    let raf = 0, last = 0, acc = 0, t = 0, stopped = false, lastW = 0, lastH = 0;
+
+    const avatarScene = buildAvatarScene(THREE, createAvatar, skin, () => {
+      if (shared && !shared.lost && currentSlotId === 'about') renderNow();
+    });
+    const trophyScene = buildTrophyScene(THREE, bytes);
+
+    // Pre-compile both scenes on this single context, yielding one macrotask
+    // between shaders so #about -> #awards switching performs zero shader
+    // linking mid-scroll without blocking hero settle on a single long task.
+    renderer.compile(avatarScene.scene, avatarScene.camera);
+    await new Promise(r => setTimeout(r, 0));
+    if (myGen !== generation) {
+      avatarScene.dispose();
+      trophyScene.dispose();
+      renderer.dispose();
+      canvas.remove();
+      return null;
+    }
+    renderer.compile(trophyScene.scene, trophyScene.camera);
+
+    const scenes = {
+      about: avatarScene,
+      trophy: trophyScene,
+    };
+
+    function sizeToSlot(slot) {
+      if (!slot) return false;
+      const w = Math.max(1, Math.round(slot.clientWidth));
+      const h = Math.max(1, Math.round(slot.clientHeight));
+      // Reuse the already-allocated WebGL2 drawing buffer across small
+      // slot deltas (e.g. #about -> #awards) so mid-scroll handoff avoids
+      // framebuffer reallocation and GPU pipeline stalls.
+      if (!lastW || w > lastW || h > lastH || lastW - w > 64 || lastH - h > 64) {
+        lastW = w;
+        lastH = h;
+        renderer.setSize(w, h, false);
+      }
+      const s = scenes[currentSlotId];
+      if (s && Math.abs(s.camera.aspect - w / h) > 0.001) {
+        s.camera.aspect = w / h;
+        s.camera.updateProjectionMatrix();
+      }
+      return true;
+    }
+
+    function renderNow() {
+      const s = scenes[currentSlotId];
+      if (!s || shared?.lost) return;
+      renderer.render(s.scene, s.camera);
+    }
+
+    const tick = now => {
+      raf = 0;
+      if (stopped || document.hidden || shared?.lost || !currentSlotId || !visibleSlots.get(currentSlotId)) return;
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0.033;
+      last = now;
+      // Pause inline 3D ticks during rapid flicks so touch scroll compositing stays silky.
+      if (Math.abs(state.vy) > 420) {
+        acc = 0;
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      acc += dt;
+      if (acc >= 1 / 30 - 0.002) {
+        t += acc;
+        const s = scenes[currentSlotId];
+        if (s) {
+          s.update(t, acc);
+          renderer.render(s.scene, s.camera);
+        }
+        acc = 0;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    const kick = () => {
+      if (!raf && !stopped && !reduced && !document.hidden && currentSlotId && visibleSlots.get(currentSlotId)) {
+        last = 0;
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const stop = () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      last = 0;
+    };
+
+    const ro = new ResizeObserver(() => {
+      const slot = slotRegistry?.get(currentSlotId);
+      if (slot && sizeToSlot(slot)) renderNow();
+    });
+
+    const onTap = () => {
+      if (currentSlotId === 'about') {
+        avatarScene.wave();
+        kick();
+      }
+    };
+    canvas.addEventListener('pointerdown', onTap, { passive: true });
+
+    const onVis = () => { if (document.hidden) stop(); else kick(); };
+    document.addEventListener('visibilitychange', onVis);
+
+    const onLost = e => { e.preventDefault(); if (shared) shared.lost = true; stop(); };
+    const onRestored = () => {
+      if (shared) shared.lost = false;
+      renderNow();
+      kick();
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', onRestored);
+
+    shared = {
+      lost: false,
+      attach(id, slot) {
+        if (!slot?.isConnected) return;
+        const sameTarget = currentSlotId === id && canvas.parentElement === slot;
+        currentSlotId = id;
+        canvas.className = id === 'about'
+          ? 'pv-inline-3d pv-inline-avatar'
+          : 'pv-inline-3d pv-inline-trophy';
+        if (!sameTarget) {
+          ro.disconnect();
+          slot.append(canvas);
+          ro.observe(slot);
+        }
+        sizeToSlot(slot);
+        renderNow();
+        kick();
+      },
+      pause() {
+        stop();
+      },
+      dispose() {
+        stopped = true;
+        stop();
+        ro.disconnect();
+        document.removeEventListener('visibilitychange', onVis);
+        canvas.removeEventListener('pointerdown', onTap);
+        canvas.removeEventListener('webglcontextlost', onLost);
+        canvas.removeEventListener('webglcontextrestored', onRestored);
+        avatarScene.dispose();
+        trophyScene.dispose();
+        renderer.dispose();
+        canvas.remove();
+        currentSlotId = null;
+        lastW = lastH = 0;
+        if (shared === ctx) shared = null;
+      },
+    };
+    const ctx = shared;
+
+    if (myGen !== generation) {
+      shared.dispose();
+      return null;
+    }
+    return shared;
+  })().finally(() => {
+    buildPromise = null;
+  });
+
+  return buildPromise;
+}
+
+export function releaseMobile3D() {
+  generation++;
+  visibleSlots.clear();
+  if (!shared) return;
+  try { shared.dispose(); } catch {}
+  shared = null;
+  currentSlotId = null;
+}
+
 export function initMobile3D(root, { skin = 'assets/me.png' } = {}) {
-  if (!('IntersectionObserver' in window)) return { release: releaseMobile3D };
+  if (!('IntersectionObserver' in window) || reduced) return { release: releaseMobile3D };
 
   const slots = [
-    { id: 'about', el: root.querySelector('.pv-slot-about'), mount: el => mountAboutAvatar(el, skin) },
-    { id: 'trophy', el: root.querySelector('.pv-slot-trophy'), mount: el => mountAwardsTrophy(el) },
+    { id: 'about', el: root.querySelector('.pv-slot-about') },
+    { id: 'trophy', el: root.querySelector('.pv-slot-trophy') },
   ].filter(s => s.el);
 
-  const mounted = new Map();
-  const pending = new Set();
+  slotRegistry = new Map(slots.map(s => [s.id, s.el]));
+  visibleSlots = new Map();
+
+  // Fetch small JS/binary payloads right away, and pre-compile the shared
+  // WebGL2 context once the hero intro settles so scrolling into #about or
+  // #partners hits zero shader setup mid-scroll.
+  whenQuiet(() => {
+    loadThree();
+    loadAvatarMod();
+    loadTrophyBytes();
+  }, { after: 250, quiet: 120 });
+
+  whenQuiet(() => {
+    if (shared || buildPromise) return;
+    const aboutEl = slotRegistry.get('about');
+    if (aboutEl?.isConnected) {
+      ensureShared(skin).then(ctrl => {
+        if (ctrl && !currentSlotId && visibleSlots.size === 0) {
+          visibleSlots.set('about', false);
+          ctrl.attach('about', aboutEl);
+          ctrl.pause();
+        }
+      }).catch(() => {});
+    }
+  }, { after: 650, quiet: 200 });
 
   for (const s of slots) {
     const io = new IntersectionObserver(async ([entry]) => {
       const hit = Boolean(entry?.isIntersecting);
-      const ctrl = mounted.get(s.id);
+      visibleSlots.set(s.id, hit);
       if (hit) {
-        // Keep at most one active WebGL2 context across the mobile page.
-        if (!ctrl && !pending.has(s.id)) {
-          pending.add(s.id);
-          releaseMobile3D(s.id);
-          const myGen = generation;
-          try {
-            const next = await s.mount(s.el);
-            if (!next) return;
-            // If another section or End Dimension took over while loading, dispose immediately.
-            if (myGen !== generation || (active && active.id !== s.id)) {
-              next.dispose();
-              return;
-            }
-            const entryCtrl = {
-              id: s.id,
-              setVisible: next.setVisible,
-              dispose() {
-                mounted.delete(s.id);
-                next.dispose();
-              },
-            };
-            mounted.set(s.id, entryCtrl);
-            active = entryCtrl;
-          } catch (err) {
-            console.warn(`Mobile 3D (${s.id}):`, err);
-          } finally {
-            pending.delete(s.id);
-          }
-        } else {
-          ctrl?.setVisible(true);
+        try {
+          const ctrl = await ensureShared(skin);
+          if (ctrl && visibleSlots.get(s.id)) ctrl.attach(s.id, s.el);
+        } catch (err) {
+          console.warn(`Mobile 3D (${s.id}):`, err);
         }
-      } else {
-        ctrl?.setVisible(false);
+      } else if (currentSlotId === s.id) {
+        const other = slots.find(o => o.id !== s.id && visibleSlots.get(o.id));
+        if (other && shared) shared.attach(other.id, other.el);
+        else shared?.pause();
       }
-    }, { rootMargin: '120px 0px' });
+    }, { rootMargin: '160px 0px' });
     io.observe(s.el);
   }
 

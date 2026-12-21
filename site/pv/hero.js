@@ -1,6 +1,6 @@
 // Page-view countdown, the winter scene's depth (pointer, tilt and scroll),
 // snow, the hero's scroll fade and the living wordmark (logo.js).
-import { onFrame, onLite, reduced, state, kick } from './scroll.js';
+import { onFrame, onLite, phone, reduced, state, kick } from './scroll.js';
 import { setText } from './fx.js';
 import { initLogo } from './logo.js';
 
@@ -281,10 +281,10 @@ function initSnow(hero) {
   let elapsed = 0, snowTime = 0;
   const stop = onFrame(dt => {
     if (still || document.hidden || state.y > h + 80) return false;
-    // Avoid repainting a full-screen canvas at display refresh rate for
-    // drifting snow on phones. Scroll and gust physics keep real time.
+    // Pause hero snow redraws during fast flicks and pace mobile/lite smoothly at ~30 fps.
+    if ((mobile || lite || phone) && Math.abs(state.vy) > 650) { snowTime = 0; return true; }
     snowTime += dt;
-    if ((mobile || lite) && Math.abs(state.vy) < 1 && snowTime < 1 / 30 - .001) return true;
+    if ((mobile || lite || phone) && snowTime < 1 / 30 - .001) return true;
     dt = snowTime;
     snowTime = 0;
     elapsed += dt;

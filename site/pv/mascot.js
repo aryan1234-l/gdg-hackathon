@@ -216,7 +216,12 @@ export async function initMascot(root, { skin = '' } = {}) {
   document.fonts?.ready.then(() => { slotsDirty = true; });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { slotsDirty = true; }).observe(root);
   // Lite mode (scroll.js): the runner is drawn at 1x pixels.
-  onLite(() => { renderer.setPixelRatio(1); win.cw = 0; win.smallFrames = 0; });
+  onLite(() => {
+    if (renderer.getPixelRatio() === 1) return;
+    renderer.setPixelRatio(1);
+    win.cw = 0;
+    win.smallFrames = 0;
+  });
   const toWorld = (px, py, out = new THREE.Vector3()) => out.set((px - vw / 2) / ppu, (vh / 2 - py) / ppu, 0);
 
   const slots = $$('[data-slot]').map(el => ({
@@ -708,6 +713,15 @@ export async function initMascot(root, { skin = '' } = {}) {
     else camera.setViewOffset(vw, vh, 0, 0, win.cw, win.ch);
   }
   if (phone) ensurePhoneBuffer();
+  else {
+    // Pre-size a single working WebGL2 drawing buffer on desktop at init so
+    // transitions between sections never reallocate the framebuffer mid-scroll.
+    win.cw = Math.min(Math.ceil(vw / STEP) * STEP, 768);
+    win.ch = Math.min(Math.ceil(vh / STEP) * STEP, 768);
+    renderer.setSize(win.cw, win.ch, false);
+    canvas.style.width = `${win.cw}px`;
+    canvas.style.height = `${win.ch}px`;
+  }
   function fit() {
     if (phone) {
       ensurePhoneBuffer();
@@ -728,23 +742,12 @@ export async function initMascot(root, { skin = '' } = {}) {
     const w = x1 - x0, h = y1 - y0;
     const needW = Math.min(Math.ceil(vw / STEP) * STEP, Math.ceil((w + 64) / STEP) * STEP);
     const needH = Math.min(Math.ceil(vh / STEP) * STEP, Math.ceil((h + 64) / STEP) * STEP);
-    // Grow immediately when needed; shrink with hysteresis so temporary swoops do not leave a huge transparent buffer.
+    // Grow monotonically if needed, never shrinking mid-scroll to avoid GPU pipeline stalls.
     if (needW > win.cw || needH > win.ch) {
       win.cw = Math.max(win.cw, needW);
       win.ch = Math.max(win.ch, needH);
-      win.smallFrames = 0;
       renderer.setSize(win.cw, win.ch, false);
       canvas.style.width = `${win.cw}px`; canvas.style.height = `${win.ch}px`;
-    } else if (needW < win.cw || needH < win.ch) {
-      if (++win.smallFrames >= 45) {
-        win.cw = needW;
-        win.ch = needH;
-        win.smallFrames = 0;
-        renderer.setSize(win.cw, win.ch, false);
-        canvas.style.width = `${win.cw}px`; canvas.style.height = `${win.ch}px`;
-      }
-    } else {
-      win.smallFrames = 0;
     }
     // Centre the window on the box, kept on screen; whole pixels so the image stays sharp.
     win.x = Math.round(Math.min(Math.max((x0 + x1 - win.cw) / 2, Math.min(0, vw - win.cw)), Math.max(0, vw - win.cw)));

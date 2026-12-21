@@ -61,14 +61,30 @@
       overscroll-behavior: none;
     }
 
-    html.pv-loading #pv {
+    html.pv-loading:not(.pv-warm) #pv {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
 
-    html.pv-loading .pv-intro {
-      animation-play-state: paused !important;
+    html.pv-loading.pv-warm #pv {
+      pointer-events: none;
+    }
+
+    html.pv-warm #loading {
+      opacity: .992;
+    }
+
+    html.pv-loading:not(.pv-warm) .pv-intro {
+      opacity: 0;
+      transform: translate3d(0, 34px, 0);
+      animation: none !important;
+    }
+
+    html.pv-loading.pv-warm .pv-intro {
+      opacity: .01;
+      transform: none;
+      animation: none !important;
     }
 
     /* Initial 3D visit. Later portal previews use a separate engine-created loader. */
@@ -144,12 +160,11 @@
       background: #091525;
       color: #ecf7ff;
       font-family: 'Pixelify Sans', ui-monospace, monospace;
-      transition: transform .54s cubic-bezier(.76, 0, .24, 1);
+      transition: opacity .22s ease-out;
     }
 
     html.pv-boot #loading.done {
-      opacity: 1;
-      transform: translateY(-100%);
+      opacity: 0;
       pointer-events: none;
     }
 

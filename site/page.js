@@ -7,7 +7,7 @@ import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
-import { measure, phone, reduced, resetGovernor } from './pv/scroll.js';
+import { measure, phone, reduced, resetGovernor, whenQuiet } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
 function createLoader() {
@@ -70,9 +70,15 @@ async function finishLoader(setLoader, land) {
   const loader = document.querySelector('html.pv-boot #loading');
   await document.fonts.ready;
   await setLoader(1, 'Opening PeakHacks…');
-  await new Promise(requestAnimationFrame);
+  if (!location.hash) scrollTo(0, 0);
+  // Rasterize #pv and compile GPU pipelines behind opaque #loading before
+  // lifting pv-loading so Hero's entrance runs smoothly from frame 0.
+  document.documentElement.classList.add('pv-warm');
+  if (!document.hidden) {
+    for (let i = 0; i < 5; i++) await new Promise(r => requestAnimationFrame(r));
+  }
   resetGovernor(1800);
-  document.documentElement.classList.remove('pv-loading');
+  document.documentElement.classList.remove('pv-loading', 'pv-warm');
   // Restore the intended position only after fonts and pinned stages have
   // settled. Never reset a visitor returning via browser history.
   const navType = performance.getEntriesByType('navigation')[0]?.type;
@@ -93,7 +99,7 @@ async function finishLoader(setLoader, land) {
   }
   measure();
   loader?.classList.add('done');
-  if (loader) setTimeout(() => loader.remove(), reduced ? 0 : 560);
+  if (loader) setTimeout(() => loader.remove(), reduced ? 0 : 240);
 }
 
 async function prepareRunner(root) {
@@ -126,23 +132,23 @@ export async function initPageView() {
   if (reduced) root.classList.add('no-mascot');
   const hero = initHero(root);
   if (phone) {
-    // Decouple mobile hero reveal from below-the-fold images and all 3D setup:
-    // show the landing title/countdown/CTAs as soon as hero art and fonts load.
+    // Decouple mobile hero reveal from below-the-fold images and all 3D setup,
+    // while building static section DOM alongside hero loading so reveal never
+    // triggers a post-load layout burst or misses the initial CTA frame.
     await hero.ready;
-    await finishLoader(setLoader);
-    await yieldTask();
     buildSections(root, config.mailbox?.email || '');
     split(root);
     reveal(root);
     ripple(root);
     const sections = initSections(root, { skin: config.skin });
     new ResizeObserver(measure).observe(root);
-    if (location.hash) sections.land?.();
+    await finishLoader(setLoader, sections.land);
     if (!reduced) {
       import('./pv/mobile3d.js')
         .then(({ initMobile3D }) => { (window.__pv ??= {}).mobile3d = initMobile3D(root, { skin: config.skin }); })
         .catch(err => console.warn('Mobile 3D:', err));
     }
+    whenQuiet(() => warmMobileImages(root), { after: 350, quiet: 220 });
     return;
   }
   setLoader(0.32, 'Loading artwork & skins…');
@@ -209,4 +215,29 @@ async function preloadPageAssets(root, setLoader) {
     }
     setLoader(.32 + .52 * ++done / images.length, 'Loading artwork & skins…');
   }));
+}
+
+async function warmMobileImages(root) {
+  const imgs = [...root.querySelectorAll('img[src]')].filter(i => !i.closest('.pv-hero'));
+  for (const img of imgs) {
+    if (img.loading === 'lazy') img.loading = 'eager';
+  }
+  const extra = [
+    'assets/awards-mobile.webp',
+    'assets/crew-mobile.webp',
+    'assets/echoes-mobile.webp',
+    'assets/legacy-bg.webp',
+    'assets/tracks-autumn-bg.webp',
+    'assets/end-nebula-bg.jpg',
+  ];
+  for (const src of extra) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    imgs.push(img);
+  }
+  for (const img of imgs) {
+    await new Promise(res => whenQuiet(res, { quiet: 60 }));
+    try { await img.decode(); } catch {}
+  }
 }

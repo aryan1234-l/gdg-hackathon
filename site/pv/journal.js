@@ -1,4 +1,4 @@
-import { phone } from './scroll.js';
+import { phone, whenQuiet } from './scroll.js';
 
 export function initJournal(root) {
   const section = root.querySelector('.pv-journal');
@@ -27,18 +27,22 @@ export function initJournal(root) {
   if (phone) {
     track.hidden = true;
     fallback.hidden = false;
+    let modPromise = null, bookPromise = null;
+    const warmPhoneBook = () => (modPromise ??= import('../../vendor/journal/pageflip.min.js'));
+    const startPhoneBook = () => (bookPromise ??= mountPhoneBook().catch(err => console.warn('Expedition journal (mobile):', err)));
+    whenQuiet(() => warmPhoneBook().catch(() => {}), { after: 1400, quiet: 450 });
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(([entry]) => {
         if (!entry?.isIntersecting) return;
         io.disconnect();
-        mountPhoneBook().catch(err => console.warn('Expedition journal (mobile):', err));
+        if (!bookPromise) whenQuiet(() => startPhoneBook(), { quiet: 120 });
       }, { rootMargin: '350px 0px' });
       io.observe(section);
     }
     return Promise.resolve();
 
     async function mountPhoneBook() {
-      const { createElement, createRoot, HTMLFlipBook } = await import('../../vendor/journal/pageflip.min.js');
+      const { createElement, createRoot, HTMLFlipBook } = await warmPhoneBook();
       let mBook = null;
       const sync = () => {
         if (!mBook) return;

@@ -30,12 +30,12 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png', onReady:
     return [Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height))];
   };
   const [w, h] = size();
-  const at = { w, h, p: null, portalActive: false, visible: false, hidden: document.hidden, lite: false };
+  const at = { w, h, p: null, portalActive: false, visible: false, hidden: document.hidden, lite: phone };
   // Absolute URLs: in a worker, relative URLs resolve against worker.js.
   const options = {
     skinUrl: new URL(skinUrl, location.href).href,
     nebulaUrl: new URL('assets/end-nebula-bg.jpg', location.href).href,
-    width: w, height: h, dpr: devicePixelRatio || 1, reduced,
+    width: w, height: h, dpr: phone ? 1 : Math.min(devicePixelRatio || 1, 1.5), reduced,
   };
 
   // The canvas stays transparent, over the nebula backdrop, until the first frame is drawn.
@@ -173,7 +173,9 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png', onReady:
   });
 
   const ro = new ResizeObserver(() => {
-    [at.w, at.h] = size();
+    const [nw, nh] = size();
+    if (nw === at.w && nh === at.h) return;
+    at.w = nw; at.h = nh;
     scene?.resize(at.w, at.h);
   });
   ro.observe(container);
