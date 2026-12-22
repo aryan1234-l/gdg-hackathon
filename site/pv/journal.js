@@ -1,4 +1,4 @@
-import { phone, whenQuiet } from './scroll.js';
+import { phone, whenQuiet, state } from './scroll.js';
 
 export function initJournal(root) {
   const section = root.querySelector('.pv-journal');
@@ -207,8 +207,8 @@ export function initJournal(root) {
     }
   }
 
-  function scrollPosition() {
-    return clamp((scrollY - start) / distance, 0, 1) * (stops.length - 1);
+  function scrollPosition(y = scrollY) {
+    return clamp((y - start) / distance, 0, 1) * (stops.length - 1);
   }
 
   function measure() {
@@ -234,7 +234,10 @@ export function initJournal(root) {
   function syncScroll() {
     scrollFrame = 0;
     if (gesture) return;
-    const y = scrollY;
+    // The scroll offset the page's frame loop read this frame (scroll.js).
+    // Reading scrollY here, after that loop has written styles, forced a
+    // layout of the page on every frame of the scroll.
+    const y = state.y;
     const onScreen = y < sectionEnd && y + innerHeight > sectionStart;
     if (!onScreen) manualOffset = 0;
     if (onScreen) heading.style.opacity = clamp((sectionStart - y) / 75, 0, 1);
@@ -244,7 +247,7 @@ export function initJournal(root) {
       approach = nextApproach;
       pose();
     }
-    const raw = bounded(scrollPosition() + manualOffset);
+    const raw = bounded(scrollPosition(y) + manualOffset);
     const whole = Math.floor(raw);
     // Leave space to read each spread. A wheel or finger stopped midway
     // through a curl settles to the nearest page without moving the document.
