@@ -38,10 +38,16 @@ export function initHero(root) {
   countdown(hero.querySelector('.pv-count'));
   const ready = initScene(hero);
   initParallax(hero);
-  initDepth(hero);
-  initSnow(hero);
+  // Phones show the scene as one still picture (pv.css "Phone tier"): no
+  // depth planes to move, no snow canvases redrawn on every frame.
+  if (!phone) {
+    initDepth(hero);
+    initSnow(hero);
+  }
   const logo = initLogo(hero);
-  return { ready: Promise.all([ready, logo?.interactive]) };
+  // Phones open on the picture and the lettering. Mining the letters
+  // (logo.interactive) loads behind it.
+  return { ready: Promise.all([ready, phone ? logo?.ready : logo?.interactive]) };
 }
 
 // The pictures the winter scene shows on this screen. Wide screens get the
@@ -52,7 +58,7 @@ function sceneArt() {
     : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'tab' : '';
   const art = frame ? [`assets/new-bg-${frame}.webp`]
     : ['sky', 'far', 'mid', 'near', 'aurora'].map(n => `assets/hero-winter/${n}.webp`);
-  return art.concat('assets/hero-winter/fog.webp');
+  return phone ? art : art.concat('assets/hero-winter/fog.webp');
 }
 
 // Decode the winter scene inside the initial loading gate, so the picture

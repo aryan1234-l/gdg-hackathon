@@ -11133,3 +11133,135 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
     transition-duration: .01ms;
   }
 }
+/* ---------- Phone tier ----------
+   Touch phones (.pv-phone, set by scroll.js) get a still version of the
+   page's decorations. A phone GPU has far less memory than a desktop one, and
+   every element that animates on its own, or carries a 3D transform, becomes
+   a compositor layer. Content painted above such a layer is promoted too, so
+   a few dozen running loops grew to ~170 layers, several of them as tall as
+   the page, which stalled scrolling and could take an iPhone tab down while
+   the landing page loaded. Here the content, entrance animations, the title,
+   countdown, ticker and inline 3D stay; ambient loops and depth layers go. */
+
+/* The page background is painted on #pv itself, not on a fixed composited
+   layer under all of the content. */
+.pv-phone #pv {
+  background:
+    radial-gradient(60% 1400px at 20% 900px, rgba(16, 185, 129, .05), transparent 70%),
+    var(--bg);
+}
+
+.pv-phone #pv::before {
+  content: none;
+}
+
+/* Hero: one still picture, with the title and the countdown over it. */
+.pv-phone .pv-scene {
+  animation: none !important;
+  scale: 1.02;
+}
+
+.pv-phone .pv-scene .pv-plane {
+  animation: none !important;
+  transform: none !important;
+  translate: none !important;
+  will-change: auto;
+}
+
+.pv-phone :is(.pv-p-aurora, .pv-fog, .pv-lamp, .pv-fall, .pv-aur-glow, .pv-hero-snow, .pv-hero-pile, .pv-snowfall) {
+  display: none !important;
+}
+
+.pv-phone .pv-wordmark::before,
+.pv-phone .pv-aurora i,
+.pv-phone .pv-vine {
+  animation: none !important;
+}
+
+/* Section ambience: glows, torches, orbits and sways hold still. */
+.pv-phone :is(.pv-legacy-glow, .pv-legacy-fireflies i, .pv-partners-cherry-glow, .pv-partners-sunset-glow,
+  .pv-logo-emblem > i, .pv-logo-rays, .pv-logo-mark, .pv-streak, .pv-awards-glow, .pv-biome-pulse, .pv-crew-glow,
+  .pv-boss-aura, .pv-boss-halo, .pv-player-tag i, .pv-boss-bar i, .pv-boss-souls i, .pv-player-mystery,
+  .pv-bldg-banner, .pv-bldg-smoke, .pv-bldg-forge, .pv-bldg-torch, .pv-bldg-lantern, .pv-quest-orb, .pv-quest-icon,
+  .pv-quest-gem, .pv-contact-portal-glow, .pv-contact-lava-glow, .pv-tabs-ink, .pv-relic i) {
+  animation: none !important;
+  will-change: auto;
+}
+
+.pv-phone .pv-medal::after,
+.pv-phone .pv-event-boss::after,
+.pv-phone .pv-logo-ring::before,
+.pv-phone .pv-logo-ring::after {
+  animation: none !important;
+}
+
+/* Backdrops sit flat: no scroll parallax runs on phones, so no 3D hint either. */
+.pv-phone :is(.pv-partners-media, .pv-awards-media, .pv-crew-media, .pv-legacy-media, .pv-contact-media) {
+  transform: none !important;
+  will-change: auto;
+}
+
+.pv-phone :is(.pv-bounty-board, .pv-event, .pv-bldg) {
+  transform: none !important;
+}
+
+/* Track cards are dealt face up on phones: draw the face only, without a 3D scene. */
+.pv-phone .pv-quest {
+  perspective: none;
+}
+
+.pv-phone .pv-quest-in,
+.pv-phone .pv-quest:hover .pv-quest-in,
+.pv-phone .pv-quest:focus-visible .pv-quest-in {
+  transform: none;
+  transform-style: flat;
+  transition: none;
+}
+
+.pv-phone .pv-quest-back {
+  display: none;
+}
+
+.pv-phone .pv-quest-front {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+
+/* One-shot entrances end on the element's own style, so a finished animation
+   does not keep its element on a compositor layer for the rest of the visit. */
+.pv-phone .pv-hero .pv-intro,
+.pv-phone .pv-panel.in,
+.pv-phone body.pv-on [data-r="fade"].in i {
+  animation-fill-mode: backwards;
+}
+
+/* Phones scroll the past-events rail natively (sections.js). */
+.pv-phone .pv-past-track {
+  will-change: auto;
+}
+
+/* Sections off screen are not styled, laid out or painted until they come
+   near, and their background art is not fetched before then. Until a section
+   has been drawn once, it holds the height it has on a 390 px phone; after
+   that the browser remembers its real height (auto). goTo() in scroll.js
+   settles on its target if a section on the way turns out taller or shorter. */
+.pv-phone #pvMain > .pv-sec {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+.pv-phone #about { contain-intrinsic-size: auto 760px; }
+.pv-phone #timeline { contain-intrinsic-size: auto 690px; }
+.pv-phone #partners { contain-intrinsic-size: auto 1670px; }
+.pv-phone #awards { contain-intrinsic-size: auto 2470px; }
+.pv-phone #crew { contain-intrinsic-size: auto 840px; }
+.pv-phone #past { contain-intrinsic-size: auto 945px; }
+.pv-phone #legacy { contain-intrinsic-size: auto 850px; }
+.pv-phone #quests { contain-intrinsic-size: auto 1845px; }
+.pv-phone #numbers { contain-intrinsic-size: auto 535px; }
+.pv-phone #contact { contain-intrinsic-size: auto 2680px; }
+
+/* Phones that skip the End Dimension's WebGL (sections.js) show a still of it. */
+.pv-phone .pv-void.is-still .pv-void-stage {
+  background: #04020a url("../../assets/end-still-mobile.webp") center / cover no-repeat;
+}

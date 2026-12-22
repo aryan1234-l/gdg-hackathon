@@ -238,7 +238,7 @@ function partnersHTML(c) {
       <div class="pv-partners-media">
         <picture>
           <source media="(max-aspect-ratio: 4/5)" srcset="assets/cherry-mobile.webp">
-          <img class="pv-partners-img" width="1600" height="900" src="assets/cherry-grove.webp" alt="" decoding="async" fetchpriority="low">
+          <img class="pv-partners-img" width="1600" height="900" src="assets/cherry-grove.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
         </picture>
       </div>
       <div class="pv-partners-cherry-glow"></div>
@@ -754,7 +754,7 @@ const CREW_CRESTS = {
     <rect x="26" y="11" width="3" height="5" fill="#ffffff"/><rect x="35" y="11" width="3" height="5" fill="#ffffff"/>
   </svg>`,
   // Open Source Lead: the three-headed wither crest image.
-  wither: '<img class="pv-crew-crest-img" src="assets/ui/crew-wither.webp" alt="" width="236" height="93" decoding="async">',
+  wither: '<img class="pv-crew-crest-img" src="assets/ui/crew-wither.webp" alt="" width="236" height="93" loading="lazy" decoding="async">',
 };
 
 // Extra layers for the wither (boss) card: an aura round the frame and soul
@@ -772,7 +772,7 @@ function crewHTML(c) {
     const rank = p.rank || crewRank(p.role, i);
     const boss = rank === 'wither';
     const portrait = p.photo
-      ? `<img class="pv-player-photo" draggable="false" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" decoding="async" width="500" height="500">`
+      ? `<img class="pv-player-photo" draggable="false" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" loading="lazy" decoding="async" width="500" height="500">`
       : p.empty
         ? '<div class="pv-player-slot" aria-hidden="true"></div>'
         : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`;
@@ -1310,7 +1310,7 @@ function contactHTML(c) {
       <div class="pv-contact-media">
         <picture>
           <source media="(max-aspect-ratio: 4/5)" srcset="assets/contact-mobile.webp">
-          <img class="pv-contact-img" width="1344" height="756" src="assets/contact-nether-bg.webp" alt="" decoding="async" fetchpriority="low">
+          <img class="pv-contact-img" width="1344" height="756" src="assets/contact-nether-bg.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
         </picture>
       </div>
       <div class="pv-contact-portal-glow"></div>

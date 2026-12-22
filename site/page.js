@@ -7,7 +7,7 @@ import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
-import { measure, phone, reduced, resetGovernor } from './pv/scroll.js';
+import { measure, phone, reduced, resetGovernor, whenQuiet } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
 function createLoader() {
@@ -65,10 +65,14 @@ function createLoader() {
 
 // Let the browser paint the loader between DOM creation, layout and WebGL setup.
 const yieldTask = () => window.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0));
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+// The longest a phone waits for the hero picture before the page opens anyway.
+const PHONE_LOADER_CAP = 4000;
 
-async function finishLoader(setLoader, land) {
+async function finishLoader(setLoader, land, { fontWait = Infinity } = {}) {
   const loader = document.querySelector('html.pv-boot #loading');
-  await document.fonts.ready;
+  // Fonts swap in when they arrive (font-display: swap); a slow network need not hold the page.
+  await (fontWait === Infinity ? document.fonts.ready : Promise.race([document.fonts.ready, wait(fontWait)]));
   await setLoader(1, 'Opening PeakHacks…');
   if (!location.hash) scrollTo(0, 0);
   // Rasterize #pv and compile GPU pipelines behind opaque #loading before
@@ -132,28 +136,27 @@ export async function initPageView() {
   if (reduced) root.classList.add('no-mascot');
   const hero = initHero(root);
   if (phone) {
-    setLoader(0.32, 'Loading backgrounds, avatars & 3D…');
+    // Phones open as soon as the hero picture and the title are ready. The
+    // section artwork loads lazily as it nears the screen, and the inline 3D
+    // starts in a quiet moment after the landing page shows. Waiting for all
+    // of it kept the loader up for many seconds on mobile networks.
+    setLoader(0.4, 'Loading PeakHacks…');
     await yieldTask();
     buildSections(root, config.mailbox?.email || '');
-    const artwork = preloadPageAssets(root, setLoader, { isPhone: true, skin: config.skin });
-    const mobile3d = reduced
-      ? Promise.resolve(null)
-      : import('./pv/mobile3d.js')
-          .then(async ({ initMobile3D }) => {
-            const ctrl = initMobile3D(root, { skin: config.skin });
-            (window.__pv ??= {}).mobile3d = ctrl;
-            await ctrl.ready;
-            return ctrl;
-          })
-          .catch(err => { console.warn('Mobile 3D:', err); return null; });
-    split(root);
     reveal(root);
     ripple(root);
     const sections = initSections(root, { skin: config.skin });
     new ResizeObserver(measure).observe(root);
-    await Promise.all([hero.ready, artwork, mobile3d]);
-    setLoader(0.94, 'Preparing the expedition…');
-    await finishLoader(setLoader, sections.land);
+    await Promise.race([hero.ready, wait(PHONE_LOADER_CAP)]);
+    setLoader(0.94, 'Opening PeakHacks…');
+    await finishLoader(setLoader, sections.land, { fontWait: 1200 });
+    if (!reduced) {
+      whenQuiet(() => {
+        import('./pv/mobile3d.js')
+          .then(({ initMobile3D }) => { (window.__pv ??= {}).mobile3d = initMobile3D(root, { skin: config.skin }); })
+          .catch(err => console.warn('Mobile 3D:', err));
+      }, { after: performance.now() + 1500 });
+    }
     return;
   }
   setLoader(0.32, 'Loading artwork & skins…');
@@ -183,38 +186,22 @@ export async function initPageView() {
   await finishLoader(setLoader, sections.land);
 }
 
-async function preloadPageAssets(root, setLoader, { isPhone = false, skin = '' } = {}) {
-  const sectMobile = isPhone || matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
-  const backgrounds = isPhone
-    ? [
-        'assets/awards-mobile.webp',
-        'assets/crew-mobile.webp',
-        'assets/echoes-mobile.webp',
-        'assets/legacy-mobile.webp',
-        'assets/tracks-mobile.webp',
-        'assets/end-nebula-mobile.webp',
-        'assets/far-mobile.webp',
-        'assets/about-ledge.svg',
-        'assets/about-snow.svg',
-        'assets/journal-grain.svg',
-        'assets/expedition-ridge.svg',
-        'assets/ui/deepslate-tile.webp',
-        ...(skin ? [skin] : []),
-      ]
-    : [
-        `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
-        `assets/crew-${sectMobile ? 'mobile' : 'bg'}.webp`,
-        `assets/echoes-${sectMobile ? 'mobile' : 'bg'}.webp`,
-        'assets/legacy-bg.webp',
-        'assets/tracks-autumn-bg.webp',
-        'assets/end-nebula-bg.jpg',
-        'assets/hero-winter/far.webp',
-        'assets/about-ledge.svg',
-        'assets/about-snow.svg',
-        'assets/journal-grain.svg',
-        'assets/expedition-ridge.svg',
-        'assets/ui/deepslate-tile.webp',
-      ];
+async function preloadPageAssets(root, setLoader) {
+  const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
+  const backgrounds = [
+    `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
+    `assets/crew-${sectMobile ? 'mobile' : 'bg'}.webp`,
+    `assets/echoes-${sectMobile ? 'mobile' : 'bg'}.webp`,
+    'assets/legacy-bg.webp',
+    'assets/tracks-autumn-bg.webp',
+    'assets/end-nebula-bg.jpg',
+    'assets/hero-winter/far.webp',
+    'assets/about-ledge.svg',
+    'assets/about-snow.svg',
+    'assets/journal-grain.svg',
+    'assets/expedition-ridge.svg',
+    'assets/ui/deepslate-tile.webp',
+  ];
   const images = [...root.querySelectorAll('img[src]')];
   for (const img of images) {
     if (img.loading === 'lazy') img.loading = 'eager';

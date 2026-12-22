@@ -30,7 +30,8 @@ export function initJournal(root) {
     let modPromise = null, bookPromise = null;
     const warmPhoneBook = () => (modPromise ??= import('../../vendor/journal/pageflip.min.js'));
     const startPhoneBook = () => (bookPromise ??= mountPhoneBook().catch(err => console.warn('Expedition journal (mobile):', err)));
-    whenQuiet(() => warmPhoneBook().catch(() => {}), { after: 250, quiet: 120 });
+    // Fetched after the landing page opens, so it never competes with the hero picture.
+    whenQuiet(() => warmPhoneBook().catch(() => {}), { after: performance.now() + 3000, quiet: 120 });
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(([entry]) => {
         if (!entry?.isIntersecting || document.documentElement.classList.contains('pv-loading')) return;
