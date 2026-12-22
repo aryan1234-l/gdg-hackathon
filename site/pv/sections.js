@@ -564,6 +564,29 @@ function past(root) {
     const i = Math.round(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth) * (cards.length - 1));
     syncActive(Math.min(cards.length - 1, Math.max(0, i)));
   }, { passive: true });
+
+  // Phones: the rail is a native swipe row (pv.css), with no pinned stage.
+  // While the section crosses the screen, the page scroll also walks it from
+  // the first event to the last, until the visitor swipes it themselves.
+  if (phone && !reduced) {
+    // The row's length is read in the frame's read phase while the section is
+    // on screen: off screen it is not laid out (content-visibility in pv.css).
+    let extent = 0, swiped = false, shownLeft = -1;
+    onRead(() => { if (railOn && !swiped) extent = rail.scrollWidth - rail.clientWidth; });
+    // Only a sideways finger hands the row over; a thumb that scrolls the page over it does not.
+    let sx = 0, sy = 0;
+    rail.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    rail.addEventListener('touchmove', e => {
+      if (swiped) return;
+      const dx = Math.abs(e.touches[0].clientX - sx), dy = Math.abs(e.touches[0].clientY - sy);
+      if (dx > 10 && dx > dy) swiped = true;
+    }, { passive: true });
+    track(sec, p => {
+      if (swiped) return;
+      const left = Math.round(smooth(0.3, 0.72, p) * Math.max(0, extent));
+      if (left !== shownLeft) { shownLeft = left; rail.scrollLeft = left; }
+    }, { viewport: true });
+  }
 }
 
 // ---------- Tracks: cards fan out of a stack, then flip face up ----------

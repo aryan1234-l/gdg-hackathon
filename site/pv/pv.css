@@ -11235,14 +11235,42 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
   animation-fill-mode: backwards;
 }
 
-/* Phones scroll the past-events rail natively (sections.js). */
+/* Phones scroll the past-events rail natively: a finger swipes it, and the
+   page scroll walks it along (sections.js past()). */
+.pv-phone .pv-past-rail {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.pv-phone .pv-past-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* The street under the buildings runs the full length of the row. */
+.pv-phone .pv-past-rail::before {
+  content: none;
+}
+
+.pv-phone .pv-past-rail {
+  background:
+    linear-gradient(rgba(233, 213, 255, .44), rgba(233, 213, 255, .44)) 0 calc(100% - 24px) / 100% 1px no-repeat local,
+    repeating-linear-gradient(90deg, rgba(14, 6, 26, .42) 0 2px, transparent 2px 24px) 0 calc(100% - 4px) / 100% 20px no-repeat local,
+    linear-gradient(180deg, rgba(216, 180, 254, .46) 0 2px, #3b2f50 2px 10px, #271e38 10px 16px, #140d20 16px 20px) 0 calc(100% - 4px) / 100% 20px no-repeat local,
+    linear-gradient(transparent, rgba(192, 132, 252, .16)) 0 calc(100% - 25px) / 100% 22px no-repeat local;
+}
+
 .pv-phone .pv-past-track {
   will-change: auto;
+  transform: none !important;
 }
 
 /* Sections off screen are not styled, laid out or painted until they come
    near, and their background art is not fetched before then. Until a section
-   has been drawn once, it holds the height it has on a 390 px phone; after
+   has been drawn once, it holds the height it has on a 390 px phone (less
+   its ~100 px of padding, which is added to it); after
    that the browser remembers its real height (auto). goTo() in scroll.js
    settles on its target if a section on the way turns out taller or shorter. */
 .pv-phone #pvMain > .pv-sec {
@@ -11250,18 +11278,26 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
   contain-intrinsic-size: auto 900px;
 }
 
-.pv-phone #about { contain-intrinsic-size: auto 760px; }
-.pv-phone #timeline { contain-intrinsic-size: auto 690px; }
-.pv-phone #partners { contain-intrinsic-size: auto 1670px; }
-.pv-phone #awards { contain-intrinsic-size: auto 2470px; }
-.pv-phone #crew { contain-intrinsic-size: auto 840px; }
-.pv-phone #past { contain-intrinsic-size: auto 945px; }
-.pv-phone #legacy { contain-intrinsic-size: auto 850px; }
-.pv-phone #quests { contain-intrinsic-size: auto 1845px; }
-.pv-phone #numbers { contain-intrinsic-size: auto 535px; }
-.pv-phone #contact { contain-intrinsic-size: auto 2680px; }
+.pv-phone #pvMain > #about { contain-intrinsic-size: auto 660px; }
+.pv-phone #pvMain > #timeline { contain-intrinsic-size: auto 590px; }
+.pv-phone #pvMain > #partners { contain-intrinsic-size: auto 1570px; }
+.pv-phone #pvMain > #awards { contain-intrinsic-size: auto 2370px; }
+.pv-phone #pvMain > #crew { contain-intrinsic-size: auto 740px; }
+.pv-phone #pvMain > #past { contain-intrinsic-size: auto 845px; }
+.pv-phone #pvMain > #legacy { contain-intrinsic-size: auto 750px; }
+.pv-phone #pvMain > #quests { contain-intrinsic-size: auto 1745px; }
+.pv-phone #pvMain > #numbers { contain-intrinsic-size: auto 435px; }
+.pv-phone #pvMain > #contact { contain-intrinsic-size: auto 2580px; }
 
 /* Phones that skip the End Dimension's WebGL (sections.js) show a still of it. */
 .pv-phone .pv-void.is-still .pv-void-stage {
   background: #04020a url("../../assets/end-still-mobile.webp") center / cover no-repeat;
+}
+
+/* Phones: a still of the About figure (assets/about-figure-still.png, in
+   config.skin) holds its place until the live 3D one has drawn (mobile3d.js
+   adds .is-live). Remake the still when config.skin changes. */
+.pv-phone .pv-slot-about:not(.is-live) {
+  background: url("../../assets/about-figure-still.png") center / auto 100% no-repeat;
+  image-rendering: pixelated;
 }

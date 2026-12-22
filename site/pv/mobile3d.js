@@ -25,6 +25,23 @@ function loadAvatarMod() {
   return (avatarPromise ??= import('@engine/world/avatar.js'));
 }
 
+// Download the renderer, the avatar code, the skin and the trophy model without
+// building anything: page.js calls this while the loader is finishing.
+export function warmMobile3D(skin = 'assets/me.png') {
+  if (reduced) return;
+  loadThree().catch(() => {});
+  loadAvatarMod().catch(() => {});
+  loadTrophyBytes().catch(() => {});
+  if (skin) new Image().src = skin;
+}
+
+// The about slot shows a still of the figure (pv.css) until the live one has drawn with its skin.
+let avatarDrawn = false;
+function markLive() {
+  const live = avatarDrawn && currentSlotId === 'about' && !!shared && !shared.lost;
+  slotRegistry?.get('about')?.classList.toggle('is-live', live);
+}
+
 function loadTrophyBytes() {
   return (trophyBytesPromise ??= fetch('assets/models/trophy.bin').then(r => {
     if (!r.ok) throw new Error('Trophy HTTP ' + r.status);
@@ -152,9 +169,13 @@ async function ensureShared(skin) {
     let raf = 0, last = 0, acc = 0, t = 0, stopped = false, lastW = 0, lastH = 0;
 
     const avatarScene = buildAvatarScene(THREE, createAvatar, skin, () => {
+      avatarDrawn = true;
       if (shared && !shared.lost && currentSlotId === 'about') renderNow();
+      markLive();
     });
     const trophyScene = buildTrophyScene(THREE, bytes);
+    // A skin that never arrives leaves the default skin on: show that one.
+    setTimeout(() => { if (!avatarDrawn) { avatarDrawn = true; markLive(); } }, 4000);
 
     // Pre-compile both scenes on this single context, yielding one macrotask
     // between shaders so #about -> #awards switching performs zero shader
@@ -278,6 +299,7 @@ async function ensureShared(skin) {
         }
         sizeToSlot(slot);
         renderNow();
+        markLive();
         kick();
       },
       pause() {
@@ -321,6 +343,8 @@ export function releaseMobile3D() {
   try { shared.dispose(); } catch {}
   shared = null;
   currentSlotId = null;
+  avatarDrawn = false;
+  markLive();
 }
 
 export function initMobile3D(root, { skin = 'assets/me.png' } = {}) {
