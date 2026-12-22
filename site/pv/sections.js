@@ -927,6 +927,20 @@ function pauseOffscreen(root) {
     }
   }, { rootMargin: phone ? '20% 0px' : '45% 0px' });
   for (const el of sects) io.observe(el);
+  // Phones skip drawing sections far from the screen (content-visibility in
+  // pv.css). A section is drawn about a screen and a half before it arrives
+  // and then stays drawn (.pv-drawn), so scrolling back never shows it being
+  // drawn again.
+  if (phone) {
+    const ahead = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('pv-drawn');
+        ahead.unobserve(e.target);
+      }
+    }, { rootMargin: '150% 0px' });
+    for (const el of root.querySelectorAll('#pvMain > .pv-sec')) ahead.observe(el);
+  }
 }
 
 export function initSections(root, opts = {}) {

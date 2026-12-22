@@ -35,11 +35,13 @@ export function warmMobile3D(skin = 'assets/me.png') {
   if (skin) new Image().src = skin;
 }
 
-// The about slot shows a still of the figure (pv.css) until the live one has drawn with its skin.
+// Each slot shows a still (pv.css) while the shared canvas is elsewhere or
+// still loading: the figure once it has drawn with its skin, the trophy at once.
 let avatarDrawn = false;
 function markLive() {
-  const live = avatarDrawn && currentSlotId === 'about' && !!shared && !shared.lost;
-  slotRegistry?.get('about')?.classList.toggle('is-live', live);
+  const ok = !!shared && !shared.lost;
+  slotRegistry?.get('about')?.classList.toggle('is-live', ok && avatarDrawn && currentSlotId === 'about');
+  slotRegistry?.get('trophy')?.classList.toggle('is-live', ok && currentSlotId === 'trophy');
 }
 
 function loadTrophyBytes() {
@@ -385,7 +387,7 @@ export function initMobile3D(root, { skin = 'assets/me.png' } = {}) {
         if (other && shared) shared.attach(other.id, other.el);
         else shared?.pause();
       }
-    }, { rootMargin: '360px 0px' });
+    }, { rootMargin: '40px 0px' }); // Stills (pv.css) cover the slot until it arrives.
     io.observe(s.el);
   }
 
