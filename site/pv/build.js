@@ -30,7 +30,12 @@ function read() {
     const lines = (item.querySelector('.schedule-time')?.innerText || txt(item.querySelector('.schedule-time'))).split(/\n|(?=\d{2}:\d{2})/).map(s => s.trim()).filter(Boolean);
     const time = lines.pop() || '';
     if (lines.length) day = lines.join(' ');
-    return { day, time, title: txt(item.querySelector('strong')), text: txt(item.querySelector('.aside')) };
+    return {
+      day, time, title: txt(item.querySelector('strong')),
+      venue: txt(item.querySelector('.schedule-venue')),
+      text: txt(item.querySelector('.schedule-description') || item.querySelector('.aside')),
+      deadline: item.hasAttribute('data-deadline'),
+    };
   });
 
   const prizes = $$('#prizes .prize-tier').map(p => {
@@ -189,9 +194,13 @@ function timelineHTML(c) {
           <span>IST</span>
         </header>
         <ol>${events.map(s => `
-          <li class="pv-journal-entry">
-            <time>${esc(s.time)}</time>
-            <div><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p></div>
+          <li class="pv-journal-entry${s.deadline ? ' is-deadline' : ''}">
+            <time datetime="${esc(s.time)}">${esc(s.time)}</time>
+            <div>
+              <h4>${esc(s.title)}</h4>
+              ${s.venue ? `<span class="pv-journal-venue">${esc(s.venue)}</span>` : ''}
+              <p>${esc(s.text)}</p>
+            </div>
           </li>`).join('')}
         </ol>
         <footer aria-hidden="true">${pad(i + 1)}</footer>
