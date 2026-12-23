@@ -3774,6 +3774,11 @@ html.pv-lite .pv-bar:not(.is-top) {
   font-display: swap;
 }
 
+/* Tint individual surfaces so the 3D binding and buckle retain their depth. */
+.pv-journal-cover, .j-link, .j-wrap, .j-seal::before, .j-seal::after {
+  filter: saturate(.91);
+}
+
 .pv-journal-cover {
   height: 100%;
   border-radius: 1.5%;
@@ -3896,7 +3901,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   width: 92%;
   height: 138%;
   background: url("../../assets/journal/buckle.webp") center / 100% 100%;
-  filter: brightness(calc(1 + var(--pulse) * .3)) drop-shadow(1px 3px 2px #300819)
+  filter: saturate(.91) brightness(calc(1 + var(--pulse) * .3)) drop-shadow(1px 3px 2px #300819)
     drop-shadow(0 0 calc(var(--pulse) * 2cqi) #ff99e1);
 }
 .j-seal {
