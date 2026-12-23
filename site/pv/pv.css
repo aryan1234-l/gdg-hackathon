@@ -3635,6 +3635,25 @@ html.pv-lite .pv-bar:not(.is-top) {
   perspective: 2200px;
 }
 
+/* Light the silhouette from behind, then soften the halo around the open pages. */
+.pv-journal-frame::before {
+  content: "";
+  position: absolute;
+  inset: -6% 5%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 53%, #b68be37a, #986ac45c 35%, #7654a73b 53%, transparent 72%);
+  opacity: .9;
+  transition: opacity .4s ease-out;
+}
+
+.pv-journal-frame[data-orientation="portrait"]::before {
+  inset-inline: -25%;
+}
+
+.pv-journal-frame[data-view="open"]::before {
+  opacity: .38;
+}
+
 .pv-journal-model {
   --depth: clamp(46px, 5vw, 72px);
   position: absolute;
@@ -3655,17 +3674,17 @@ html.pv-lite .pv-bar:not(.is-top) {
   transform-style: preserve-3d;
   pointer-events: none;
   transform: translateZ(-1px);
-  background: #361729;
-  border-radius: 6px;
-  box-shadow: 0 0 0 3px #743a53, 0 0 0 5px #2a0b20;
+  background: #362531;
+  border-radius: 2px;
+  box-shadow: 0 0 0 3px #674853, 0 0 0 5px #2b1e2c;
 }
 
 .pv-journal-binding>span {
   position: absolute;
   inset: -3px;
-  border-radius: 8px;
+  border-radius: 2px;
   transform: translateZ(calc(-1 * var(--depth)));
-  background: #3c1734 url("../../assets/journal/leather.webp") center / cover;
+  background-color: #392934;
   box-shadow: 0 2px 0 2px #04181d, 0 28px 42px -8px #000a;
 }
 
@@ -3676,9 +3695,9 @@ html.pv-lite .pv-bar:not(.is-top) {
   content: "";
   position: absolute;
   background:
-    linear-gradient(var(--lines, 0deg), #46352066, transparent 25%, #fff8d542 64%, #36270f80),
-    repeating-linear-gradient(var(--lines, 0deg), #c8bea6, #ede1c7 3px, #b8aa8b 5px);
-  border: solid #46203b;
+    linear-gradient(var(--lines, 0deg), #42333e66, transparent 25%, #fff8d52a 64%, #36253880),
+    repeating-linear-gradient(var(--lines, 0deg), #ae9b8b, #d4c0a6 3px, #a58f80 5px);
+  border: solid #513542;
   box-shadow: inset 0 0 7px #251e12a8;
 }
 
@@ -3697,7 +3716,6 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 .pv-journal-binding>i {
   --lines: 90deg;
-  background: linear-gradient(90deg, #230b1e77, transparent 55%, #38142199), url("../../assets/journal/paper.webp") 0 0 / 100% auto;
   width: var(--depth);
   height: 100%;
   border-width: 0 6px;
@@ -3711,7 +3729,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 .pv-journal-frame[data-view="front"] .pv-journal-binding>i:first-child,
 .pv-journal-frame[data-view="back"] .pv-journal-binding>i:last-child {
-  background: linear-gradient(90deg, #a55e76, #431b38 28%, #240c24 85%);
+  background: linear-gradient(90deg, #79515e 12%, #503642 12% 78%, #332331 78%);
 }
 
 .pv-journal-frame:not([data-orientation]) .pv-journal-binding,
@@ -3768,97 +3786,101 @@ html.pv-lite .pv-bar:not(.is-top) {
   container-type: inline-size;
 }
 
-@font-face {
-  font-family: Graduate;
-  src: url("../../assets/journal/graduate.woff2") format("woff2");
-  font-display: swap;
-}
-
-/* Shade the leather separately from the raised lettering and glint. */
-.j-link, .j-wrap, .j-seal::before, .j-seal::after {
-  filter: brightness(.85);
-}
-
 .pv-journal-cover {
   height: 100%;
-  border-radius: 1.5%;
-  background: #c1b4d2 url("../../assets/journal/leather.webp") center / 100% 100%;
-  background-blend-mode: multiply;
-  box-shadow: 2px 2px 0 #713958, 4px 4px 1px #301025, 6px 6px 9px #160a17ab;
+  border-radius: 2px;
+  background-color: #3b2733;
+  box-shadow: 2px 2px #624050, 4px 4px #2a1b2c, 6px 6px 9px #160e1e99;
+}
+
+.pv-journal.pv-near :is(.pv-journal-cover, .pv-journal-binding>span) {
+  background-image: url("../../assets/journal/leather.webp");
+  background-size: 100% 100%;
+  image-rendering: pixelated;
 }
 
 .j-board, .j-veil {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: inherit;
   pointer-events: none;
 }
 
 .j-board {
   text-align: center;
-  color: #ffe4a1;
-  text-shadow: 0 .25cqi .3cqi #200918, 0 .4cqi .55cqi #200918;
-  font: 650 2cqi/1.32 Inter, sans-serif;
-  background: linear-gradient(115deg, #ffc6ae1a, #34105022 47%, #150b3044);
-  box-shadow: inset 0 2px 4px #ffdbbc99, inset -2px -3px 6px #150014;
+  color: #d9be97;
+  text-shadow: 0 .48cqi #251a26;
+  font: 600 2.8cqi/1.15 var(--f-display);
+  background: linear-gradient(135deg, #9b7bb016, transparent 34%, #57466c36 70%, transparent);
 }
 
 .j-board::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 4%;
-  background: linear-gradient(90deg, #240d21, #b06980b0 36%, #1c071acc 78%, transparent);
+  inset: 4% 5%;
+  border: .52cqi solid #7d5c58;
+  box-shadow: 0 .55cqi #251a26, inset 0 .55cqi #251a26;
 }
 
 .j-brand, .j-title, .j-base {
   position: absolute;
-  width: 100%;
+  inset-inline: 9%;
 }
 
-.j-brand { top: 9%; }
-.j-title { top: 17%; }
-.j-base { top: 80%; font-size: 1.92cqi; }
-
-.j-board b {
+.j-brand { top: 10%; }
+.j-brand b {
   display: block;
-  font: 400 6cqi/1.09 Graduate, serif;
-  letter-spacing: .02em;
-  background: linear-gradient(165deg, #f3bc63 15%, #fff3b2 38%, #e5ac50 62%, #ffe498 79%);
-  background-clip: text;
-  color: transparent;
-  -webkit-text-stroke: .16cqi #ffdf93;
-  text-shadow: none;
-  filter: drop-shadow(0 .22cqi #a56328) drop-shadow(.16cqi .32cqi #50210b) drop-shadow(.28cqi .46cqi .24cqi #150318);
+  color: #c6acca;
+  font-size: 5cqi;
+  letter-spacing: .09em;
 }
 
-.j-title b { font-size: 14cqi; line-height: 1; }
-.j-title b + b { font-size: 12.5cqi; letter-spacing: .1em; padding-left: .1em; }
-.j-base b { margin-bottom: .6cqi; }
+.j-title {
+  top: 23%;
+  color: #e4c89c;
+  font-size: 16cqi;
+  line-height: .94;
+  text-shadow: 0 .72cqi #805c53, 0 1.25cqi #241827;
+}
 
-.j-corner, .j-gem {
+.j-title b { display: block; }
+
+.j-crest {
   position: absolute;
-  inset: -.35% -.45% auto auto;
-  width: 13%;
+  top: 63%;
+  left: 35%;
+  width: 30%;
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+}
+
+.pv-journal.pv-near .j-crest {
+  background: url("../../assets/journal/crest.webp") center / contain no-repeat;
+}
+
+.j-base {
+  bottom: 10%;
+  color: #c9ae96;
+  font-size: 3.6cqi;
+  letter-spacing: .09em;
+}
+
+.j-corner {
+  position: absolute;
+  inset: 1.2% 1.7% auto auto;
+  width: 11%;
   aspect-ratio: 1;
-  background: url("../../assets/journal/corner.webp") center / contain no-repeat;
-  filter: drop-shadow(1px 2px 1px #170515aa);
+  clip-path: polygon(0 0, 78% 0, 78% 12%, 100% 12%, 100% 100%, 66% 100%, 66% 64%, 40% 64%, 40% 37%, 0 37%);
+  background:
+    linear-gradient(135deg, #d0ae82 50%, #87634f 50%) 18% 15% / 14% 14% no-repeat,
+    linear-gradient(135deg, #d0ae82 50%, #87634f 50%) 90% 74% / 12% 12% no-repeat,
+    linear-gradient(#b4936d, #b4936d) 0 0 / 100% 9% no-repeat,
+    linear-gradient(135deg, #b08a63 24%, #997354 24% 54%, #785446 54%);
 }
 
-.j-gem {
-  inset: 5.1% 6.1% auto auto;
-  width: 4.8%;
-  background-image: url("../../assets/journal/gem.webp");
-  filter: brightness(calc(1 + var(--magic) * .65)) drop-shadow(0 0 calc(var(--magic) * 2cqi) #ff7fff);
-}
-
-.j-c1 { rotate: 90deg; top: auto; bottom: -.3%; }
-.j-c2 { rotate: 180deg; inset: auto auto -.3% 0; }
-.j-c3 { rotate: 270deg; right: auto; left: 0; }
-.j-gem.j-c1 { bottom: 5%; }
-.j-gem.j-c2 { bottom: 5%; left: 6%; }
-.j-gem.j-c3 { left: 6%; }
+.j-c1 { rotate: 90deg; top: auto; bottom: 1.2%; }
+.j-c2 { rotate: 180deg; inset: auto auto 1.2% 1.7%; }
+.j-c3 { rotate: 270deg; right: auto; left: 1.7%; }
 
 .j-shell {
   position: absolute;
@@ -3875,149 +3897,79 @@ html.pv-lite .pv-bar:not(.is-top) {
 .j-link, .j-return, .j-wrap {
   position: absolute;
   left: 0;
-  top: 49%;
-  height: 9.6%;
+  top: 51%;
+  height: 8.5%;
   transform-origin: left;
-  background: url("../../assets/journal/strap.webp") 0 center / 43cqi 100% repeat-x;
-  background-blend-mode: multiply;
-  box-shadow: 0 .48cqi #4c1015, 0 1cqi 1cqi -.25cqi #1c0214ac;
+  background-color: #673c47;
+  box-shadow: 0 .48cqi #321d2b;
 }
 
-.j-tip { clip-path: polygon(0 0, 50% 0, 100% 50%, 50% 100%, 0 100%); }
+.pv-journal.pv-near :is(.j-link, .j-return, .j-wrap) {
+  background-image: url("../../assets/journal/strap.webp");
+  background-size: 48cqi 100%;
+  image-rendering: pixelated;
+}
+
+.j-tip { clip-path: polygon(0 0, 60% 0, 60% 18%, 83% 18%, 83% 35%, 100% 35%, 100% 65%, 83% 65%, 83% 82%, 60% 82%, 60% 100%, 0 100%); }
 .j-wrap {
   left: 101%;
   width: calc(var(--depth) + 3cqi);
   translate: 0 0 1.7cqi;
-  background-color: #a397ac;
 }
+
 .j-return {
   left: 89%;
   width: 12%;
-  background-color: #d9d9d9;
   transform-origin: right;
   transform-style: preserve-3d;
 }
+
 .j-return i {
   position: absolute;
-  inset: -19% auto auto -38%;
-  width: 92%;
-  height: 138%;
-  background: url("../../assets/journal/buckle.webp") center / 100% 100%;
-  filter: brightness(calc(.9 + var(--pulse) * .3)) drop-shadow(1px 3px 2px #300819)
-    drop-shadow(0 0 calc(var(--pulse) * 2cqi) #ff99e1);
+  inset: -29% auto auto -60%;
+  width: 132%;
+  height: 158%;
+  clip-path: polygon(12% 0, 88% 0, 88% 12%, 100% 12%, 100% 88%, 88% 88%, 88% 100%, 12% 100%, 12% 88%, 0 88%, 0 12%, 12% 12%);
+  background: linear-gradient(135deg, #c3a17a 8%, #a07a59 52%, #74523f 52%);
+  box-shadow: inset .55cqi .55cqi #d0ae80, inset -.55cqi -.55cqi #50372f;
 }
-.j-seal {
-  position: absolute;
-  top: 57%;
-  left: 0;
-  width: 51%;
-  aspect-ratio: 1;
-  margin-left: -25.5%;
-  margin-top: -25.5%;
-  transform-style: preserve-3d;
-}
-.j-seal::before, .j-seal::after {
+
+.j-return i::after {
   content: "";
   position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  background: url("../../assets/journal/seal.webp") center / contain no-repeat;
-  border-radius: 50%;
-  box-shadow: 0 .45cqi #69350e, .4cqi 1cqi 1.3cqi #170018bd;
-}
-.j-seal::after {
-  transform: rotateY(180deg) translateZ(.5cqi);
-  background: radial-gradient(circle, #250d1d55 59%, #af6d27 60%, #4e200e 62%, #411a30 63%, #341027 68%, #e5a843 69%),
-    url("../../assets/journal/leather.webp") center / 165%;
+  inset: 21%;
+  background:
+    linear-gradient(135deg, #a990b9 22%, #8a719e 22% 54%, #634e76 54%) center / 62% 62% no-repeat,
+    #54394c;
+  box-shadow: inset .55cqi .55cqi #342331, inset -.55cqi -.55cqi #70526e;
 }
 
-/* Keep the journal artwork out of the landing page's initial requests. */
-.pv-journal:not(.pv-near) :is(.pv-journal-cover, .pv-journal-binding>i, .pv-journal-binding>span, .j-gem, .j-corner, .j-link, .j-wrap, .j-return, .j-return i),
-.pv-journal:not(.pv-near) .j-seal::before,
-.pv-journal:not(.pv-near) .j-seal::after,
-.pv-journal:not(.pv-near) .j-board::after { background-image: none; }
-
-.j-veil {
-  mix-blend-mode: screen;
-  opacity: calc(.58 + var(--magic) * .34);
-}
-
-.j-veil::before, .j-veil::after {
+.j-veil::before {
   content: "";
   position: absolute;
-  inset: -100%;
-  background: repeating-linear-gradient(127deg, transparent 0 12%, #cf63ff20 15%, #ff85ef59 15.4%, transparent 16% 17%, #c363fa47 17.25%, transparent 19% 25%);
-  animation: j-pass 9s linear infinite;
+  inset: -45%;
+  opacity: 0;
+  background: linear-gradient(127deg, transparent 43%, #a982c917 48%, #c5a3e034 50%, #a982c911 53%, transparent 58%);
 }
 
-.j-veil::after {
-  background: repeating-linear-gradient(115deg, transparent 0 19%, #9c63ff35 21%, #dc75fe45 21.2%, transparent 24% 25%);
-  animation-duration: 14s;
-  animation-direction: reverse;
+/* Only the visible front cover needs a moving glint. */
+.pv-journal-frame[data-view="front"] .j-veil::before {
+  animation: j-pass 8s linear infinite;
 }
 
-.j-board::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("../../assets/journal/aurora.svg") center / 100% 100%;
-  mix-blend-mode: screen;
-  animation: j-wisp 6s ease-in-out infinite alternate;
-}
-
-.j-dust {
-  position: absolute;
-  inset: 0;
-  transform: translateZ(4cqi);
-  filter: drop-shadow(0 0 4px #bd165e);
-}
-.j-spark {
-  position: absolute;
-  width: var(--size);
-  aspect-ratio: 1;
-  background: #dc317d;
-  animation: j-drift linear infinite;
-}
-.j-shape1, .j-shape4 {
-  width: calc(var(--size) * 2);
-  background: #f05c9a;
-  clip-path: polygon(40% 0,60% 0,60% 36%,100% 36%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 36%,40% 36%);
-}
-.j-shape2, .j-shape5 {
-  width: calc(var(--size) * 2.2);
-  background: #cf276f;
-  clip-path: polygon(0 100%,0 80%,40% 80%,40% 0,100% 0,100% 48%,80% 48%,80% 20%,60% 20%,60% 100%);
-}
-.j-shape5 { scale: -1 1; }
-.j-shape3 { background: #af195a; width: .6cqi; }
-.j-flash { animation: none; }
+.pv-journal.pv-off .j-veil::before { animation-play-state: paused; }
+.pv-lite .pv-journal-frame[data-view="front"] .j-veil::before { animation: none; opacity: .7; }
 
 @keyframes j-pass {
-  from { transform: translate(-16%, -9%); }
-  to { transform: translate(9%, 16%); }
+  0%, 12% { transform: translateX(-32%); opacity: 0; }
+  24% { opacity: .85; }
+  53%, 100% { transform: translateX(32%); opacity: 0; }
 }
-@keyframes j-wisp {
-  from { transform: scale(.93) rotate(-4deg); opacity: .5; }
-  to { transform: scale(1.05) rotate(3deg); opacity: .96; }
-}
-@keyframes j-drift {
-  0% { opacity: 0; }
-  32% { opacity: calc(.76 + var(--magic) * .24); }
-  68% { opacity: .86; }
-  100% { transform: translate(var(--dx), -34cqi) rotate(23deg); opacity: 0; }
-}
-
-.pv-journal-model:not(.j-visible) .j-spark,
-.pv-journal-model:not(.j-visible) .j-board::after,
-.pv-journal-model:not(.j-visible) .j-veil::before,
-.pv-journal-model:not(.j-visible) .j-veil::after { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  .j-veil, .j-dust, .j-board::after { display: none; }
+  .pv-journal-frame::before { transition: none; }
+  .j-veil { display: none; }
 }
-
-.pv-lite .j-dust { filter: none; }
-.pv-lite .j-veil::after { display: none; }
 
 .pv-journal-cover-inner {
   position: absolute;
@@ -4026,16 +3978,15 @@ html.pv-lite .pv-bar:not(.is-top) {
   justify-items: center;
   align-content: center;
   gap: 3cqi;
-  border: .4cqi dashed #c2a169;
-  border-radius: 2%;
-  color: #e3c48b;
+  border: .52cqi solid #7d5c58;
+  color: #d9be97;
   text-shadow: 0 2px #00151c;
   text-transform: uppercase;
 }
 
 .pv-journal-back h3 {
   margin: 0;
-  font: 700 8cqi/1 Georgia, serif;
+  font: 700 8cqi/1 var(--f-display);
   letter-spacing: .04em;
 }
 
@@ -4051,9 +4002,9 @@ html.pv-lite .pv-bar:not(.is-top) {
   border-radius: 1px 6px 6px 1px;
   background:
     linear-gradient(var(--gutter), #444a446e, #7a797024 3%, #ffffff40 10%, transparent 25%, #bcae9112 95%, #746c5826),
-    url("../../assets/journal-grain.svg"), #f6f2e5;
+    url("../../assets/journal-grain.svg"), #e6d8bf;
   background-blend-mode: normal, soft-light, normal;
-  box-shadow: inset 0 0 0 1px #756a5245, inset 0 -3px #cfcabc;
+  box-shadow: inset 0 0 0 1px #756a5245, inset 0 -3px #bfae94;
 }
 
 .pv-journal-paper.--left {

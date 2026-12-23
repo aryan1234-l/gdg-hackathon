@@ -173,11 +173,12 @@ function timelineHTML(c) {
   const cover = `
     <article class="pv-journal-leaf pv-journal-cover" data-density="hard">
       <div class="j-board">
-        <div class="j-brand"><b>→ PEAKHACKS ←</b>GDG ON CAMPUS • NIT HAMIRPUR</div>
+        <div class="j-brand"><b>PEAKHACKS</b>GDG ON CAMPUS • NIT HAMIRPUR</div>
         <div class="j-title"><b>QUEST</b> <b>LOG</b></div>
-        <div class="j-base"><b>NIT HAMIRPUR</b>NATIONAL INSTITUTE OF TECHNOLOGY, HAMIRPUR<br>31.7084° N, 76.5274° E<br>HIMACHAL PRADESH</div>
-        ${[0, 1, 2, 3].map(n => `<i class="j-corner j-c${n}"></i><i class="j-gem j-c${n}"></i>`).join('')}
-        <div class="j-veil"></div>
+        <div class="j-crest" aria-hidden="true"></div>
+        <div class="j-base">NIT HAMIRPUR</div>
+        ${[0, 1, 2, 3].map(n => `<i class="j-corner j-c${n}" aria-hidden="true"></i>`).join('')}
+        <div class="j-veil" aria-hidden="true"></div>
       </div>
     </article>`;
   const leaves = pages.map(({ day, events }, i) => `
