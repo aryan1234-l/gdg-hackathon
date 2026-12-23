@@ -7,11 +7,11 @@
       <feMerge><feMergeNode in="glow"/><feMergeNode in="wave"/></feMerge>
     </filter>
     <linearGradient id="silk" x2="0" y2="1">
-      <stop stop-color="#e779ff" stop-opacity="0"/>
-      <stop offset=".24" stop-color="#b453ff"/>
-      <stop offset=".39" stop-color="#ff81ee" stop-opacity=".12"/>
-      <stop offset=".75" stop-color="#ae49ff" stop-opacity=".8"/>
-      <stop offset="1" stop-color="#ff6fdc" stop-opacity="0"/>
+      <stop stop-color="#a20e57" stop-opacity="0"/>
+      <stop offset=".24" stop-color="#c41d69"/>
+      <stop offset=".39" stop-color="#e64187" stop-opacity=".12"/>
+      <stop offset=".75" stop-color="#b51661" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#a20e57" stop-opacity="0"/>
     </linearGradient>
     <path id="curl" d="M180 19Q-34 87 94 290M280 10Q519 94 363 256M441 324Q445 554 278 622M32 365Q23 562 212 618"/>
   </defs>
